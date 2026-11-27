@@ -28,3 +28,9 @@ All notable changes to this project are documented here. The format follows
   loop, scenario evaluation with thresholds, `pnpm sim` / `pnpm sim:ci` with JSON reports, and the
   `network-sanity` scenario.
 - `pnpm fixtures`: deterministic test audio plus a manifest of parameters and hashes.
+- `core/protocol`: zod schemas for every protocol v1 message, strict parsing with error codes and a frame cap.
+- `core/time`: branded clock domains and `LinearMap` conversions, property-tested to round-trip.
+- `core/clock`: NTP sample math, a clock-sync estimator (low-RTT robust fit for the offset, one-way delay envelopes for
+  drift, clock-jump detection) and the ping cadence policy.
+- `sim`: a virtual sync client running the real core code, and the `clock-lan`, `clock-internet` and
+  `clock-asymmetry` scenarios.

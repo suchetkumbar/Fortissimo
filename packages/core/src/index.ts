@@ -1,6 +1,3 @@
-/** Version of the WebSocket protocol; every message carries it as `v` (ARCHITECTURE §5). */
-export const PROTOCOL_VERSION = 1 as const;
-
 export { SECURITY_HEADERS } from './http/security-headers.ts';
 export { clamp } from './math/clamp.ts';
 export { createRng, type Rng } from './rng/rng.ts';
@@ -33,3 +30,59 @@ export {
   type LogSweepParams,
 } from './dsp/signals.ts';
 export { tukeyWindow } from './dsp/windows.ts';
+export {
+  applyMap,
+  audioSec,
+  composeMaps,
+  identityMap,
+  invertMap,
+  linearMap,
+  msToSec,
+  perfMs,
+  secToMs,
+  serverMs,
+  type AudioSec,
+  type ClockValue,
+  type LinearMap,
+  type PerfMs,
+  type ServerMs,
+} from './time/time.ts';
+export { ntpSample, symmetricSample, type NtpSample } from './clock/ntp.ts';
+export {
+  ClockSyncEstimator,
+  DEFAULT_CLOCK_SYNC_OPTIONS,
+  type ClockEstimate,
+  type DriftSource,
+  type ClockSyncOptions,
+} from './clock/estimator.ts';
+export {
+  DEFAULT_PING_OPTIONS,
+  PingScheduler,
+  type PingSchedulerOptions,
+} from './clock/ping-scheduler.ts';
+export {
+  MAX_FRAME_CHARS,
+  PROTOCOL_VERSION,
+  audioStateSchema,
+  capabilitiesSchema,
+  clientMessageSchema,
+  deviceHealthSchema,
+  errorCodeSchema,
+  parseClientMessage,
+  parseServerMessage,
+  presentSourceSchema,
+  roleSchema,
+  roomSnapshotSchema,
+  serverMessageSchema,
+  timelineEpochSchema,
+  type Capabilities,
+  type ClientMessage,
+  type DeviceHealth,
+  type ErrorCode,
+  type HostAction,
+  type ParseResult,
+  type RoomSnapshot,
+  type ServerMessage,
+  type TimelineEpoch,
+} from './protocol/protocol.ts';
+export { lowerEnvelopeSlope, type EnvelopePoint } from './clock/envelope.ts';
