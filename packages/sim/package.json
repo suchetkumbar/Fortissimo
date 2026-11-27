@@ -1,0 +1,19 @@
+{
+  "name": "@fortissimo/sim",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Headless simulator and CLI that runs the real core algorithms end to end.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "sim": "node src/cli.ts",
+    "sim:ci": "node src/cli.ts --ci"
+  },
+  "dependencies": {
+    "@fortissimo/core": "workspace:*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@fortissimo/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure TypeScript algorithms shared by server, web and sim (no DOM, no Node APIs).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  }
+}

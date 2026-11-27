@@ -1,0 +1,12 @@
+# The brief must stay exactly as written.
+docs/BRIEF.md
+
+pnpm-lock.yaml
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+sim-reports/
+fixtures/generated/

@@ -1,0 +1,38 @@
+# dependencies and build output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# test and tool output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+sim-reports/
+
+# generated test audio (regenerate with `pnpm fixtures`)
+fixtures/generated/
+
+# certificates, keys and secrets: never commit
+.certs/
+*.pem
+*.key
+*.crt
+*.p12
+.env
+.env.*
+
+# local data (uploads in dev)
+.data/
+
+# personal reference: brief, plan, architecture, decisions, manual test scripts, assistant notes
+docs/
+CLAUDE.md
+.claude/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
