@@ -32,6 +32,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm fixtures
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

@@ -10,8 +10,9 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "sim": "node src/cli.ts",
-    "sim:ci": "node src/cli.ts --ci"
+    "sim": "node src/main.ts",
+    "sim:ci": "node src/main.ts --ci",
+    "fixtures": "node src/fixtures/main.ts"
   },
   "dependencies": {
     "@fortissimo/core": "workspace:*"

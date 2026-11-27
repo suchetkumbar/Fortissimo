@@ -6,7 +6,7 @@ Guests open a link, tap **Join**, and their device becomes a speaker. Network cl
 millisecond; the host's microphone then measures what each device really does (Bluetooth delay included) and corrects
 it. Later phases split the music by what each speaker can play, map the room acoustically, and survive the host leaving.
 
-> **Status:** Phase 0 (foundations), in progress.
+> **Status:** Phase 0 (foundations) built; Phase 1 (core sync) next.
 
 ## Prerequisites
 
@@ -29,17 +29,19 @@ pnpm dev           # HTTPS server + web app on the LAN
 
 ## Commands
 
-| Command           | What it does                                                                    |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `pnpm lint`       | ESLint (type-aware, package boundaries enforced), zero warnings                 |
-| `pnpm format`     | Prettier write (`pnpm format:check` to verify only)                             |
-| `pnpm typecheck`  | `tsc` for the root configs and every package                                    |
-| `pnpm test`       | Vitest across all packages (`test:watch`, `test:coverage`)                      |
-| `pnpm dev`        | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload      |
-| `pnpm cert`       | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                      |
-| `pnpm e2e`        | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once) |
-| `pnpm sim <name>` | Run a simulator scenario (scenarios arrive in M3)                               |
-| `pnpm sim:ci`     | Run all simulator threshold checks used in CI                                   |
+| Command           | What it does                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm lint`       | ESLint (type-aware, package boundaries enforced), zero warnings                            |
+| `pnpm format`     | Prettier write (`pnpm format:check` to verify only)                                        |
+| `pnpm typecheck`  | `tsc` for the root configs and every package                                               |
+| `pnpm test`       | Vitest across all packages (`test:watch`, `test:coverage`)                                 |
+| `pnpm dev`        | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload                 |
+| `pnpm cert`       | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                                 |
+| `pnpm e2e`        | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once)            |
+| `pnpm sim list`   | List simulator scenarios                                                                   |
+| `pnpm sim <name>` | Run a scenario (`--seeds N`, `--seed S`): prints a table, writes `sim-reports/<name>.json` |
+| `pnpm sim:ci`     | Run all simulator threshold checks used in CI                                              |
+| `pnpm fixtures`   | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
 
 ## Testing on phones
 

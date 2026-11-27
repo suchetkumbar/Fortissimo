@@ -21,7 +21,8 @@
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "sim": "pnpm --filter @fortissimo/sim sim",
-    "sim:ci": "pnpm --filter @fortissimo/sim sim:ci"
+    "sim:ci": "pnpm --filter @fortissimo/sim sim:ci",
+    "fixtures": "pnpm --filter @fortissimo/sim fixtures"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

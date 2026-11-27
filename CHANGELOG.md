@@ -21,3 +21,10 @@ All notable changes to this project are documented here. The format follows
 - Device check page (`/check`): browser capabilities, audio clock and latency, AudioWorklet, microphone
   processing flags, wake lock, timer resolution, and a copyable JSON report.
 - README section on testing with phones (warning, trusted dev CA, Cloudflare tunnel).
+- `core`: seeded RNG (xoshiro128**, checked against the reference vector) with label-based forks; descriptive
+  statistics; WAV encode/decode (16-bit, 24-bit, float, extensible); Tukey window; click track, log sweep and chirp
+  generators.
+- `sim`: clock and audio-clock models, TCP-style network links with LAN and internet profiles, a discrete-event
+  loop, scenario evaluation with thresholds, `pnpm sim` / `pnpm sim:ci` with JSON reports, and the
+  `network-sanity` scenario.
+- `pnpm fixtures`: deterministic test audio plus a manifest of parameters and hashes.
