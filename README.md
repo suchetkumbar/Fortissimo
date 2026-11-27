@@ -22,21 +22,66 @@ it. Later phases split the music by what each speaker can play, map the room aco
 ```sh
 pnpm i
 pnpm exec playwright install chromium webkit
+pnpm cert          # dev TLS certificate (also done by pnpm dev)
 pnpm lint && pnpm typecheck && pnpm test && pnpm e2e
+pnpm dev           # HTTPS server + web app on the LAN
 ```
 
 ## Commands
 
-| Command                             | What it does                                                        |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| `pnpm lint`                         | ESLint (type-aware, package boundaries enforced), zero warnings     |
-| `pnpm format`                       | Prettier write (`pnpm format:check` to verify only)                 |
-| `pnpm typecheck`                    | `tsc` for the root configs and every package                        |
-| `pnpm test`                         | Vitest across all packages (`test:watch`, `test:coverage`)          |
-| `pnpm e2e`                          | Playwright on Chromium and WebKit; starts the web dev server        |
-| `pnpm sim <name>`                   | Run a simulator scenario (scenarios arrive in M3)                   |
-| `pnpm sim:ci`                       | Run all simulator threshold checks used in CI                       |
-| `pnpm --filter @fortissimo/web dev` | Web dev server (HTTPS and `pnpm dev` for server + web arrive in M2) |
+| Command           | What it does                                                                    |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `pnpm lint`       | ESLint (type-aware, package boundaries enforced), zero warnings                 |
+| `pnpm format`     | Prettier write (`pnpm format:check` to verify only)                             |
+| `pnpm typecheck`  | `tsc` for the root configs and every package                                    |
+| `pnpm test`       | Vitest across all packages (`test:watch`, `test:coverage`)                      |
+| `pnpm dev`        | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload      |
+| `pnpm cert`       | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                      |
+| `pnpm e2e`        | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once) |
+| `pnpm sim <name>` | Run a simulator scenario (scenarios arrive in M3)                               |
+| `pnpm sim:ci`     | Run all simulator threshold checks used in CI                                   |
+
+## Testing on phones
+
+Microphones, AudioWorklet and Wake Lock only work over HTTPS, so phones on the LAN need a certificate.
+
+1. `pnpm dev` creates a dev certificate on first run (`pnpm cert` regenerates it, e.g. after your LAN
+   address changes) and prints a **Network** URL such as `https://192.168.1.23:5173`.
+   On Windows, allow Node.js through the firewall on private networks when asked.
+2. Open that URL on a phone on the same Wi-Fi, then pick one of the following.
+
+**A. Accept the warning (quickest).** Tap through the browser's certificate warning. Fine for a quick
+look; some browsers are stricter with WebSockets on untrusted certificates.
+
+**B. Trust the dev CA once (recommended for real testing).** `pnpm cert` makes a small local CA in `.certs/`
+and signs the server certificate with it. Download the CA certificate on the phone from
+`https://<LAN IP>:5173/api/dev/ca.crt` (accept the warning one last time), then:
+
+- **iOS:** Settings → General → VPN & Device Management → install the profile; then Settings → General →
+  About → Certificate Trust Settings → turn on full trust for "Fortissimo Dev CA".
+- **Android:** Settings → Security → Encryption & credentials → Install a certificate → CA certificate.
+  (Menu names vary by vendor.)
+
+New server certificates are signed by the same CA, so the phone keeps trusting them. Use `pnpm cert --new-ca`
+to start over.
+
+> **Keep `.certs/ca.key` private.** Anyone holding it could impersonate any website to a device that trusts
+> this CA. Remove the CA from your phones when you're done testing (same settings screens).
+
+**C. Cloudflare quick tunnel (no certificate setup).** With
+[`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+installed:
+
+```sh
+cloudflared tunnel --url https://localhost:5173 --no-tls-verify
+```
+
+It prints a `https://….trycloudflare.com` URL with a trusted certificate. Traffic then goes through the
+internet, so clock sync is coarser (internet profile) and downloads are limited by your upload speed.
+Fine for checks; use A or B for sync testing.
+
+Then open **Check this device** on the phone, run the audio, microphone and wake-lock checks, and use
+**Copy report** to share the results.
 
 ## Repository layout
 

@@ -10,6 +10,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm cert --if-missing && pnpm --parallel --filter @fortissimo/server --filter @fortissimo/web dev",
+    "cert": "node packages/server/src/dev/cert-cli.ts",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

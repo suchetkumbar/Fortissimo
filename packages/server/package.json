@@ -9,9 +9,16 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "dev": "node --watch src/main.ts",
+    "start": "node src/main.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@fortissimo/core": "workspace:*"
+    "@fastify/static": "11.0.0",
+    "@fortissimo/core": "workspace:*",
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "selfsigned": "5.5.0"
   }
 }

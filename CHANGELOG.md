@@ -13,3 +13,11 @@ All notable changes to this project are documented here. The format follows
 - ESLint (type-aware, package boundaries and sans-IO rules for `core`), Prettier, Vitest with fast-check and coverage,
   Playwright on Chromium and WebKit, GitHub Actions CI.
 - `clamp` in `core` (first property-tested utility); web shell placeholder; simulator CLI stub.
+- `pnpm cert`: local dev CA + server certificate for localhost and every LAN address; the public CA
+  certificate is downloadable at `/api/dev/ca.crt` for installing on phones.
+- Fastify HTTPS server with `/api/health`, cross-origin isolation and security headers on every response,
+  production static serving with SPA fallback and cache headers.
+- `pnpm dev`: server and Vite web app over HTTPS on the LAN with shared headers and an `/api` + `/ws` proxy.
+- Device check page (`/check`): browser capabilities, audio clock and latency, AudioWorklet, microphone
+  processing flags, wake lock, timer resolution, and a copyable JSON report.
+- README section on testing with phones (warning, trusted dev CA, Cloudflare tunnel).

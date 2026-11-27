@@ -40,6 +40,8 @@ jobs:
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Generate dev certificate (throwaway, CI only)
+        run: pnpm cert
       - run: pnpm e2e
 
       - name: Upload Playwright report

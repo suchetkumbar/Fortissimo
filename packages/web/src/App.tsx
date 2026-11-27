@@ -1,10 +1,9 @@
-import { PROTOCOL_VERSION } from '@fortissimo/core';
+import { usePath } from './app/router.tsx';
+import { FeatureCheckScreen } from './screens/FeatureCheckScreen.tsx';
+import { HomeScreen } from './screens/HomeScreen.tsx';
 
 export function App() {
-  return (
-    <main className="screen">
-      <h1>Fortissimo</h1>
-      <p className="status">Protocol v{PROTOCOL_VERSION}</p>
-    </main>
-  );
+  const path = usePath();
+  if (path === '/check') return <FeatureCheckScreen />;
+  return <HomeScreen />;
 }

@@ -9,9 +9,22 @@ import tseslint from 'typescript-eslint';
 
 const nodeBuiltins = builtinModules.filter((name) => !name.startsWith('_'));
 
-/** Import bans that keep package boundaries (ARCHITECTURE §2). */
-const banImports = (/** @type {string[]} */ groups, /** @type {string} */ message) => ({
-  'no-restricted-imports': ['error', { patterns: [{ group: groups, message }] }],
+/**
+ * Import bans that keep package boundaries (ARCHITECTURE §2). `groups` are gitignore-style patterns
+ * (e.g. `node:*`); `exact` are bare module names matched exactly. Bare builtin names must be exact:
+ * as a pattern, `http` would also match a local `./http/…` folder.
+ */
+const banImports = (
+  /** @type {{ groups: string[], exact?: string[] }} */ { groups, exact = [] },
+  /** @type {string} */ message,
+) => ({
+  'no-restricted-imports': [
+    'error',
+    {
+      paths: exact.map((name) => ({ name, message })),
+      patterns: [{ group: groups, message }],
+    },
+  ],
 });
 
 export default defineConfig(
@@ -68,7 +81,7 @@ export default defineConfig(
     ignores: ['packages/core/src/**/*.test.ts'],
     rules: {
       ...banImports(
-        ['node:*', ...nodeBuiltins, '@fortissimo/*'],
+        { groups: ['node:*', '@fortissimo/*'], exact: nodeBuiltins },
         'core is pure TypeScript: no Node APIs and no other workspace packages (D-005).',
       ),
       'no-restricted-globals': [
@@ -107,18 +120,24 @@ export default defineConfig(
 
   {
     files: ['packages/server/src/**/*.ts'],
-    rules: banImports(['@fortissimo/web', '@fortissimo/sim'], 'server may depend only on core.'),
+    rules: banImports(
+      { groups: ['@fortissimo/web', '@fortissimo/sim'] },
+      'server may depend only on core.',
+    ),
   },
   {
     files: ['packages/sim/src/**/*.ts'],
-    rules: banImports(['@fortissimo/web', '@fortissimo/server'], 'sim may depend only on core.'),
+    rules: banImports(
+      { groups: ['@fortissimo/web', '@fortissimo/server'] },
+      'sim may depend only on core.',
+    ),
   },
   {
     files: ['packages/web/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat['recommended-latest']],
     languageOptions: { globals: globals.browser },
     rules: banImports(
-      ['@fortissimo/server', '@fortissimo/sim', 'node:*', ...nodeBuiltins],
+      { groups: ['@fortissimo/server', '@fortissimo/sim', 'node:*'], exact: nodeBuiltins },
       'web runs in the browser and may depend only on core.',
     ),
   },
