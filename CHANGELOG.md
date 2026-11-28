@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Direction: the primary client is now a native Android app (Kotlin + Oboe) for the host and guests; the web client
+  becomes a no-install guest fallback (iPhones best effort).
+
 ### Added
 
 - Project README, MIT license and changelog.
@@ -34,3 +39,7 @@ All notable changes to this project are documented here. The format follows
   drift, clock-jump detection) and the ping cadence policy.
 - `sim`: a virtual sync client running the real core code, and the `clock-lan`, `clock-internet` and
   `clock-asymmetry` scenarios.
+- Server: room registry (128-bit tokens, 5-character codes, idle/lifetime expiry), rate-limited room API, and the
+  WebSocket gateway (validated messages, host auth, resume, device params, throttled room state, flood and size limits).
+- `@fortissimo/server/testing`: a protocol test client running the real clock sync, used as the host in tests.
+- Web guest fallback: `/r/<token>` join screen, browser sync client, plain status text and a debug overlay.

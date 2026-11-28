@@ -1,0 +1,267 @@
+import {
+  ClockSyncEstimator,
+  ntpSample,
+  parseServerMessage,
+  perfMs,
+  PingScheduler,
+  PROTOCOL_VERSION,
+  serverMs,
+  type Capabilities,
+  type ClientMessage,
+  type ClockEstimate,
+  type ErrorCode,
+  type RoomSnapshot,
+  type ServerMessage,
+} from '@fortissimo/core';
+
+type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
+type AudioState = Extract<ClientMessage, { type: 'deviceReport' }>['audioState'];
+
+/** The subset of WebSocket the client uses, so tests can substitute a fake. */
+export interface SocketLike {
+  readonly readyState: number;
+  send(text: string): void;
+  close(code?: number, reason?: string): void;
+  onopen: (() => void) | null;
+  onmessage: ((event: { data: unknown }) => void) | null;
+  onclose: ((event: { code: number; reason: string }) => void) | null;
+}
+
+export interface SyncClientDeps {
+  readonly url: string;
+  readonly createSocket: (url: string) => SocketLike;
+  /** performance.now() in the window (ARCHITECTURE §4.1: clock P). */
+  readonly now: () => number;
+  readonly setTimer: (fn: () => void, ms: number) => number;
+  readonly clearTimer: (id: number) => void;
+  /** Where resume secrets live (sessionStorage in the browser). */
+  readonly storage: {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+  };
+  readonly audioState: () => AudioState;
+  readonly visible: () => boolean;
+  readonly onChange: () => void;
+}
+
+export interface JoinParams {
+  readonly roomToken: string;
+  readonly deviceName: string;
+  readonly capabilities: Capabilities;
+}
+
+export type SyncStatus =
+  | { readonly phase: 'connecting' }
+  | { readonly phase: 'joined'; readonly welcome: Of<'welcome'> }
+  | { readonly phase: 'error'; readonly code: ErrorCode; readonly message: string }
+  | { readonly phase: 'closed'; readonly code: number; readonly reason: string };
+
+const REPORT_INTERVAL_MS = 2_000;
+const OPEN = 1;
+
+/**
+ * The web guest's connection: join, clock sync with the core cadence and estimator, periodic
+ * device reports. All environment access is injected (D-005), so it runs under test with fakes.
+ */
+export class SyncClient {
+  readonly #deps: SyncClientDeps;
+  readonly #join: JoinParams;
+  readonly #scheduler = new PingScheduler();
+  readonly #estimator = new ClockSyncEstimator();
+  #socket: SocketLike | null = null;
+  #status: SyncStatus = { phase: 'connecting' };
+  #room: RoomSnapshot | null = null;
+  #pingTimer: number | null = null;
+  #reportTimer: number | null = null;
+  #invalidFrames = 0;
+
+  constructor(deps: SyncClientDeps, join: JoinParams) {
+    this.#deps = deps;
+    this.#join = join;
+  }
+
+  get status(): SyncStatus {
+    return this.#status;
+  }
+
+  get room(): RoomSnapshot | null {
+    return this.#room;
+  }
+
+  get estimate(): ClockEstimate | null {
+    return this.#estimator.estimate(perfMs(this.#deps.now()));
+  }
+
+  get jumpResets(): number {
+    return this.#estimator.resets;
+  }
+
+  get invalidFrames(): number {
+    return this.#invalidFrames;
+  }
+
+  start(): void {
+    const socket = this.#deps.createSocket(this.#deps.url);
+    this.#socket = socket;
+    socket.onopen = () => {
+      this.#send(this.#joinMessage());
+      this.#scheduler.start(this.#deps.now());
+      this.#armPing();
+    };
+    socket.onmessage = (event) => {
+      const t4 = this.#deps.now();
+      if (typeof event.data !== 'string') return;
+      const parsed = parseServerMessage(event.data);
+      if (!parsed.ok) {
+        this.#invalidFrames += 1;
+        return;
+      }
+      this.#onMessage(parsed.message, t4);
+    };
+    socket.onclose = (event) => {
+      this.#stopTimers();
+      if (this.#status.phase !== 'error') {
+        this.#setStatus({ phase: 'closed', code: event.code, reason: event.reason });
+      }
+    };
+  }
+
+  /** Call after a discontinuity (page shown again after suspension) to re-converge fast. */
+  resync(): void {
+    this.#scheduler.burst(this.#deps.now());
+    this.#armPing();
+  }
+
+  stop(): void {
+    this.#stopTimers();
+    this.#socket?.close(1000, 'left');
+  }
+
+  #joinMessage(): ClientMessage {
+    const saved = this.#deps.storage.getItem(resumeKey(this.#join.roomToken));
+    const resume = saved === null ? undefined : parseResume(saved);
+    return {
+      v: PROTOCOL_VERSION,
+      type: 'join',
+      roomToken: this.#join.roomToken,
+      deviceName: this.#join.deviceName,
+      capabilities: this.#join.capabilities,
+      ...(resume === undefined ? {} : { resume }),
+    };
+  }
+
+  #onMessage(message: ServerMessage, t4: number): void {
+    switch (message.type) {
+      case 'pong':
+        if (this.#scheduler.onPong(message.seq, t4)) {
+          this.#estimator.addSample(
+            ntpSample(
+              perfMs(message.t1PerfMs),
+              serverMs(message.t2ServerMs),
+              serverMs(message.t3ServerMs),
+              perfMs(t4),
+            ),
+          );
+          this.#deps.onChange();
+        }
+        this.#armPing();
+        return;
+      case 'welcome':
+        this.#deps.storage.setItem(
+          resumeKey(this.#join.roomToken),
+          JSON.stringify({ deviceId: message.deviceId, resumeSecret: message.resumeSecret }),
+        );
+        this.#room = message.room;
+        this.#setStatus({ phase: 'joined', welcome: message });
+        this.#armReport();
+        return;
+      case 'roomState':
+        this.#room = message.room;
+        this.#deps.onChange();
+        return;
+      case 'error':
+        if (this.#status.phase !== 'joined') {
+          this.#setStatus({ phase: 'error', code: message.code, message: message.message });
+        }
+        return;
+      case 'prepare':
+      case 'timeline':
+      case 'setDeviceParams':
+        return; // playback arrives in M10–M11
+    }
+  }
+
+  #armPing(): void {
+    if (this.#pingTimer !== null) this.#deps.clearTimer(this.#pingTimer);
+    this.#pingTimer = null;
+    const due = this.#scheduler.nextDueMs();
+    if (due === null) return;
+    this.#pingTimer = this.#deps.setTimer(
+      () => {
+        this.#pingTimer = null;
+        const now = this.#deps.now();
+        if (this.#scheduler.isDue(now) && this.#socket?.readyState === OPEN) {
+          const seq = this.#scheduler.onSent(now);
+          this.#send({ v: PROTOCOL_VERSION, type: 'ping', seq, t1PerfMs: this.#deps.now() });
+        }
+        this.#armPing();
+      },
+      Math.max(0, due - this.#deps.now()),
+    );
+  }
+
+  #armReport(): void {
+    this.#reportTimer = this.#deps.setTimer(() => {
+      this.#reportTimer = null;
+      this.#sendReport();
+      this.#armReport();
+    }, REPORT_INTERVAL_MS);
+  }
+
+  #sendReport(): void {
+    const e = this.estimate;
+    if (e === null) return;
+    this.#send({
+      v: PROTOCOL_VERSION,
+      type: 'deviceReport',
+      offsetMs: e.offsetMs,
+      offsetUncertaintyMs: e.offsetUncertaintyMs,
+      rttMs: e.rttFloorMs,
+      driftPpm: e.driftPpm,
+      presentSource: 'none',
+      outputLatencyMs: null,
+      positionErrorMs: null,
+      audioState: this.#deps.audioState(),
+      visible: this.#deps.visible(),
+    });
+  }
+
+  #send(message: ClientMessage): void {
+    if (this.#socket?.readyState === OPEN) this.#socket.send(JSON.stringify(message));
+  }
+
+  #setStatus(status: SyncStatus): void {
+    this.#status = status;
+    this.#deps.onChange();
+  }
+
+  #stopTimers(): void {
+    if (this.#pingTimer !== null) this.#deps.clearTimer(this.#pingTimer);
+    if (this.#reportTimer !== null) this.#deps.clearTimer(this.#reportTimer);
+    this.#pingTimer = null;
+    this.#reportTimer = null;
+  }
+}
+
+const resumeKey = (roomToken: string) => `fortissimo.resume.${roomToken}`;
+
+function parseResume(saved: string): { deviceId: string; resumeSecret: string } | undefined {
+  try {
+    const value = JSON.parse(saved) as { deviceId?: unknown; resumeSecret?: unknown };
+    return typeof value.deviceId === 'string' && typeof value.resumeSecret === 'string'
+      ? { deviceId: value.deviceId, resumeSecret: value.resumeSecret }
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}

@@ -26,6 +26,8 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@fortissimo/core": "workspace:*",
+    "@fortissimo/server": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.4",
     "@vitest/coverage-v8": "5.1.2",

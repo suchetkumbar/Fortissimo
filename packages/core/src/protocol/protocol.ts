@@ -162,6 +162,9 @@ export const errorCodeSchema = z.enum([
   'not_joined',
   'not_host',
   'room_not_found',
+  'room_full',
+  /** Valid, but not available yet in this build (e.g. playback before its milestone). */
+  'unsupported',
   'rate_limited',
   'internal',
 ]);
@@ -236,7 +239,13 @@ export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
 export type ParseResult<T> =
   | { readonly ok: true; readonly message: T }
-  | { readonly ok: false; readonly code: ErrorCode; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly code: ErrorCode;
+      readonly message: string;
+      /** The message's `type`, when it could be read; echoed in error replies. */
+      readonly refType: string | null;
+    };
 
 const CLIENT_TYPES: ReadonlySet<string> = new Set(
   clientMessageSchema.options.map((o) => o.shape.type.value),
@@ -255,31 +264,40 @@ function parseWith<T>(
       ok: false,
       code: 'too_large',
       message: `frame exceeds ${String(MAX_FRAME_CHARS)} characters`,
+      refType: null,
     };
   }
   let value: unknown;
   try {
     value = JSON.parse(raw);
   } catch {
-    return { ok: false, code: 'bad_json', message: 'frame is not valid JSON' };
+    return { ok: false, code: 'bad_json', message: 'frame is not valid JSON', refType: null };
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return { ok: false, code: 'invalid_message', message: 'message must be a JSON object' };
+    return {
+      ok: false,
+      code: 'invalid_message',
+      message: 'message must be a JSON object',
+      refType: null,
+    };
   }
   const record = value as Record<string, unknown>;
+  const type = record['type'];
+  const refType = typeof type === 'string' ? type.slice(0, 40) : null;
   if (typeof record['v'] === 'number' && record['v'] !== PROTOCOL_VERSION) {
     return {
       ok: false,
       code: 'unsupported_version',
       message: `protocol v${String(record['v'])} is not supported`,
+      refType,
     };
   }
-  const type = record['type'];
   if (typeof type !== 'string' || !knownTypes.has(type)) {
     return {
       ok: false,
       code: 'unknown_type',
       message: `unknown message type ${JSON.stringify(type)}`,
+      refType,
     };
   }
   const result = schema.safeParse(value);
@@ -291,6 +309,7 @@ function parseWith<T>(
       ok: false,
       code: 'invalid_message',
       message: `${type}: ${where}: ${issue?.message ?? 'invalid'}`,
+      refType,
     };
   }
   return { ok: true, message: result.data };

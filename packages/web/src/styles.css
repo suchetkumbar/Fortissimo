@@ -193,3 +193,68 @@ summary {
   font-size: 0.8rem;
   white-space: pre-wrap;
 }
+
+.join {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 22rem);
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.field input {
+  min-height: var(--touch);
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+
+.field input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button--huge {
+  min-height: 5rem;
+  font-size: 1.5rem;
+}
+
+.overlay {
+  width: min(100%, 26rem);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.overlay dl {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.overlay__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.overlay dt {
+  color: var(--muted);
+}
+
+.overlay dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: right;
+}

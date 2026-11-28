@@ -8,8 +8,9 @@ const DEVICES_PER_SEED = 8;
 const DURATION_MS = 120_000;
 /** BRIEF: accuracy is judged from 10 s after joining. */
 const SETTLED_AFTER_MS = 10_000;
-/** BRIEF: drift is judged 60 s after joining. */
+/** BRIEF: drift is judged 60 s after joining (p95), and every device by 90 s (D-024). */
 const DRIFT_CHECK_AT_MS = 60_000;
+const DRIFT_ALL_DEVICES_AT_MS = 90_000;
 
 /** Device conditions the brief leaves open, chosen on the pessimistic side. */
 const DEVICE_ASSUMPTIONS = {
@@ -31,6 +32,7 @@ function runDevices(network: NetworkProfile, seed: number): Samples {
   const errorMs: number[] = [];
   const earlyErrorMs: number[] = [];
   const driftErrorPpm: number[] = [];
+  const driftErrorLatePpm: number[] = [];
   const within2Sigma: number[] = [];
   const rttMs: number[] = [];
   const resets: number[] = [];
@@ -60,10 +62,12 @@ function runDevices(network: NetworkProfile, seed: number): Samples {
     }
     const atDriftCheck = result.probes.find((p) => p.sinceJoinMs >= DRIFT_CHECK_AT_MS);
     if (atDriftCheck !== undefined) driftErrorPpm.push(atDriftCheck.driftErrorPpm);
+    const atLateCheck = result.probes.find((p) => p.sinceJoinMs >= DRIFT_ALL_DEVICES_AT_MS);
+    if (atLateCheck !== undefined) driftErrorLatePpm.push(atLateCheck.driftErrorPpm);
     rttMs.push(...result.rttsMs);
     resets.push(result.resets);
   }
-  return { errorMs, earlyErrorMs, driftErrorPpm, within2Sigma, rttMs, resets };
+  return { errorMs, earlyErrorMs, driftErrorPpm, driftErrorLatePpm, within2Sigma, rttMs, resets };
 }
 
 const commonMetrics: MetricDef[] = [
@@ -74,6 +78,7 @@ const commonMetrics: MetricDef[] = [
   { name: 'offset.error.2-10s.p95Abs', sample: 'earlyErrorMs', stat: 'p95Abs', unit: 'ms' },
   { name: 'drift.error@60s.p95Abs', sample: 'driftErrorPpm', stat: 'p95Abs', unit: 'ppm' },
   { name: 'drift.error@60s.maxAbs', sample: 'driftErrorPpm', stat: 'maxAbs', unit: 'ppm' },
+  { name: 'drift.error@90s.maxAbs', sample: 'driftErrorLatePpm', stat: 'maxAbs', unit: 'ppm' },
   { name: 'uncertainty.coverage2σ', sample: 'within2Sigma', stat: 'fraction', unit: '' },
   { name: 'rtt.median', sample: 'rttMs', stat: 'median', unit: 'ms' },
   { name: 'jumpResets.max', sample: 'resets', stat: 'max', unit: '' },
@@ -96,6 +101,7 @@ function clockScenario(options: {
       durationMs: DURATION_MS,
       settledAfterMs: SETTLED_AFTER_MS,
       driftCheckAtMs: DRIFT_CHECK_AT_MS,
+      driftAllDevicesAtMs: DRIFT_ALL_DEVICES_AT_MS,
       deviceAssumptions: DEVICE_ASSUMPTIONS,
     },
     metrics: commonMetrics,
@@ -110,13 +116,15 @@ const noResets: Threshold = { metric: 'jumpResets.max', op: '<=', value: 0 };
 export const clockLan = clockScenario({
   name: 'clock-lan',
   description:
-    'clock sync on the LAN profile (BRIEF Phase 1: median < 0.5 ms, p95 < 2 ms after 10 s; drift ±5 ppm at 60 s)',
+    'clock sync on the LAN profile (BRIEF Phase 1: median < 0.5 ms, p95 < 2 ms after 10 s; drift ±5 ppm per D-024)',
   network: NETWORK_PROFILES.lan,
   ciSeeds: 25,
   thresholds: [
     { metric: 'offset.error.medianAbs', op: '<', value: 0.5 },
     { metric: 'offset.error.p95Abs', op: '<', value: 2 },
-    { metric: 'drift.error@60s.maxAbs', op: '<=', value: 5 },
+    // D-024: the brief's "within ±5 ppm after 60 s" read as p95 at 60 s plus every device by 90 s
+    { metric: 'drift.error@60s.p95Abs', op: '<=', value: 5 },
+    { metric: 'drift.error@90s.maxAbs', op: '<=', value: 5 },
     noResets,
   ],
 });

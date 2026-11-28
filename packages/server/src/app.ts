@@ -1,3 +1,4 @@
+import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { PROTOCOL_VERSION } from '@fortissimo/core';
 import fastify, { type FastifyInstance } from 'fastify';
@@ -8,6 +9,13 @@ import { extname } from 'node:path';
 import { serverNowMs } from './clock.ts';
 import type { LogLevel } from './config.ts';
 import { registerSecurityHeaders } from './http/headers.ts';
+import {
+  DEFAULT_ROOM_RATE_LIMITS,
+  registerRoomRoutes,
+  type RoomRateLimits,
+} from './http/rooms-routes.ts';
+import { RoomRegistry } from './rooms/registry.ts';
+import { attachGateway, type GatewayOptions } from './ws/gateway.ts';
 
 export interface AppOptions {
   readonly logger: false | { readonly level: LogLevel };
@@ -21,6 +29,12 @@ export interface AppOptions {
    */
   readonly devCaCertPem?: string;
   readonly now?: () => number;
+  /** Room state; a fresh registry by default. */
+  readonly registry?: RoomRegistry;
+  readonly rateLimits?: RoomRateLimits;
+  /** How often idle and expired rooms are swept. */
+  readonly sweepIntervalMs?: number;
+  readonly gateway?: Partial<GatewayOptions>;
 }
 
 /** Builds the HTTP app without listening, so tests can use `inject`. */
@@ -34,6 +48,24 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   registerSecurityHeaders(app);
+  await app.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: (_request, context) => ({
+      statusCode: 429,
+      error: 'rate_limited',
+      retryAfterMs: context.ttl,
+    }),
+  });
+
+  const registry = options.registry ?? new RoomRegistry({ now });
+  registerRoomRoutes(app, { registry, rateLimits: options.rateLimits ?? DEFAULT_ROOM_RATE_LIMITS });
+  attachGateway(app, { registry, now, gateway: options.gateway });
+  const sweeper = setInterval(() => registry.sweep(), options.sweepIntervalMs ?? 60_000);
+  sweeper.unref();
+  app.addHook('onClose', () => {
+    clearInterval(sweeper);
+    registry.closeAll();
+  });
 
   app.get('/api/health', () => ({
     ok: true,

@@ -2,11 +2,12 @@
 
 Turn every phone, laptop, tablet and Bluetooth speaker in a room into one self-calibrating sound system.
 
-Guests open a link, tap **Join**, and their device becomes a speaker. Network clock sync lines devices up to about a
+Guests join from the Android app, or open a link in any browser and tap **Join**, and their device becomes a speaker. Network clock sync lines devices up to about a
 millisecond; the host's microphone then measures what each device really does (Bluetooth delay included) and corrects
 it. Later phases split the music by what each speaker can play, map the room acoustically, and survive the host leaving.
 
-> **Status:** Phase 0 (foundations) built; Phase 1 (core sync) next.
+> **Status:** Phase 0 (foundations) built; Phase 1 (core sync) in progress. The primary client is a native Android
+> app (Kotlin + Oboe, coming next); the web client is a no-install fallback for guests.
 
 ## Prerequisites
 

@@ -1,0 +1,260 @@
+import { parseClientMessage, type ClientMessage, type ServerMessage } from '@fortissimo/core';
+import { describe, expect, it } from 'vitest';
+import { SyncClient, type SocketLike, type SyncClientDeps } from './sync-client.ts';
+
+class FakeSocket implements SocketLike {
+  readyState = 0;
+  readonly sent: ClientMessage[] = [];
+  closedWith: { code: number; reason: string } | null = null;
+  onopen: (() => void) | null = null;
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  onclose: ((event: { code: number; reason: string }) => void) | null = null;
+
+  send(text: string): void {
+    const parsed = parseClientMessage(text);
+    if (!parsed.ok) throw new Error(`client sent an invalid message: ${parsed.message}`);
+    this.sent.push(parsed.message);
+  }
+  close(code = 1000, reason = ''): void {
+    this.closedWith = { code, reason };
+  }
+  open(): void {
+    this.readyState = 1;
+    this.onopen?.();
+  }
+  receive(message: ServerMessage): void {
+    this.onmessage?.({ data: JSON.stringify(message) });
+  }
+  drop(code: number, reason: string): void {
+    this.readyState = 3;
+    this.onclose?.({ code, reason });
+  }
+}
+
+/** A manual clock and timer queue so tests control time exactly. */
+function harness(storage = new Map<string, string>()) {
+  let nowMs = 1_000;
+  let timers: { at: number; fn: () => void; id: number }[] = [];
+  let nextId = 1;
+  const sockets: FakeSocket[] = [];
+  let changes = 0;
+  const deps: SyncClientDeps = {
+    url: 'wss://example.test/ws',
+    createSocket: () => {
+      const s = new FakeSocket();
+      sockets.push(s);
+      return s;
+    },
+    now: () => nowMs,
+    setTimer: (fn, ms) => {
+      const id = nextId++;
+      timers.push({ at: nowMs + ms, fn, id });
+      return id;
+    },
+    clearTimer: (id) => {
+      timers = timers.filter((t) => t.id !== id);
+    },
+    storage: {
+      getItem: (k) => storage.get(k) ?? null,
+      setItem: (k, v) => {
+        storage.set(k, v);
+      },
+    },
+    audioState: () => 'running',
+    visible: () => true,
+    onChange: () => {
+      changes += 1;
+    },
+  };
+  const advance = (ms: number) => {
+    const end = nowMs + ms;
+    for (;;) {
+      const next = timers.filter((t) => t.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (next === undefined) break;
+      nowMs = next.at;
+      timers = timers.filter((t) => t !== next);
+      next.fn();
+    }
+    nowMs = end;
+  };
+  return { deps, sockets, advance, storage, changes: () => changes, now: () => nowMs };
+}
+
+const caps = {
+  audioWorklet: true,
+  wakeLock: true,
+  getOutputTimestamp: true,
+  outputLatency: true,
+  crossOriginIsolated: true,
+  sampleRateHz: 48_000,
+  userAgent: 'test',
+};
+const ROOM = 'r'.repeat(22);
+const room = { code: 'K7QX2', hostDeviceId: null, devices: [], queue: [] };
+const welcome = (deviceId = 'dev_00000001'): ServerMessage => ({
+  v: 1,
+  type: 'welcome',
+  deviceId,
+  resumeSecret: 's'.repeat(22),
+  role: 'guest',
+  room,
+  timeline: null,
+  serverNowMs: 1.8e12,
+});
+
+describe('SyncClient', () => {
+  it('joins on open with the device name and capabilities', () => {
+    const h = harness();
+    new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'Kitchen', capabilities: caps }).start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    expect(socket.sent[0]).toMatchObject({ type: 'join', roomToken: ROOM, deviceName: 'Kitchen' });
+  });
+
+  it('becomes joined on welcome and remembers how to resume', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, {
+      roomToken: ROOM,
+      deviceName: 'Kitchen',
+      capabilities: caps,
+    });
+    client.start();
+    h.sockets[0]?.open();
+    h.sockets[0]?.receive(welcome());
+    expect(client.status).toMatchObject({ phase: 'joined' });
+    expect(h.changes()).toBeGreaterThan(0);
+
+    // a new client for the same room resumes the same device
+    const again = new SyncClient(h.deps, {
+      roomToken: ROOM,
+      deviceName: 'Kitchen',
+      capabilities: caps,
+    });
+    again.start();
+    h.sockets[1]?.open();
+    expect(h.sockets[1]?.sent[0]).toMatchObject({
+      type: 'join',
+      resume: { deviceId: 'dev_00000001', resumeSecret: 's'.repeat(22) },
+    });
+  });
+
+  it('pings with the core cadence and estimates the offset from pongs', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    socket.receive(welcome());
+    // answer each ping with the server 5000 ms ahead; t2 sits exactly mid-way between t1 and t4,
+    // i.e. a perfectly symmetric path, so the estimate must be exact
+    for (let step = 0; step < 100; step += 1) {
+      h.advance(10);
+      for (const m of socket.sent.splice(0)) {
+        if (m.type !== 'ping') continue;
+        h.advance(2);
+        const t2 = (m.t1PerfMs + h.now()) / 2 + 5_000;
+        socket.receive({
+          v: 1,
+          type: 'pong',
+          seq: m.seq,
+          t1PerfMs: m.t1PerfMs,
+          t2ServerMs: t2,
+          t3ServerMs: t2,
+        });
+      }
+    }
+    const estimate = client.estimate;
+    expect(estimate).not.toBeNull();
+    expect(estimate?.offsetMs).toBeCloseTo(5_000, 6);
+  });
+
+  it('reports device health every 2 s once it has an estimate', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    socket.receive(welcome());
+    const reports = () => socket.sent.filter((m) => m.type === 'deviceReport').length;
+    for (let step = 0; step < 500; step += 1) {
+      h.advance(10);
+      for (const m of socket.sent) {
+        if (m.type === 'ping' && !('answered' in m)) {
+          Object.assign(m, { answered: true });
+          socket.receive({
+            v: 1,
+            type: 'pong',
+            seq: m.seq,
+            t1PerfMs: m.t1PerfMs,
+            t2ServerMs: m.t1PerfMs + 1,
+            t3ServerMs: m.t1PerfMs + 1,
+          });
+        }
+      }
+    }
+    // 5 s of joined time → 2 reports
+    expect(reports()).toBeGreaterThanOrEqual(2);
+    expect(reports()).toBeLessThanOrEqual(3);
+    expect(socket.sent.find((m) => m.type === 'deviceReport')).toMatchObject({
+      audioState: 'running',
+      visible: true,
+    });
+  });
+
+  it('turns protocol errors and closes into a status people can read', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    h.sockets[0]?.open();
+    h.sockets[0]?.receive({
+      v: 1,
+      type: 'error',
+      code: 'room_not_found',
+      message: 'no such room',
+      refType: 'join',
+    });
+    expect(client.status).toEqual({
+      phase: 'error',
+      code: 'room_not_found',
+      message: 'no such room',
+    });
+    h.sockets[0]?.drop(4404, 'room not found');
+    expect(client.status).toEqual({
+      phase: 'error',
+      code: 'room_not_found',
+      message: 'no such room',
+    });
+
+    const other = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    other.start();
+    h.sockets[1]?.open();
+    h.sockets[1]?.receive(welcome());
+    h.sockets[1]?.drop(4001, 'room closed');
+    expect(other.status).toEqual({ phase: 'closed', code: 4001, reason: 'room closed' });
+  });
+
+  it('ignores frames that fail validation instead of acting on them', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    h.sockets[0]?.open();
+    h.sockets[0]?.onmessage?.({ data: '{"v":1,"type":"welcome"}' });
+    expect(client.status).toEqual({ phase: 'connecting' });
+    expect(client.invalidFrames).toBe(1);
+  });
+
+  it('stops timers and closes the socket on stop', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    h.sockets[0]?.open();
+    client.stop();
+    expect(h.sockets[0]?.closedWith?.code).toBe(1000);
+    const sentBefore = h.sockets[0]?.sent.length ?? 0;
+    h.advance(5_000);
+    expect(h.sockets[0]?.sent.length).toBe(sentBefore);
+  });
+});

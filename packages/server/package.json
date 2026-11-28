@@ -6,7 +6,8 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/protocol-client.ts"
   },
   "scripts": {
     "dev": "node --watch src/main.ts",
@@ -14,11 +15,14 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fastify/rate-limit": "11.3.0",
     "@fastify/static": "11.0.0",
     "@fortissimo/core": "workspace:*",
-    "fastify": "5.12.8"
+    "fastify": "5.12.8",
+    "ws": "8.23.0"
   },
   "devDependencies": {
+    "@types/ws": "8.18.2",
     "selfsigned": "5.5.0"
   }
 }
