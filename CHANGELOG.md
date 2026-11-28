@@ -55,3 +55,11 @@ All notable changes to this project are documented here. The format follows
   join from a link or the `fortissimo://join` deep link; Kotlin `SyncClient` over OkHttp in a foreground service with
   wake and Wi-Fi low-latency locks; sync details overlay. Web join page: "Open in the Fortissimo app" on Android.
 - Server: `FORTISSIMO_TRUST_PROXY` for per-client rate limits behind a tunnel.
+- Tracks: the host adds music from the Android app (system file picker); the server transcodes it with ffmpeg to
+  48 kHz 16-bit FLAC and WAV, names it by the SHA-256 of its PCM, and tells every device to prepare it. Files are
+  served with Range support and deleted when the room closes.
+- Every device (Android app and web) downloads the track, checks its hash, decodes it (MediaCodec / Web Audio) and
+  measures where its decoder put the start against a reference excerpt (decode-alignment check), then reports ready.
+  The host sees how many devices have each track ready.
+- Core: FFT, cross-correlation with sub-sample peaks, and the decode-alignment check, with Kotlin ports (FFT,
+  alignment, WAV reader) checked against golden vectors.

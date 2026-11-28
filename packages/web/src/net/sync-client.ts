@@ -13,6 +13,7 @@ import {
   type RoomSnapshot,
   type ServerMessage,
 } from '@fortissimo/core';
+import type { PreparedTrack } from '../audio/prepare.ts';
 
 type Of<T extends ServerMessage['type']> = Extract<ServerMessage, { type: T }>;
 type AudioState = Extract<ClientMessage, { type: 'deviceReport' }>['audioState'];
@@ -42,7 +43,14 @@ export interface SyncClientDeps {
   readonly audioState: () => AudioState;
   readonly visible: () => boolean;
   readonly onChange: () => void;
+  /** Downloads, verifies, decodes and aligns a track (audio/prepare.ts); omit to ignore prepares. */
+  readonly prepare?: (message: Of<'prepare'>) => Promise<PreparedTrack>;
 }
+
+export type TrackPreparation =
+  | { readonly state: 'preparing' }
+  | { readonly state: 'ready'; readonly track: Extract<PreparedTrack, { ok: true }> }
+  | { readonly state: 'failed'; readonly reason: string };
 
 export interface JoinParams {
   readonly roomToken: string;
@@ -74,6 +82,8 @@ export class SyncClient {
   #pingTimer: number | null = null;
   #reportTimer: number | null = null;
   #invalidFrames = 0;
+  #stopped = false;
+  readonly #tracks = new Map<string, TrackPreparation>();
 
   constructor(deps: SyncClientDeps, join: JoinParams) {
     this.#deps = deps;
@@ -94,6 +104,11 @@ export class SyncClient {
 
   get jumpResets(): number {
     return this.#estimator.resets;
+  }
+
+  /** Every track the server asked this device to prepare, by track id. */
+  get tracks(): ReadonlyMap<string, TrackPreparation> {
+    return this.#tracks;
   }
 
   get invalidFrames(): number {
@@ -133,6 +148,7 @@ export class SyncClient {
   }
 
   stop(): void {
+    this.#stopped = true;
     this.#stopTimers();
     this.#socket?.close(1000, 'left');
   }
@@ -185,10 +201,56 @@ export class SyncClient {
         }
         return;
       case 'prepare':
+        this.#prepare(message);
+        return;
       case 'timeline':
       case 'setDeviceParams':
-        return; // playback arrives in M10–M11
+        return; // scheduled playback arrives in M11
     }
+  }
+
+  #prepare(message: Of<'prepare'>): void {
+    const prepare = this.#deps.prepare;
+    if (prepare === undefined) return;
+    const existing = this.#tracks.get(message.trackId);
+    if (existing?.state === 'preparing') return;
+    if (existing?.state === 'ready') {
+      this.#sendReady(existing.track);
+      return;
+    }
+    this.#tracks.set(message.trackId, { state: 'preparing' });
+    this.#deps.onChange();
+    void prepare(message)
+      .catch((error: unknown): PreparedTrack => ({
+        ok: false,
+        trackId: message.trackId,
+        reason: error instanceof Error ? error.message : String(error),
+      }))
+      .then((result) => {
+        if (this.#stopped) return;
+        if (result.ok) {
+          this.#tracks.set(message.trackId, { state: 'ready', track: result });
+          this.#sendReady(result);
+        } else {
+          this.#tracks.set(message.trackId, { state: 'failed', reason: result.reason });
+          this.#send({
+            v: PROTOCOL_VERSION,
+            type: 'prepareFailed',
+            trackId: message.trackId,
+            reason: result.reason.slice(0, 200),
+          });
+        }
+        this.#deps.onChange();
+      });
+  }
+
+  #sendReady(track: Extract<PreparedTrack, { ok: true }>): void {
+    this.#send({
+      v: PROTOCOL_VERSION,
+      type: 'ready',
+      trackId: track.trackId,
+      decodeOffsetSec: track.decodeOffsetSec,
+    });
   }
 
   #armPing(): void {

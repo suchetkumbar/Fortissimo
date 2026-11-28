@@ -76,7 +76,24 @@ class SyncClientDeps(
     val audioState: () -> AudioState,
     val visible: () -> Boolean,
     val onChange: () -> Unit,
+    /**
+     * Prepares a track off-thread (prepareTrack) and calls back on the sync thread; null ignores
+     * prepare messages.
+     */
+    val prepare: ((ServerMessage.Prepare, (PreparedTrack) -> Unit) -> Unit)? = null,
 )
+
+sealed interface TrackPreparation {
+    data object Preparing : TrackPreparation
+
+    data class Ready(
+        val track: PreparedTrack.Ready,
+    ) : TrackPreparation
+
+    data class Failed(
+        val reason: String,
+    ) : TrackPreparation
+}
 
 data class JoinParams(
     val roomToken: String,
@@ -117,6 +134,11 @@ class SyncClient(
     private var open = false
     private var pingTimer: Cancellable? = null
     private var reportTimer: Cancellable? = null
+    private var stopped = false
+    private val trackMap = LinkedHashMap<String, TrackPreparation>()
+
+    /** Every track the server asked this device to prepare, by track id. */
+    val tracks: Map<String, TrackPreparation> get() = trackMap
 
     var status: SyncStatus = SyncStatus.Connecting
         private set
@@ -179,6 +201,7 @@ class SyncClient(
     fun send(message: ClientMessage) = sendNow(message)
 
     fun stop() {
+        stopped = true
         stopTimers()
         socket?.close(1000, "left")
         open = false
@@ -227,10 +250,53 @@ class SyncClient(
                 deps.onChange()
             }
 
-            is ServerMessage.Prepare, is ServerMessage.Timeline -> {
-                // playback arrives in M10–M11
+            is ServerMessage.Prepare -> {
+                prepare(message)
+            }
+
+            is ServerMessage.Timeline -> {
+                // scheduled playback arrives in M11
             }
         }
+    }
+
+    private fun prepare(message: ServerMessage.Prepare) {
+        val prepare = deps.prepare ?: return
+        when (val existing = trackMap[message.trackId]) {
+            TrackPreparation.Preparing -> {
+                return
+            }
+
+            is TrackPreparation.Ready -> {
+                sendReady(existing.track)
+                return
+            }
+
+            is TrackPreparation.Failed, null -> {
+                // (re)try
+            }
+        }
+        trackMap[message.trackId] = TrackPreparation.Preparing
+        deps.onChange()
+        prepare(message) { result ->
+            if (stopped) return@prepare
+            when (result) {
+                is PreparedTrack.Ready -> {
+                    trackMap[message.trackId] = TrackPreparation.Ready(result)
+                    sendReady(result)
+                }
+
+                is PreparedTrack.Failed -> {
+                    trackMap[message.trackId] = TrackPreparation.Failed(result.reason)
+                    sendNow(ClientMessage.PrepareFailed(trackId = message.trackId, reason = result.reason.take(200)))
+                }
+            }
+            deps.onChange()
+        }
+    }
+
+    private fun sendReady(track: PreparedTrack.Ready) {
+        sendNow(ClientMessage.Ready(trackId = track.trackId, decodeOffsetSec = track.decodeOffsetSec))
     }
 
     private fun armPing() {

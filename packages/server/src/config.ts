@@ -1,4 +1,5 @@
-import { DEFAULT_CERT_DIR, DEFAULT_WEB_DIST_DIR } from './paths.ts';
+import { toolPaths, type ToolPaths } from './ingest/ingest.ts';
+import { DEFAULT_CERT_DIR, DEFAULT_DATA_DIR, DEFAULT_WEB_DIST_DIR } from './paths.ts';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
@@ -17,6 +18,11 @@ export interface ServerConfig {
    * real client. Only enable it behind such a proxy: otherwise clients could pick their own address.
    */
   readonly trustProxy: boolean;
+  /** Uploads and transcodes; emptied at every start (rooms live only in memory). */
+  readonly dataDir: string;
+  readonly maxUploadBytes: number;
+  /** ffmpeg/ffprobe executables (FORTISSIMO_FFMPEG, FORTISSIMO_FFPROBE; default: on PATH). */
+  readonly tools: ToolPaths;
 }
 
 type Env = Readonly<Partial<Record<string, string>>>;
@@ -29,7 +35,21 @@ export function loadConfig(env: Env): ServerConfig {
     certDir: env['FORTISSIMO_CERT_DIR'] ?? DEFAULT_CERT_DIR,
     webDistDir: env['FORTISSIMO_WEB_DIST_DIR'] ?? DEFAULT_WEB_DIST_DIR,
     trustProxy: ['1', 'true'].includes(env['FORTISSIMO_TRUST_PROXY'] ?? ''),
+    dataDir: env['FORTISSIMO_DATA_DIR'] ?? DEFAULT_DATA_DIR,
+    maxUploadBytes: parseUploadMb(env['FORTISSIMO_MAX_UPLOAD_MB']) * 1024 * 1024,
+    tools: toolPaths(env),
   };
+}
+
+function parseUploadMb(raw: string | undefined): number {
+  if (raw === undefined) return 300;
+  const mb = Number(raw);
+  if (raw.trim() === '' || !Number.isInteger(mb) || mb < 1 || mb > 4096) {
+    throw new Error(
+      `FORTISSIMO_MAX_UPLOAD_MB must be an integer in 1..4096, got ${JSON.stringify(raw)}`,
+    );
+  }
+  return mb;
 }
 
 function parsePort(raw: string | undefined): number {

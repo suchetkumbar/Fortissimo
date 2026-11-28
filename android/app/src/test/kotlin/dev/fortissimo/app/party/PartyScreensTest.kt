@@ -2,6 +2,7 @@ package dev.fortissimo.app.party
 
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -22,12 +23,17 @@ import dev.fortissimo.core.clock.DriftSource
 import dev.fortissimo.core.protocol.AudioState
 import dev.fortissimo.core.protocol.DeviceHealth
 import dev.fortissimo.core.protocol.HostAction
+import dev.fortissimo.core.protocol.QueueEntry
 import dev.fortissimo.core.protocol.Role
 import dev.fortissimo.core.protocol.RoomDevice
 import dev.fortissimo.core.protocol.RoomSnapshot
 import dev.fortissimo.core.protocol.ServerMessage
+import dev.fortissimo.core.protocol.TrackFormat
+import dev.fortissimo.core.session.DecodedAudio
 import dev.fortissimo.core.session.JoinTarget
+import dev.fortissimo.core.session.PreparedTrack
 import dev.fortissimo.core.session.SyncStatus
+import dev.fortissimo.core.session.TrackPreparation
 import dev.fortissimo.core.time.LinearMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -74,6 +80,14 @@ class PartyScreensTest {
         }
 
         override fun rename(deviceName: String) = Unit
+
+        val uploads = mutableListOf<String>()
+        var uploadResult: (TrackUpload) -> UploadResult = { UploadResult.Added(it.name) }
+
+        override fun uploadTrack(upload: TrackUpload): UploadResult {
+            uploads += upload.name
+            return uploadResult(upload)
+        }
     }
 
     private fun welcome(role: Role) =
@@ -182,5 +196,115 @@ class PartyScreensTest {
 
         compose.onNodeWithText("End the party").performScrollTo().performClick()
         assertEquals(listOf<HostAction>(HostAction.CloseRoom), session.actions)
+    }
+
+    private fun hostingSession(): FakeSession {
+        val session = FakeSession()
+        session.state.value = PartyState(target = target, asHost = true, status = SyncStatus.Joined(welcome(Role.Host)))
+        return session
+    }
+
+    @Test
+    fun hostAddsTracksAndSeesWhichDevicesAreReady() {
+        val session = hostingSession()
+        session.uploadResult =
+            {
+                if (it.name ==
+                    "notes.txt"
+                ) {
+                    UploadResult.Failed("that file isn't audio the server can read")
+                } else {
+                    UploadResult.Added(it.name)
+                }
+            }
+        val picked = listOf("Song.flac", "notes.txt").map { name -> TrackUpload(name, 4) { "data".byteInputStream() } }
+        compose.setContent {
+            FortissimoTheme {
+                HostScreen(
+                    session,
+                    ClockProbe(),
+                    initialServer = "",
+                    onServerChosen = {},
+                    defaultName = "Pixel 9",
+                    onBack = {},
+                    trackPicker = { onPicked -> { onPicked(picked) } },
+                )
+            }
+        }
+        compose.onNodeWithText("Add tracks").performScrollTo().performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Couldn't add", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(listOf("Song.flac", "notes.txt"), session.uploads)
+        compose
+            .onNodeWithTag("upload-status")
+            .assertTextEquals("Couldn't add notes.txt: that file isn't audio the server can read")
+
+        val track = "a".repeat(64)
+
+        fun device(
+            id: String,
+            ready: String?,
+            connected: Boolean = true,
+        ) = RoomDevice(id, "Phone $id", Role.Guest, connected, ready, null)
+        session.state.value =
+            session.state.value.copy(
+                room =
+                    RoomSnapshot(
+                        "K7QX2",
+                        "dev_00000001",
+                        listOf(
+                            device("dev_00000002", track),
+                            device("dev_00000003", null),
+                            device("dev_00000004", track, connected = false),
+                        ),
+                        listOf(QueueEntry(track, "Song", 185.4)),
+                    ),
+            )
+        compose.waitUntil {
+            compose
+                .onAllNodesWithText(
+                    "3:05 · 1 of 2 devices ready",
+                ).fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        compose.onNodeWithText("Music (1)").assertExists()
+    }
+
+    @Test
+    fun guestsSeeHowManyTracksAreReady() {
+        val session = FakeSession()
+        session.state.value =
+            PartyState(
+                target = target,
+                status = SyncStatus.Joined(welcome(Role.Guest)),
+                room = welcome(Role.Guest).room,
+                tracks =
+                    mapOf(
+                        "a".repeat(64) to
+                            TrackPreparation.Ready(
+                                PreparedTrack.Ready(
+                                    "a".repeat(64),
+                                    TrackFormat.Flac,
+                                    DecodedAudio(48_000, FloatArray(0)),
+                                    0.0,
+                                    1.0,
+                                ),
+                            ),
+                        "b".repeat(64) to TrackPreparation.Preparing,
+                    ),
+            )
+        compose.setContent {
+            FortissimoTheme {
+                JoinScreen(
+                    session,
+                    ClockProbe(),
+                    initialLink = "",
+                    defaultName = "Pixel 9",
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("tracks-status").assertTextEquals("Getting a track ready… · 1 track ready")
     }
 }

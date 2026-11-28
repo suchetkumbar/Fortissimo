@@ -18,6 +18,9 @@ describe('loadConfig', () => {
       FORTISSIMO_LOG_LEVEL: 'debug',
       FORTISSIMO_CERT_DIR: '/tmp/certs',
       FORTISSIMO_WEB_DIST_DIR: '/tmp/web',
+      FORTISSIMO_DATA_DIR: '/tmp/data',
+      FORTISSIMO_MAX_UPLOAD_MB: '50',
+      FORTISSIMO_FFMPEG: '/opt/ff/ffmpeg',
     });
     expect(config).toEqual({
       host: '127.0.0.1',
@@ -26,6 +29,9 @@ describe('loadConfig', () => {
       certDir: '/tmp/certs',
       webDistDir: '/tmp/web',
       trustProxy: false,
+      dataDir: '/tmp/data',
+      maxUploadBytes: 50 * 1024 * 1024,
+      tools: { ffmpeg: '/opt/ff/ffmpeg', ffprobe: 'ffprobe' },
     });
   });
 
@@ -44,5 +50,16 @@ describe('FORTISSIMO_TRUST_PROXY', () => {
     expect(loadConfig({ FORTISSIMO_TRUST_PROXY: '1' }).trustProxy).toBe(true);
     expect(loadConfig({ FORTISSIMO_TRUST_PROXY: 'true' }).trustProxy).toBe(true);
     expect(loadConfig({ FORTISSIMO_TRUST_PROXY: '0' }).trustProxy).toBe(false);
+  });
+});
+
+describe('uploads', () => {
+  it('defaults to 300 MB and validates the limit', () => {
+    expect(loadConfig({}).maxUploadBytes).toBe(300 * 1024 * 1024);
+    for (const bad of ['0', '-1', '1.5', 'lots', '5000']) {
+      expect(() => loadConfig({ FORTISSIMO_MAX_UPLOAD_MB: bad })).toThrow(
+        /FORTISSIMO_MAX_UPLOAD_MB/,
+      );
+    }
   });
 });

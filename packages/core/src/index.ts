@@ -95,3 +95,18 @@ export {
   SERVER_EXAMPLES,
   TRACK_EXAMPLE,
 } from './protocol/examples.ts';
+export {
+  alignByCorrelation,
+  crossCorrelate,
+  fft,
+  nextPow2,
+  parabolicPeakOffset,
+  type AlignmentResult,
+} from './dsp/fft.ts';
+export {
+  checkDecodeAlignment,
+  DEFAULT_ALIGNMENT_SEARCH_SEC,
+  MIN_ALIGNMENT_CONFIDENCE,
+  type DecodeAlignment,
+  type DecodeAlignmentInput,
+} from './dsp/decode-alignment.ts';

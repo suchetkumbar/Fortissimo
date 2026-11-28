@@ -93,3 +93,5 @@ fun assertJsonEquivalent(
         }
     }
 }
+
+fun JsonElement.str(key: String): String = jsonObject.getValue(key).jsonPrimitive.content

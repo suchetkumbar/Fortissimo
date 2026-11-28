@@ -11,14 +11,14 @@ it. Later phases split the music by what each speaker can play, map the room aco
 
 ## Prerequisites
 
-| Tool                | Version           | Notes                                                                                                                                   |
-| ------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js             | 24 LTS or newer   | `.nvmrc` pins the major version                                                                                                         |
-| pnpm                | 12.23.0           | via Corepack: `corepack enable pnpm` (if the Node folder isn't writable: `corepack enable pnpm --install-directory <a folder on PATH>`) |
-| ffmpeg + ffprobe    | any recent        | needed for track ingest (from milestone M6); e.g. `winget install Gyan.FFmpeg`, `brew install ffmpeg`, `apt install ffmpeg`             |
-| Playwright browsers | from the lockfile | `pnpm exec playwright install chromium webkit`                                                                                          |
-| JDK                 | 17 or newer       | for the Android build (Android Studio bundles one)                                                                                      |
-| Android Studio      | current           | SDK Platform 37, Build-Tools, Platform-Tools, Command-line Tools, NDK (side by side) and CMake from the SDK Manager                     |
+| Tool                | Version           | Notes                                                                                                                                                                                                     |
+| ------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js             | 24 LTS or newer   | `.nvmrc` pins the major version                                                                                                                                                                           |
+| pnpm                | 12.23.0           | via Corepack: `corepack enable pnpm` (if the Node folder isn't writable: `corepack enable pnpm --install-directory <a folder on PATH>`)                                                                   |
+| ffmpeg + ffprobe    | any recent        | needed for track uploads and their tests (skipped without it); on PATH, or set `FORTISSIMO_FFMPEG` / `FORTISSIMO_FFPROBE`; e.g. `winget install Gyan.FFmpeg`, `brew install ffmpeg`, `apt install ffmpeg` |
+| Playwright browsers | from the lockfile | `pnpm exec playwright install chromium webkit`                                                                                                                                                            |
+| JDK                 | 17 or newer       | for the Android build (Android Studio bundles one)                                                                                                                                                        |
+| Android Studio      | current           | SDK Platform 37, Build-Tools, Platform-Tools, Command-line Tools, NDK (side by side) and CMake from the SDK Manager                                                                                       |
 
 ## Setup
 
@@ -46,6 +46,12 @@ pnpm dev           # HTTPS server + web app on the LAN
 | `pnpm sim:ci`        | Run all simulator threshold checks used in CI                                              |
 | `pnpm fixtures`      | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
 | `pnpm android:check` | Android: ktlint, Android Lint and unit tests (`android:test`, `android:build` for the APK) |
+
+Instrumented Android tests (the platform FLAC decoder) need a running emulator or a connected phone:
+`cd android && ./gradlew :app:connectedDebugAndroidTest`.
+
+Server settings (environment variables): `FORTISSIMO_DATA_DIR` (uploads; default `.data/`, emptied at every start),
+`FORTISSIMO_MAX_UPLOAD_MB` (default 300), `FORTISSIMO_FFMPEG` / `FORTISSIMO_FFPROBE`, `FORTISSIMO_TRUST_PROXY`.
 
 ## Android app
 

@@ -2,7 +2,9 @@ package dev.fortissimo.app.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -32,6 +34,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import dev.fortissimo.app.devicecheck.ClockProbe
 import dev.fortissimo.app.party.PartyState
+import dev.fortissimo.app.party.TrackUpload
 import java.util.Locale
 
 /** A QR code drawn straight from zxing's bit matrix (no bitmap, no camera dependency). */
@@ -121,4 +124,35 @@ fun rememberNotificationPermissionAsker(): () -> Unit {
             }
         }
     }
+}
+
+/** The system file picker for audio (Storage Access Framework); no storage permission needed. */
+@Composable
+fun rememberTrackPicker(onPicked: (List<TrackUpload>) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+            val resolver = context.contentResolver
+            onPicked(
+                uris.map { uri ->
+                    var name = uri.lastPathSegment ?: "track"
+                    var size: Long? = null
+                    resolver
+                        .query(
+                            uri,
+                            arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                            null,
+                            null,
+                            null,
+                        )?.use { c ->
+                            if (c.moveToFirst()) {
+                                c.getString(0)?.let { name = it }
+                                if (!c.isNull(1)) size = c.getLong(1)
+                            }
+                        }
+                    TrackUpload(name, size) { checkNotNull(resolver.openInputStream(uri)) { "can't open $name" } }
+                },
+            )
+        }
+    return { launcher.launch(arrayOf("audio/*")) }
 }

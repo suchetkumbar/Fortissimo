@@ -17,6 +17,7 @@ const app = await buildApp({
   https: { cert: readFileSync(files.cert, 'utf8'), key: readFileSync(files.key, 'utf8') },
   webDistDir: config.webDistDir,
   trustProxy: config.trustProxy,
+  tracks: { dataDir: config.dataDir, tools: config.tools, maxUploadBytes: config.maxUploadBytes },
   ...(existsSync(files.caCert) && { devCaCertPem: readFileSync(files.caCert, 'utf8') }),
 });
 

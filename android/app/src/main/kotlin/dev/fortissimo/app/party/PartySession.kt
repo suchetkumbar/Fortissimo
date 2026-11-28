@@ -6,7 +6,9 @@ import dev.fortissimo.core.protocol.RoomSnapshot
 import dev.fortissimo.core.protocol.ServerMessage
 import dev.fortissimo.core.session.JoinTarget
 import dev.fortissimo.core.session.SyncStatus
+import dev.fortissimo.core.session.TrackPreparation
 import kotlinx.coroutines.flow.StateFlow
+import java.io.InputStream
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.max
@@ -29,8 +31,27 @@ data class PartyState(
     val jumpResets: Int = 0,
     val invalidFrames: Int = 0,
     val params: ServerMessage.SetDeviceParams? = null,
+    /** Tracks this phone was asked to prepare, by track id. */
+    val tracks: Map<String, TrackPreparation> = emptyMap(),
 ) {
     val welcome: ServerMessage.Welcome? get() = (status as? SyncStatus.Joined)?.welcome
+}
+
+/** A file the host picked to add to the queue. */
+class TrackUpload(
+    val name: String,
+    val sizeBytes: Long?,
+    val open: () -> InputStream,
+)
+
+sealed interface UploadResult {
+    data class Added(
+        val title: String,
+    ) : UploadResult
+
+    data class Failed(
+        val message: String,
+    ) : UploadResult
 }
 
 /** The app's connection to a party. One per process (see [AndroidPartySession]); faked in UI tests. */
@@ -54,6 +75,22 @@ interface PartySession {
     fun hostAction(action: HostAction)
 
     fun rename(deviceName: String)
+
+    /** Host only: uploads a file to the current room. Blocking network call: run it off the main thread. */
+    fun uploadTrack(upload: TrackUpload): UploadResult
+}
+
+/** e.g. "2 tracks ready", "Getting a track ready…"; null before the first track (same wording as web). */
+fun tracksText(state: PartyState): String? {
+    val tracks = state.tracks.values
+    if (tracks.isEmpty()) return null
+    val ready = tracks.count { it is TrackPreparation.Ready }
+    val failed = tracks.count { it is TrackPreparation.Failed }
+    val parts = mutableListOf<String>()
+    if (tracks.any { it == TrackPreparation.Preparing }) parts += "Getting a track ready…"
+    if (ready > 0) parts += "$ready ${if (ready == 1) "track" else "tracks"} ready"
+    if (failed > 0) parts += "$failed couldn’t load"
+    return parts.joinToString(" · ")
 }
 
 /** Plain status line (BRIEF §6), the same wording as the web client. */

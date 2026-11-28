@@ -1,6 +1,22 @@
 import type { Capabilities, ClientMessage, DeviceHealth, RoomSnapshot } from '@fortissimo/core';
 import { randomToken, safeEqual } from './tokens.ts';
 
+/** A track in the room's queue; files live in its directory (see TrackStore). */
+export interface RoomTrack {
+  readonly trackId: string;
+  readonly title: string;
+  readonly durationSec: number;
+  readonly dir: string;
+  readonly files: {
+    readonly wav: { readonly sha256: string; readonly bytes: number };
+    readonly flac: { readonly sha256: string; readonly bytes: number };
+  };
+  readonly excerpt: { readonly offsetSec: number; readonly durationSec: number };
+}
+
+/** Matches the protocol's cap on queue entries. */
+export const MAX_TRACKS_PER_ROOM = 200;
+
 /** Matches the protocol's cap on devices in a room snapshot. */
 export const MAX_DEVICES_PER_ROOM = 64;
 
@@ -49,6 +65,7 @@ export class Room {
   readonly #hostToken: string;
   readonly #now: () => number;
   readonly #devices = new Map<string, DeviceSession>();
+  readonly #tracks = new Map<string, RoomTrack>();
   #hostDeviceId: string | null = null;
   #lastActivityMs: number;
   #closed = false;
@@ -164,6 +181,22 @@ export class Room {
     this.touch();
   }
 
+  /** Adds a track to the queue; false if it is already there (same audio) or the queue is full. */
+  addTrack(track: RoomTrack): boolean {
+    if (this.#tracks.has(track.trackId) || this.#tracks.size >= MAX_TRACKS_PER_ROOM) return false;
+    this.#tracks.set(track.trackId, track);
+    this.touch();
+    return true;
+  }
+
+  track(trackId: string): RoomTrack | undefined {
+    return this.#tracks.get(trackId);
+  }
+
+  tracks(): RoomTrack[] {
+    return [...this.#tracks.values()];
+  }
+
   setReady(deviceId: string, trackId: string | null): void {
     const device = this.#devices.get(deviceId);
     if (device !== undefined) device.readyTrackId = trackId;
@@ -183,7 +216,11 @@ export class Room {
         readyTrackId: d.readyTrackId,
         health: view === 'host' ? healthOf(d, now) : null,
       })),
-      queue: [],
+      queue: [...this.#tracks.values()].map((t) => ({
+        trackId: t.trackId,
+        title: t.title,
+        durationSec: t.durationSec,
+      })),
     };
   }
 }

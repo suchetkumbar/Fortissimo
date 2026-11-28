@@ -1,4 +1,5 @@
 import rateLimit from '@fastify/rate-limit';
+import multipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
 import { PROTOCOL_VERSION } from '@fortissimo/core';
 import fastify, { type FastifyInstance } from 'fastify';
@@ -14,6 +15,9 @@ import {
   registerRoomRoutes,
   type RoomRateLimits,
 } from './http/rooms-routes.ts';
+import { registerTrackRoutes } from './http/tracks-routes.ts';
+import type { ToolPaths } from './ingest/ingest.ts';
+import { TrackStore } from './ingest/track-store.ts';
 import { RoomRegistry } from './rooms/registry.ts';
 import { attachGateway, type GatewayOptions } from './ws/gateway.ts';
 
@@ -37,6 +41,12 @@ export interface AppOptions {
   readonly gateway?: Partial<GatewayOptions>;
   /** See ServerConfig.trustProxy. */
   readonly trustProxy?: boolean;
+  /** Uploaded tracks and transcodes; omit to disable uploads. Wiped at startup. */
+  readonly tracks?: {
+    readonly dataDir: string;
+    readonly tools: ToolPaths;
+    readonly maxUploadBytes: number;
+  };
 }
 
 /** Builds the HTTP app without listening, so tests can use `inject`. */
@@ -62,7 +72,27 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   const registry = options.registry ?? new RoomRegistry({ now });
   registerRoomRoutes(app, { registry, rateLimits: options.rateLimits ?? DEFAULT_ROOM_RATE_LIMITS });
-  attachGateway(app, { registry, now, gateway: options.gateway });
+  const gateway = attachGateway(app, { registry, now, gateway: options.gateway });
+  if (options.tracks !== undefined) {
+    const store = new TrackStore(options.tracks.dataDir);
+    registry.onClose((room) => {
+      store.removeRoom(room.token);
+    });
+    // static plugin without a root: only for reply.sendFile(name, dir) on track files
+    if (options.webDistDir === undefined || !existsSync(options.webDistDir)) {
+      await app.register(fastifyStatic, { root: options.tracks.dataDir, serve: false });
+    }
+    await app.register(multipart);
+    registerTrackRoutes(app, {
+      registry,
+      store,
+      tools: options.tracks.tools,
+      maxUploadBytes: options.tracks.maxUploadBytes,
+      announce: (room, track) => {
+        gateway.announceTrack(room, track);
+      },
+    });
+  }
   const sweeper = setInterval(() => registry.sweep(), options.sweepIntervalMs ?? 60_000);
   sweeper.unref();
   app.addHook('onClose', () => {

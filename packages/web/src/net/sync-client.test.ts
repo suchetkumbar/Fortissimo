@@ -1,5 +1,6 @@
 import { parseClientMessage, type ClientMessage, type ServerMessage } from '@fortissimo/core';
 import { describe, expect, it } from 'vitest';
+import type { PreparedTrack } from '../audio/prepare.ts';
 import { SyncClient, type SocketLike, type SyncClientDeps } from './sync-client.ts';
 
 class FakeSocket implements SocketLike {
@@ -101,6 +102,16 @@ const welcome = (deviceId = 'dev_00000001'): ServerMessage => ({
   timeline: null,
   serverNowMs: 1.8e12,
 });
+
+const TRACK = 'a'.repeat(64);
+const prepare: ServerMessage = {
+  v: 1,
+  type: 'prepare',
+  trackId: TRACK,
+  durationSec: 2,
+  variants: [{ format: 'wav', url: '/api/t/track.wav', sha256: 'e'.repeat(64), bytes: 5 }],
+  excerpt: { url: '/api/t/excerpt.wav', offsetSec: 0.5, durationSec: 0.25 },
+};
 
 describe('SyncClient', () => {
   it('joins on open with the device name and capabilities', () => {
@@ -256,5 +267,69 @@ describe('SyncClient', () => {
     const sentBefore = h.sockets[0]?.sent.length ?? 0;
     h.advance(5_000);
     expect(h.sockets[0]?.sent.length).toBe(sentBefore);
+  });
+
+  it('prepares each track once, then reports ready with the decode offset', async () => {
+    const h = harness();
+    const calls: string[] = [];
+    let finish: ((value: PreparedTrack) => void) | null = null;
+    const client = new SyncClient(
+      {
+        ...h.deps,
+        prepare: (m) => {
+          calls.push(m.trackId);
+          return new Promise((resolve) => (finish = resolve));
+        },
+      },
+      { roomToken: ROOM, deviceName: 'Kitchen', capabilities: caps },
+    );
+    client.start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    socket.receive(welcome());
+    socket.receive(prepare);
+    socket.receive(prepare);
+    expect(calls).toEqual([TRACK]);
+    expect(client.tracks.get(TRACK)).toEqual({ state: 'preparing' });
+
+    (finish as ((value: PreparedTrack) => void) | null)?.({
+      ok: true,
+      trackId: TRACK,
+      format: 'flac',
+      audio: { sampleRateHz: 48_000, channels: [] },
+      decodeOffsetSec: 0.023,
+      confidence: 0.99,
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(client.tracks.get(TRACK)?.state).toBe('ready');
+    expect(socket.sent.filter((m) => m.type === 'ready')).toEqual([
+      { v: 1, type: 'ready', trackId: TRACK, decodeOffsetSec: 0.023 },
+    ]);
+
+    // asked again (e.g. after a resume): answers from the cache
+    socket.receive(prepare);
+    expect(calls).toEqual([TRACK]);
+    expect(socket.sent.filter((m) => m.type === 'ready')).toHaveLength(2);
+  });
+
+  it('reports prepareFailed with a reason when preparing fails or throws', async () => {
+    const h = harness();
+    const client = new SyncClient(
+      { ...h.deps, prepare: () => Promise.reject(new Error('network down')) },
+      { roomToken: ROOM, deviceName: 'Kitchen', capabilities: caps },
+    );
+    client.start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    socket.receive(welcome());
+    socket.receive(prepare);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(client.tracks.get(TRACK)).toEqual({ state: 'failed', reason: 'network down' });
+    expect(socket.sent.filter((m) => m.type === 'prepareFailed')).toEqual([
+      { v: 1, type: 'prepareFailed', trackId: TRACK, reason: 'network down' },
+    ]);
   });
 });

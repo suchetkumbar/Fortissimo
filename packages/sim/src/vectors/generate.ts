@@ -1,5 +1,11 @@
 import {
+  alignByCorrelation,
+  decodeWav,
+  encodeWav,
+  checkDecodeAlignment,
   applyMap,
+  crossCorrelate,
+  fft,
   CLIENT_EXAMPLES,
   ClockSyncEstimator,
   composeMaps,
@@ -284,6 +290,135 @@ function estimatorVectors() {
   ];
 }
 
+function dspVectors(rng: Rng) {
+  const randomArray = (n: number) => Array.from({ length: n }, () => rng.uniform(-1, 1));
+  const ffts = [1, 2, 8, 64, 512].map((n) => {
+    const re = randomArray(n);
+    const im = randomArray(n);
+    const outRe = Float64Array.from(re);
+    const outIm = Float64Array.from(im);
+    fft(outRe, outIm);
+    return { re, im, outRe: [...outRe], outIm: [...outIm] };
+  });
+  const correlations = [
+    [64, 8],
+    [300, 37],
+    [200, 200],
+  ].map(([n, m]) => {
+    const signal = Float32Array.from(randomArray(n ?? 0));
+    const template = Float32Array.from(randomArray(m ?? 0));
+    return {
+      signal: [...signal],
+      template: [...template],
+      r: [...crossCorrelate(signal, template)],
+    };
+  });
+  const tone = (t: number) =>
+    0.5 * Math.sin(0.19 * t) + 0.3 * Math.sin(0.48 * t + 1) + 0.2 * Math.sin(0.71 * t + 2);
+  const alignments = [600, 1000.37, 377.81].map((delay) => {
+    const signal = Float32Array.from({ length: 2048 }, (_, i) => tone(i) + rng.normal(0, 0.05));
+    const excerpt = Float32Array.from({ length: 512 }, (_, k) => tone(k + delay));
+    const expected = Math.round(delay) - 40;
+    const radius = 200;
+    return {
+      signal: [...signal],
+      excerpt: [...excerpt],
+      expected,
+      radius,
+      result: alignByCorrelation(signal, excerpt, expected, radius),
+    };
+  });
+  const rate = 2_000;
+  const base = Float32Array.from({ length: rate }, (_, i) => tone(i * 0.7) + rng.normal(0, 0.05));
+  const decodeAlignments = [0, 9, -5, 100].map((padding) => {
+    const decoded = new Float32Array(base.length + Math.max(0, padding));
+    if (padding >= 0) decoded.set(base, padding);
+    else decoded.set(base.subarray(-padding));
+    const excerptOffsetSec = 0.25;
+    const excerpt = base.slice(excerptOffsetSec * rate, excerptOffsetSec * rate + 200);
+    const input = { decoded, excerpt, sampleRateHz: rate, excerptOffsetSec, searchRadiusSec: 0.06 };
+    return {
+      decoded: [...decoded],
+      excerpt: [...excerpt],
+      sampleRateHz: rate,
+      excerptOffsetSec,
+      searchRadiusSec: 0.06,
+      result: checkDecodeAlignment(input),
+    };
+  });
+  return { ffts, correlations, alignments, decodeAlignments };
+}
+
+/** WAV files (base64) and what decodeWav makes of them, including the awkward layouts. */
+function wavVectors(rng: Rng) {
+  const samples = (n: number) => Float32Array.from({ length: n }, () => rng.uniform(-1.2, 1.2));
+  const files: { label: string; bytes: Uint8Array }[] = [
+    {
+      label: 'pcm16 stereo',
+      bytes: encodeWav({ sampleRateHz: 48_000, channels: [samples(37), samples(37)] }),
+    },
+    {
+      label: 'float32 mono',
+      bytes: encodeWav({ sampleRateHz: 44_100, channels: [samples(21)] }, 'float32'),
+    },
+  ];
+  // an odd-sized unknown chunk (+ pad byte) between fmt and data
+  const plain = encodeWav({ sampleRateHz: 8_000, channels: [samples(5)] });
+  const junk = Uint8Array.from([0x6a, 0x75, 0x6e, 0x6b, 3, 0, 0, 0, 1, 2, 3, 0]);
+  const withJunk = new Uint8Array(plain.length + junk.length);
+  withJunk.set(plain.subarray(0, 36), 0);
+  withJunk.set(junk, 36);
+  withJunk.set(plain.subarray(36), 36 + junk.length);
+  new DataView(withJunk.buffer).setUint32(4, withJunk.length - 8, true);
+  files.push({ label: 'odd junk chunk', bytes: withJunk });
+  // WAVE_FORMAT_EXTENSIBLE, 24-bit PCM, data size larger than the file (streaming writer)
+  const ext = new Uint8Array(68 + 9);
+  const view = new DataView(ext.buffer);
+  const put = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i += 1) view.setUint8(offset + i, text.charCodeAt(i));
+  };
+  put(0, 'RIFF');
+  view.setUint32(4, ext.length - 8, true);
+  put(8, 'WAVE');
+  put(12, 'fmt ');
+  view.setUint32(16, 40, true);
+  view.setUint16(20, 0xfffe, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 16_000, true);
+  view.setUint32(28, 48_000, true);
+  view.setUint16(32, 3, true);
+  view.setUint16(34, 24, true);
+  view.setUint16(36, 22, true);
+  view.setUint16(38, 24, true);
+  view.setUint32(40, 4, true);
+  view.setUint16(44, 1, true);
+  put(60, 'data');
+  view.setUint32(64, 0xffffffff, true);
+  ext.set([0x00, 0x00, 0x40, 0x00, 0x00, 0xc0, 0xff, 0xff, 0x7f], 68);
+  files.push({ label: 'extensible pcm24, oversized data', bytes: ext });
+
+  const cases = files.map(({ label, bytes }) => {
+    const decoded = decodeWav(bytes);
+    return {
+      label,
+      base64: Buffer.from(bytes).toString('base64'),
+      sampleRateHz: decoded.sampleRateHz,
+      format: decoded.format,
+      channels: decoded.channels.map((c) => [...c]),
+    };
+  });
+  const invalid = [
+    { label: 'not RIFF', base64: Buffer.from('hello world, not a wav file').toString('base64') },
+    {
+      label: 'pcm8 unsupported',
+      base64: Buffer.from(
+        Uint8Array.from([...plain.subarray(0, 34), 8, 0, ...plain.subarray(36)]),
+      ).toString('base64'),
+    },
+  ];
+  return { cases, invalid };
+}
+
 export function generateVectors(): VectorFiles {
   return {
     'protocol.json': protocolVectors(),
@@ -292,5 +427,7 @@ export function generateVectors(): VectorFiles {
     'ping-scheduler.json': pingVectors(),
     'envelope.json': envelopeVectors(createRng(103)),
     'estimator.json': estimatorVectors(),
+    'dsp.json': dspVectors(createRng(104)),
+    'wav.json': wavVectors(createRng(105)),
   };
 }

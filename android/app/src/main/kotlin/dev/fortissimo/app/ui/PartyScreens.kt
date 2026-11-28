@@ -33,8 +33,12 @@ import androidx.compose.ui.unit.sp
 import dev.fortissimo.app.devicecheck.ClockProbe
 import dev.fortissimo.app.party.PartySession
 import dev.fortissimo.app.party.PartyState
+import dev.fortissimo.app.party.TrackUpload
+import dev.fortissimo.app.party.UploadResult
 import dev.fortissimo.app.party.statusText
+import dev.fortissimo.app.party.tracksText
 import dev.fortissimo.core.protocol.HostAction
+import dev.fortissimo.core.protocol.QueueEntry
 import dev.fortissimo.core.protocol.Role
 import dev.fortissimo.core.protocol.RoomDevice
 import dev.fortissimo.core.session.normalizeServerAddress
@@ -73,6 +77,7 @@ private fun InParty(
 ) {
     var details by rememberSaveable { mutableStateOf(false) }
     Text(statusText(state), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("sync-status"))
+    tracksText(state)?.let { Text(it, modifier = Modifier.testTag("tracks-status")) }
     OutlinedButton(onClick = { details = !details }, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
         Text(if (details) "Hide details" else "Show details")
     }
@@ -152,8 +157,12 @@ fun HostScreen(
     onServerChosen: (String) -> Unit,
     defaultName: String,
     onBack: () -> Unit,
+    /** Opens the system file picker; replaced in tests. */
+    trackPicker: @Composable (onPicked: (List<TrackUpload>) -> Unit) -> () -> Unit = { rememberTrackPicker(it) },
 ) {
     val state by session.state.collectAsState()
+    var uploadStatus by remember { mutableStateOf<String?>(null) }
+    var uploading by remember { mutableStateOf(false) }
     var server by rememberSaveable { mutableStateOf(initialServer) }
     var code by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -220,11 +229,67 @@ fun HostScreen(
                     )
                 }
             }
+            val pickTracks =
+                trackPicker { uploads ->
+                    if (uploads.isEmpty()) return@trackPicker
+                    uploading = true
+                    scope.launch {
+                        val failures = mutableListOf<String>()
+                        uploads.forEachIndexed { i, upload ->
+                            uploadStatus = "Adding ${i + 1} of ${uploads.size}: ${upload.name}…"
+                            val result = withContext(Dispatchers.IO) { session.uploadTrack(upload) }
+                            if (result is UploadResult.Failed) failures += "${upload.name}: ${result.message}"
+                        }
+                        uploadStatus =
+                            if (failures.isEmpty()) {
+                                "Added ${uploads.size} ${if (uploads.size == 1) "track" else "tracks"}"
+                            } else {
+                                "Couldn't add " + failures.joinToString("; ")
+                            }
+                        uploading = false
+                    }
+                }
+            Button(
+                onClick = pickTracks,
+                enabled = !uploading,
+                modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
+            ) { Text(if (uploading) "Adding tracks…" else "Add tracks") }
+            uploadStatus?.let { Text(it, modifier = Modifier.testTag("upload-status")) }
+            TrackQueue(state.room?.queue.orEmpty(), state.room?.devices.orEmpty())
             DeviceList(state.room?.devices.orEmpty())
             InParty(state, clockProbe, "End the party") {
                 session.hostAction(HostAction.CloseRoom)
                 session.leave()
             }
+        }
+    }
+}
+
+@Composable
+private fun TrackQueue(
+    queue: List<QueueEntry>,
+    devices: List<RoomDevice>,
+) {
+    if (queue.isEmpty()) return
+    Text("Music (${queue.size})", style = MaterialTheme.typography.titleMedium)
+    val connected = devices.filter { it.connected }
+    for (entry in queue) {
+        val ready = connected.count { it.readyTrackId == entry.trackId }
+        val seconds = entry.durationSec.toInt()
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Text(entry.title)
+            Text(
+                String.format(
+                    Locale.ROOT,
+                    "%d:%02d · %d of %d devices ready",
+                    seconds / 60,
+                    seconds % 60,
+                    ready,
+                    connected.size,
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+            )
         }
     }
 }

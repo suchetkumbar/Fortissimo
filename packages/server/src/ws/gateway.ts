@@ -11,7 +11,8 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import type { RoomRegistry } from '../rooms/registry.ts';
-import type { Room } from '../rooms/room.ts';
+import { prepareMessage } from '../rooms/prepare.ts';
+import type { Room, RoomTrack } from '../rooms/room.ts';
 
 export interface GatewayOptions {
   /** WebSocket-level heartbeat; a socket that misses one is terminated. */
@@ -106,6 +107,16 @@ export class Gateway {
     this.#registry.onClose((room) => {
       this.#closeRoomSockets(room);
     });
+  }
+
+  /** Tells every connected device in the room to fetch a new track, and refreshes the queue. */
+  announceTrack(room: Room, track: RoomTrack): void {
+    const fanout = this.#rooms.get(room);
+    if (fanout !== undefined) {
+      const text = encode(prepareMessage(room, track));
+      for (const connection of fanout.members.values()) this.#sendEncoded(connection, text);
+    }
+    this.#scheduleRoomState(room, true);
   }
 
   /** Hook for the HTTP server's `upgrade` event. */
@@ -252,6 +263,8 @@ export class Gateway {
     if (device.params.gain !== 1 || device.params.muted || device.params.correctionMs !== 0) {
       this.#sendParams(connection, room, device.deviceId);
     }
+    for (const track of room.tracks())
+      this.#sendEncoded(connection, encode(prepareMessage(room, track)));
     this.#scheduleRoomState(room, true);
   }
 

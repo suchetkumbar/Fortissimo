@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer } from 'react';
-import { audioState } from '../audio/context.ts';
+import { audioState, currentAudioContext } from '../audio/context.ts';
+import { browserPrepareDeps, prepareTrack } from '../audio/prepare.ts';
 import {
   SyncClient,
   type JoinParams,
@@ -44,6 +45,11 @@ function browserDeps(onChange: () => void): SyncClientDeps {
     audioState,
     visible: () => document.visibilityState === 'visible',
     onChange,
+    prepare: (message) => {
+      const context = currentAudioContext();
+      if (context === null) return Promise.reject(new Error('Web Audio is not available'));
+      return prepareTrack(message, browserPrepareDeps(context));
+    },
   };
 }
 

@@ -21,6 +21,7 @@ import dev.fortissimo.core.session.SocketListener
 import dev.fortissimo.core.session.SyncClient
 import dev.fortissimo.core.session.SyncClientDeps
 import dev.fortissimo.core.session.Timers
+import dev.fortissimo.core.session.prepareTrack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,12 +29,18 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.BufferedSink
+import okio.source
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
@@ -54,6 +61,20 @@ class AndroidPartySession private constructor(
             }
         }
     private val http = OkHttpClient.Builder().pingInterval(0, TimeUnit.SECONDS).build()
+
+    /** Uploads wait for the server's transcode; downloads may be tens of MB on party Wi-Fi. */
+    private val transfers =
+        http
+            .newBuilder()
+            .readTimeout(5, TimeUnit.MINUTES)
+            .writeTimeout(5, TimeUnit.MINUTES)
+            .build()
+
+    /** Downloads and decodes, one track at a time, off the sync thread. */
+    private val trackWorker = Executors.newSingleThreadExecutor { r -> Thread(r, "fortissimo-tracks") }
+    private val tracksDir = File(context.cacheDir, "tracks")
+
+    @Volatile private var hostToken: String? = null
     private val prefs = context.getSharedPreferences("fortissimo.session", Context.MODE_PRIVATE)
     private val mutable = MutableStateFlow(PartyState())
     private var client: SyncClient? = null
@@ -85,6 +106,8 @@ class AndroidPartySession private constructor(
     ) {
         executor.execute {
             client?.stop()
+            this.hostToken = hostToken
+            trackWorker.execute { tracksDir.deleteRecursively() }
             mutable.value = PartyState(target = target, asHost = hostToken != null)
             val params = JoinParams(target.roomToken, deviceName.take(40), capabilities(), hostToken)
             client = SyncClient(deps(target), params).also { it.start() }
@@ -97,7 +120,9 @@ class AndroidPartySession private constructor(
         executor.execute {
             client?.stop()
             client = null
+            hostToken = null
             mutable.value = PartyState()
+            trackWorker.execute { tracksDir.deleteRecursively() }
         }
         context.stopService(Intent(context, SyncService::class.java))
     }
@@ -114,6 +139,58 @@ class AndroidPartySession private constructor(
             client?.send(ClientMessage.UpdateDevice(deviceName = deviceName.take(40)))
         }
 
+    override fun uploadTrack(upload: TrackUpload): UploadResult {
+        val target = mutable.value.target ?: return UploadResult.Failed("not in a party")
+        val token = hostToken ?: return UploadResult.Failed("only the host can add tracks")
+        val file =
+            object : RequestBody() {
+                override fun contentType() = "application/octet-stream".toMediaType()
+
+                override fun contentLength() = upload.sizeBytes ?: -1L
+
+                override fun writeTo(sink: BufferedSink) {
+                    upload.open().source().use { sink.writeAll(it) }
+                }
+            }
+        val body =
+            MultipartBody
+                .Builder()
+                .setType(MultipartBody.FORM)
+                .addFormDataPart("file", upload.name, file)
+                .build()
+        val request =
+            Request
+                .Builder()
+                .url("${target.origin}/api/rooms/${target.roomToken}/tracks")
+                .header("Authorization", "Bearer $token")
+                .post(body)
+                .build()
+        return try {
+            transfers.newCall(request).execute().use { response ->
+                val json = runCatching { Json.parseToJsonElement(response.body.string()).jsonObject }.getOrNull()
+                when {
+                    response.isSuccessful -> {
+                        UploadResult.Added(json?.get("title")?.jsonPrimitive?.content ?: upload.name)
+                    }
+
+                    response.code == 413 -> {
+                        UploadResult.Failed("the file is too large")
+                    }
+
+                    response.code == 415 -> {
+                        UploadResult.Failed("that file isn't audio the server can read")
+                    }
+
+                    else -> {
+                        UploadResult.Failed("the server answered ${response.code}")
+                    }
+                }
+            }
+        } catch (error: IOException) {
+            UploadResult.Failed(error.message ?: "network error")
+        }
+    }
+
     private fun publish() {
         val c = client ?: return
         mutable.value =
@@ -124,6 +201,7 @@ class AndroidPartySession private constructor(
                 jumpResets = c.jumpResets,
                 invalidFrames = c.invalidFrames,
                 params = c.params,
+                tracks = c.tracks.toMap(),
             )
     }
 
@@ -162,6 +240,13 @@ class AndroidPartySession private constructor(
             audioState = { AudioState.Suspended }, // no playback until M11
             visible = { visible },
             onChange = ::publish,
+            prepare = { message, done ->
+                trackWorker.execute {
+                    val source = AndroidTrackSource(transfers, target, File(tracksDir, message.trackId))
+                    val result = prepareTrack(message, source)
+                    executor.execute { done(result) }
+                }
+            },
         )
 
     private fun capabilities(): Capabilities {

@@ -7,6 +7,19 @@ import { readFeatureEnv } from '../features/probes.ts';
 import type { JoinParams, SyncClient } from '../net/sync-client.ts';
 import { useSyncClient } from '../net/use-sync-client.ts';
 
+/** e.g. "2 tracks ready", "Getting a track ready…"; null before the first track. */
+export function tracksText(client: SyncClient | null): string | null {
+  const tracks = [...(client?.tracks.values() ?? [])];
+  if (tracks.length === 0) return null;
+  const ready = tracks.filter((t) => t.state === 'ready').length;
+  const failed = tracks.filter((t) => t.state === 'failed').length;
+  const parts: string[] = [];
+  if (tracks.some((t) => t.state === 'preparing')) parts.push('Getting a track ready…');
+  if (ready > 0) parts.push(`${String(ready)} ${ready === 1 ? 'track' : 'tracks'} ready`);
+  if (failed > 0) parts.push(`${String(failed)} couldn’t load`);
+  return parts.join(' · ');
+}
+
 /** Plain status text (BRIEF §6), e.g. "In sync · ±0.2 ms". */
 export function statusText(client: SyncClient | null): string {
   if (client === null) return '';
@@ -101,6 +114,11 @@ export function GuestJoinScreen(props: { roomToken: string }) {
       <p className="status" role="status" data-testid="sync-status">
         {statusText(client)}
       </p>
+      {tracksText(client) !== null && (
+        <p className="status" data-testid="tracks-status">
+          {tracksText(client)}
+        </p>
+      )}
       <button
         type="button"
         className="button"
