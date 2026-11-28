@@ -10,6 +10,7 @@ find_package(oboe REQUIRED CONFIG)
 add_library(fortissimo_engine SHARED
     audio_engine.cpp
     jni_bridge.cpp
+    mic_probe.cpp
 )
 target_include_directories(fortissimo_engine PRIVATE include)
 target_compile_options(fortissimo_engine PRIVATE -Wall -Wextra -Wpedantic -Werror)

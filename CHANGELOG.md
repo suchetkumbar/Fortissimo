@@ -46,3 +46,5 @@ All notable changes to this project are documented here. The format follows
 - Android project (`android/`): Gradle 9.9.2 / AGP 9.5.3 / Kotlin 2.4.21; `core` (pure Kotlin, JUnit 6),
   `engine` (C++ on Oboe with a JNI facade, test tone, route-change recovery) and `app` (Compose shell, device check with
   a test tone); ktlint, Android Lint, Robolectric UI tests, host-side C++ tests, and an Android CI job uploading the APK.
+- Android device check: output stream facts, route, latency estimate and AAudio timestamp assessment; unprocessed
+  microphone probe (peak level only, nothing recorded); monotonic-clock-in-sleep probe; copy/share JSON report.

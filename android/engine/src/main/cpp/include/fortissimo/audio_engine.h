@@ -22,6 +22,16 @@ struct StreamInfo {
   int32_t sharingMode = 0;
   /** oboe::PerformanceMode: 10 none, 11 power saving, 12 low latency. */
   int32_t performanceMode = 0;
+  /** AudioDeviceInfo id of the output in use (0 = unknown). */
+  int32_t deviceId = 0;
+};
+
+/** One AAudio output timestamp: the frame presented at presentedNanos, read at nowNanos (CLOCK_MONOTONIC). */
+struct OutputTimestamp {
+  bool ok = false;
+  int64_t framePosition = 0;
+  int64_t presentedNanos = 0;
+  int64_t nowNanos = 0;
 };
 
 /**
@@ -44,6 +54,10 @@ class AudioEngine : public oboe::AudioStreamDataCallback, public oboe::AudioStre
   void setToneFrequency(double hz) { toneFrequencyHz_.store(hz, std::memory_order_relaxed); }
 
   [[nodiscard]] StreamInfo info();
+  /** Reads the stream's presentation timestamp; not for the audio thread. */
+  [[nodiscard]] OutputTimestamp timestamp();
+  /** Oboe's estimate of output latency in ms, or a negative value if unavailable. */
+  [[nodiscard]] double latencyMillis();
 
   oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData,
                                         int32_t numFrames) override;

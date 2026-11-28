@@ -1,6 +1,7 @@
 #include "fortissimo/audio_engine.h"
 
 #include <android/log.h>
+#include <time.h>
 
 namespace fortissimo {
 namespace {
@@ -68,7 +69,37 @@ StreamInfo AudioEngine::info() {
   info.audioApi = static_cast<int32_t>(stream_->getAudioApi());
   info.sharingMode = static_cast<int32_t>(stream_->getSharingMode());
   info.performanceMode = static_cast<int32_t>(stream_->getPerformanceMode());
+  info.deviceId = stream_->getDeviceId();
   return info;
+}
+
+namespace {
+int64_t monotonicNanos() {
+  timespec now{};
+  clock_gettime(CLOCK_MONOTONIC, &now);  // the clock behind System.nanoTime()
+  return static_cast<int64_t>(now.tv_sec) * 1'000'000'000 + now.tv_nsec;
+}
+}  // namespace
+
+OutputTimestamp AudioEngine::timestamp() {
+  std::lock_guard lock(lifecycle_);
+  OutputTimestamp result;
+  if (stream_ == nullptr) return result;
+  int64_t framePosition = 0;
+  int64_t presentedNanos = 0;
+  const oboe::Result r = stream_->getTimestamp(CLOCK_MONOTONIC, &framePosition, &presentedNanos);
+  result.nowNanos = monotonicNanos();
+  result.ok = r == oboe::Result::OK;
+  result.framePosition = framePosition;
+  result.presentedNanos = presentedNanos;
+  return result;
+}
+
+double AudioEngine::latencyMillis() {
+  std::lock_guard lock(lifecycle_);
+  if (stream_ == nullptr) return -1;
+  const auto latency = stream_->calculateLatencyMillis();
+  return latency ? latency.value() : -1;
 }
 
 oboe::DataCallbackResult AudioEngine::onAudioReady(oboe::AudioStream* stream, void* audioData,
