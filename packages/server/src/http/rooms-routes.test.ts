@@ -106,3 +106,32 @@ describe('GET /api/rooms/resolve', () => {
     expect(limited.json()).toMatchObject({ error: 'rate_limited' });
   });
 });
+
+describe('rate limits behind a tunnel', () => {
+  const lookup = (server: FastifyInstance, forwardedFor: string) =>
+    server.inject({
+      method: 'GET',
+      url: '/api/rooms/resolve?code=ZZZZZ',
+      headers: { 'x-forwarded-for': forwardedFor },
+    });
+
+  it('ignores X-Forwarded-For by default, so clients cannot dodge the limit', async () => {
+    app = await buildApp({
+      logger: false,
+      rateLimits: { resolvePerMinute: 1, createPerMinute: 10 },
+    });
+    expect((await lookup(app, '10.0.0.1')).statusCode).toBe(404);
+    expect((await lookup(app, '10.0.0.2')).statusCode).toBe(429);
+  });
+
+  it('keys the limit by the forwarded client address when the proxy is trusted', async () => {
+    app = await buildApp({
+      logger: false,
+      trustProxy: true,
+      rateLimits: { resolvePerMinute: 1, createPerMinute: 10 },
+    });
+    expect((await lookup(app, '10.0.0.1')).statusCode).toBe(404);
+    expect((await lookup(app, '10.0.0.2')).statusCode).toBe(404);
+    expect((await lookup(app, '10.0.0.1')).statusCode).toBe(429);
+  });
+});

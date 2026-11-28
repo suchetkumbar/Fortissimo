@@ -56,3 +56,38 @@ test.describe('web guest join (fallback client)', () => {
     await expect(page.getByTestId('sync-status')).toHaveText(/doesn’t work any more/);
   });
 });
+
+test.describe('opening the Android app from the web join page', () => {
+  const token = 'AbCdEfGhIjKlMnOpQrStUv';
+
+  test('Android browsers get an "Open in the Fortissimo app" intent link', async ({ browser }) => {
+    const context = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    });
+    const page = await context.newPage();
+    await page.goto(`https://localhost:5173/r/${token}`);
+    const link = page.getByRole('link', { name: 'Open in the Fortissimo app' });
+    await expect(link).toHaveAttribute(
+      'href',
+      `intent://join?server=${encodeURIComponent('https://localhost:5173')}&token=${token}` +
+        '#Intent;scheme=fortissimo;package=dev.fortissimo.app;' +
+        `S.browser_fallback_url=${encodeURIComponent(`https://localhost:5173/r/${token}`)};end`,
+    );
+    await context.close();
+  });
+
+  test('other browsers do not see it', async ({ browser }) => {
+    const context = await browser.newContext({
+      ignoreHTTPSErrors: true,
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile Safari/604.1',
+    });
+    const page = await context.newPage();
+    await page.goto(`https://localhost:5173/r/${token}`);
+    await expect(page.getByRole('heading', { name: 'Join the party' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Open in the Fortissimo app' })).toHaveCount(0);
+    await context.close();
+  });
+});

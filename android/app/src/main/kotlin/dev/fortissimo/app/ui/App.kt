@@ -1,6 +1,7 @@
 package dev.fortissimo.app.ui
 
 import android.content.Context
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,39 +29,71 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import dev.fortissimo.app.devicecheck.AndroidDeviceCheckProbes
 import dev.fortissimo.app.devicecheck.ClockProbe
 import dev.fortissimo.app.devicecheck.DeviceCheckProbes
+import dev.fortissimo.app.party.AndroidPartySession
+import dev.fortissimo.app.party.PartySession
 
 /** The app's screens. A handful, so plain state replaces a navigation library (as on the web, D-008). */
 enum class Screen(
     val title: String,
-    /** What the screen will do; shown until it is built. */
-    val placeholder: String?,
 ) {
-    Home("Fortissimo", null),
-    Host("Host a party", "Create a room, show its QR code and see who joins (M9)."),
-    Join("Join a party", "Scan the host's QR code or type the room code (M9)."),
-    DeviceCheck("Device check", "Audio, microphone and clock checks for this phone (M7)."),
+    Home("Fortissimo"),
+    Host("Host a party"),
+    Join("Join a party"),
+    DeviceCheck("Device check"),
 }
 
 @Composable
 fun FortissimoApp(
     probes: (Context) -> DeviceCheckProbes = { AndroidDeviceCheckProbes(it) },
     clockProbe: ClockProbe = ClockProbe.shared,
+    session: (Context) -> PartySession = { AndroidPartySession.get(it) },
+    /** A join link the app was opened with (deep link); shows the join screen when set. */
+    joinLink: String? = null,
 ) {
     val context = LocalContext.current
     val deviceProbes = remember(context) { probes(context) }
+    val party = remember(context) { session(context) }
+    val prefs = remember(context) { context.getSharedPreferences("fortissimo.app", Context.MODE_PRIVATE) }
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    LaunchedEffect(joinLink) { if (joinLink != null) screen = Screen.Join }
     BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }
 
     FortissimoTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val current = screen
             when (current) {
-                Screen.Home -> HomeScreen(onNavigate = { screen = it })
-                Screen.DeviceCheck -> DeviceCheckScreen(deviceProbes, clockProbe, onBack = { screen = Screen.Home })
-                Screen.Host, Screen.Join -> PlaceholderScreen(current, onBack = { screen = Screen.Home })
+                Screen.Home -> {
+                    HomeScreen(onNavigate = { screen = it })
+                }
+
+                Screen.DeviceCheck -> {
+                    DeviceCheckScreen(deviceProbes, clockProbe, onBack = { screen = Screen.Home })
+                }
+
+                Screen.Join -> {
+                    JoinScreen(
+                        party,
+                        clockProbe,
+                        initialLink = joinLink.orEmpty(),
+                        defaultName = Build.MODEL,
+                        onBack = { screen = Screen.Home },
+                    )
+                }
+
+                Screen.Host -> {
+                    HostScreen(
+                        party,
+                        clockProbe,
+                        initialServer = prefs.getString("server", "").orEmpty(),
+                        onServerChosen = { prefs.edit { putString("server", it) } },
+                        defaultName = Build.MODEL,
+                        onBack = { screen = Screen.Home },
+                    )
+                }
             }
         }
     }
@@ -96,26 +130,5 @@ private fun HomeScreen(onNavigate: (Screen) -> Unit) {
             onClick = { onNavigate(Screen.DeviceCheck) },
             modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
         ) { Text("Check this device") }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(
-    screen: Screen,
-    onBack: () -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .padding(FortissimoSizes.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
-            Text("← Back")
-        }
-        Text(screen.title, style = MaterialTheme.typography.headlineMedium)
-        Text(screen.placeholder.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

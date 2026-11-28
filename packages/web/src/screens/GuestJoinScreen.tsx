@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { androidAppIntentUrl, isAndroid } from '../app/app-link.ts';
 import { defaultDeviceName } from '../app/device-name.ts';
 import { unlockAudio } from '../audio/context.ts';
 import { DebugOverlay } from '../debug/DebugOverlay.tsx';
@@ -78,6 +79,18 @@ export function GuestJoinScreen(props: { roomToken: string }) {
             Join
           </button>
         </form>
+        {isAndroid(navigator.userAgent) && (
+          <a
+            className="button"
+            href={androidAppIntentUrl(
+              window.location.origin,
+              props.roomToken,
+              window.location.href,
+            )}
+          >
+            Open in the Fortissimo app
+          </a>
+        )}
       </main>
     );
   }

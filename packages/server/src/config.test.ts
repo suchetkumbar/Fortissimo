@@ -25,6 +25,7 @@ describe('loadConfig', () => {
       logLevel: 'debug',
       certDir: '/tmp/certs',
       webDistDir: '/tmp/web',
+      trustProxy: false,
     });
   });
 
@@ -34,5 +35,14 @@ describe('loadConfig', () => {
 
   it('rejects an unknown log level', () => {
     expect(() => loadConfig({ FORTISSIMO_LOG_LEVEL: 'loud' })).toThrow(/FORTISSIMO_LOG_LEVEL/);
+  });
+});
+
+describe('FORTISSIMO_TRUST_PROXY', () => {
+  it('is off unless set to 1 or true', () => {
+    expect(loadConfig({}).trustProxy).toBe(false);
+    expect(loadConfig({ FORTISSIMO_TRUST_PROXY: '1' }).trustProxy).toBe(true);
+    expect(loadConfig({ FORTISSIMO_TRUST_PROXY: 'true' }).trustProxy).toBe(true);
+    expect(loadConfig({ FORTISSIMO_TRUST_PROXY: '0' }).trustProxy).toBe(false);
   });
 });

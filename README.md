@@ -98,6 +98,8 @@ It prints a `https://….trycloudflare.com` URL with a trusted certificate. Traf
 internet, so clock sync is coarser (internet profile) and downloads are limited by your upload speed.
 Fine for checks; use A or B for sync testing.
 
+The Android app needs path B: it can't click through certificate warnings. Paths A and C are for browsers.
+
 Then open **Check this device** on the phone, run the audio, microphone and wake-lock checks, and use
 **Copy report** to share the results.
 

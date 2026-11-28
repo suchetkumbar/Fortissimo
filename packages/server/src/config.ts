@@ -12,6 +12,11 @@ export interface ServerConfig {
   readonly certDir: string;
   /** Production web build to serve; skipped if it doesn't exist. */
   readonly webDistDir: string;
+  /**
+   * Trust X-Forwarded-For from a reverse proxy or tunnel (e.g. cloudflared), so rate limits apply per
+   * real client. Only enable it behind such a proxy: otherwise clients could pick their own address.
+   */
+  readonly trustProxy: boolean;
 }
 
 type Env = Readonly<Partial<Record<string, string>>>;
@@ -23,6 +28,7 @@ export function loadConfig(env: Env): ServerConfig {
     logLevel: parseLogLevel(env['FORTISSIMO_LOG_LEVEL']),
     certDir: env['FORTISSIMO_CERT_DIR'] ?? DEFAULT_CERT_DIR,
     webDistDir: env['FORTISSIMO_WEB_DIST_DIR'] ?? DEFAULT_WEB_DIST_DIR,
+    trustProxy: ['1', 'true'].includes(env['FORTISSIMO_TRUST_PROXY'] ?? ''),
   };
 }
 

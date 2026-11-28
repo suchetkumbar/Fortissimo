@@ -16,6 +16,7 @@ const app = await buildApp({
   logger: { level: config.logLevel },
   https: { cert: readFileSync(files.cert, 'utf8'), key: readFileSync(files.key, 'utf8') },
   webDistDir: config.webDistDir,
+  trustProxy: config.trustProxy,
   ...(existsSync(files.caCert) && { devCaCertPem: readFileSync(files.caCert, 'utf8') }),
 });
 

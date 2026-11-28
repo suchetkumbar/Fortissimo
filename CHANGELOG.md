@@ -51,3 +51,7 @@ All notable changes to this project are documented here. The format follows
 - `pnpm vectors`: committed golden vectors from the TS core, with a freshness test.
 - Kotlin ports in `android/core`: protocol v1 (strict parsing with the same error codes), linear maps, NTP math,
   ping scheduler, lower-envelope slope and the clock-sync estimator, all replaying the golden vectors.
+- Android hosting and joining: create a room from a server address, QR code and live device list for the host;
+  join from a link or the `fortissimo://join` deep link; Kotlin `SyncClient` over OkHttp in a foreground service with
+  wake and Wi-Fi low-latency locks; sync details overlay. Web join page: "Open in the Fortissimo app" on Android.
+- Server: `FORTISSIMO_TRUST_PROXY` for per-client rate limits behind a tunnel.

@@ -35,6 +35,8 @@ export interface AppOptions {
   /** How often idle and expired rooms are swept. */
   readonly sweepIntervalMs?: number;
   readonly gateway?: Partial<GatewayOptions>;
+  /** See ServerConfig.trustProxy. */
+  readonly trustProxy?: boolean;
 }
 
 /** Builds the HTTP app without listening, so tests can use `inject`. */
@@ -43,6 +45,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const tls = options.https;
   const app = fastify({
     logger: options.logger,
+    trustProxy: options.trustProxy ?? false,
     serverFactory: (handler) =>
       tls === undefined ? createHttpServer(handler) : createHttpsServer(tls, handler),
   });
