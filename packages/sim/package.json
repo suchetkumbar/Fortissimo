@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "sim": "node src/main.ts",
     "sim:ci": "node src/main.ts --ci",
-    "fixtures": "node src/fixtures/main.ts"
+    "fixtures": "node src/fixtures/main.ts",
+    "vectors": "node src/vectors/main.ts"
   },
   "dependencies": {
     "@fortissimo/core": "workspace:*"

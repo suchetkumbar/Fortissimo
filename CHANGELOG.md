@@ -48,3 +48,6 @@ All notable changes to this project are documented here. The format follows
   a test tone); ktlint, Android Lint, Robolectric UI tests, host-side C++ tests, and an Android CI job uploading the APK.
 - Android device check: output stream facts, route, latency estimate and AAudio timestamp assessment; unprocessed
   microphone probe (peak level only, nothing recorded); monotonic-clock-in-sleep probe; copy/share JSON report.
+- `pnpm vectors`: committed golden vectors from the TS core, with a freshness test.
+- Kotlin ports in `android/core`: protocol v1 (strict parsing with the same error codes), linear maps, NTP math,
+  ping scheduler, lower-envelope slope and the clock-sync estimator, all replaying the golden vectors.

@@ -86,3 +86,12 @@ export {
   type TimelineEpoch,
 } from './protocol/protocol.ts';
 export { lowerEnvelopeSlope, type EnvelopePoint } from './clock/envelope.ts';
+export {
+  CLIENT_EXAMPLES,
+  DEVICE_EXAMPLE,
+  INVALID_SERVER_FRAMES,
+  ROOM_EXAMPLE,
+  ROOM_TOKEN_EXAMPLE,
+  SERVER_EXAMPLES,
+  TRACK_EXAMPLE,
+} from './protocol/examples.ts';
