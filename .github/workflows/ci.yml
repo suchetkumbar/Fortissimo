@@ -52,3 +52,44 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  android:
+    name: Android (Kotlin core, app, lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          # 21 for Robolectric's SDK 37 sandbox (test toolchain); the last one listed (17) runs Gradle.
+          java-version: |
+            21
+            17
+
+      # Caches Gradle downloads and checks the wrapper JAR against Gradle's published checksums.
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The runner ships an Android SDK with licenses accepted; AGP installs the missing platform.
+      # Commits made on Windows may not carry the executable bit.
+      - run: chmod +x gradlew
+      - run: ./gradlew --console=plain check assembleDebug
+
+      # Platform-independent engine C++ (DSP) on the runner's compiler; no device needed.
+      - name: Native unit tests (host)
+        working-directory: .
+        run: |
+          cmake -S android/engine/src/test/cpp -B build/native-tests
+          cmake --build build/native-tests
+          ctest --test-dir build/native-tests --output-on-failure
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortissimo-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

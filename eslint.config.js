@@ -38,6 +38,9 @@ export default defineConfig(
     'sim-reports/',
     'fixtures/generated/',
     'docs/',
+    // Kotlin/C++ with its own linters (ktlint, Android Lint); Gradle writes JS reports here too.
+    'android/',
+    'build/',
   ]),
 
   js.configs.recommended,

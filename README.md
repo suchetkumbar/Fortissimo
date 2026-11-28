@@ -17,6 +17,8 @@ it. Later phases split the music by what each speaker can play, map the room aco
 | pnpm                | 12.23.0           | via Corepack: `corepack enable pnpm` (if the Node folder isn't writable: `corepack enable pnpm --install-directory <a folder on PATH>`) |
 | ffmpeg + ffprobe    | any recent        | needed for track ingest (from milestone M6); e.g. `winget install Gyan.FFmpeg`, `brew install ffmpeg`, `apt install ffmpeg`             |
 | Playwright browsers | from the lockfile | `pnpm exec playwright install chromium webkit`                                                                                          |
+| JDK                 | 17 or newer       | for the Android build (Android Studio bundles one)                                                                                      |
+| Android Studio      | current           | SDK Platform 37, Build-Tools, Platform-Tools, Command-line Tools, NDK (side by side) and CMake from the SDK Manager                     |
 
 ## Setup
 
@@ -30,19 +32,32 @@ pnpm dev           # HTTPS server + web app on the LAN
 
 ## Commands
 
-| Command           | What it does                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm lint`       | ESLint (type-aware, package boundaries enforced), zero warnings                            |
-| `pnpm format`     | Prettier write (`pnpm format:check` to verify only)                                        |
-| `pnpm typecheck`  | `tsc` for the root configs and every package                                               |
-| `pnpm test`       | Vitest across all packages (`test:watch`, `test:coverage`)                                 |
-| `pnpm dev`        | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload                 |
-| `pnpm cert`       | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                                 |
-| `pnpm e2e`        | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once)            |
-| `pnpm sim list`   | List simulator scenarios                                                                   |
-| `pnpm sim <name>` | Run a scenario (`--seeds N`, `--seed S`): prints a table, writes `sim-reports/<name>.json` |
-| `pnpm sim:ci`     | Run all simulator threshold checks used in CI                                              |
-| `pnpm fixtures`   | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
+| Command              | What it does                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm lint`          | ESLint (type-aware, package boundaries enforced), zero warnings                            |
+| `pnpm format`        | Prettier write (`pnpm format:check` to verify only)                                        |
+| `pnpm typecheck`     | `tsc` for the root configs and every package                                               |
+| `pnpm test`          | Vitest across all packages (`test:watch`, `test:coverage`)                                 |
+| `pnpm dev`           | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload                 |
+| `pnpm cert`          | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                                 |
+| `pnpm e2e`           | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once)            |
+| `pnpm sim list`      | List simulator scenarios                                                                   |
+| `pnpm sim <name>`    | Run a scenario (`--seeds N`, `--seed S`): prints a table, writes `sim-reports/<name>.json` |
+| `pnpm sim:ci`        | Run all simulator threshold checks used in CI                                              |
+| `pnpm fixtures`      | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
+| `pnpm android:check` | Android: ktlint, Android Lint and unit tests (`android:test`, `android:build` for the APK) |
+
+## Android app
+
+The Android app lives in `android/` (Gradle; modules `core` and `app`, plus the C++ `engine` later).
+
+1. Open `android/` in Android Studio, or create `android/local.properties` with `sdk.dir=<path to your Android SDK>`.
+2. `pnpm android:check` runs ktlint, Android Lint and the unit tests (JVM, with Robolectric for UI tests).
+3. On the phone: enable **Developer options → USB debugging**, connect it, then
+   `pnpm android:build` and `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`
+   (or press Run in Android Studio).
+
+The first build downloads Gradle (checked against a pinned SHA-256) and several hundred MB of dependencies.
 
 ## Testing on phones
 

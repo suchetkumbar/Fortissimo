@@ -43,3 +43,6 @@ All notable changes to this project are documented here. The format follows
   WebSocket gateway (validated messages, host auth, resume, device params, throttled room state, flood and size limits).
 - `@fortissimo/server/testing`: a protocol test client running the real clock sync, used as the host in tests.
 - Web guest fallback: `/r/<token>` join screen, browser sync client, plain status text and a debug overlay.
+- Android project (`android/`): Gradle 9.9.2 / AGP 9.5.3 / Kotlin 2.4.21; `core` (pure Kotlin, JUnit 6),
+  `engine` (C++ on Oboe with a JNI facade, test tone, route-change recovery) and `app` (Compose shell, device check with
+  a test tone); ktlint, Android Lint, Robolectric UI tests, host-side C++ tests, and an Android CI job uploading the APK.

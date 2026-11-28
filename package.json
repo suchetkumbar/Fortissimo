@@ -22,7 +22,10 @@
     "e2e": "playwright test",
     "sim": "pnpm --filter @fortissimo/sim sim",
     "sim:ci": "pnpm --filter @fortissimo/sim sim:ci",
-    "fixtures": "pnpm --filter @fortissimo/sim fixtures"
+    "fixtures": "pnpm --filter @fortissimo/sim fixtures",
+    "android:check": "node scripts/gradle.js check",
+    "android:test": "node scripts/gradle.js test",
+    "android:build": "node scripts/gradle.js assembleDebug"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

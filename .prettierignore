@@ -10,3 +10,5 @@ test-results/
 blob-report/
 sim-reports/
 fixtures/generated/
+android/
+build/

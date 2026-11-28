@@ -1,0 +1,95 @@
+#include "fortissimo/audio_engine.h"
+
+#include <android/log.h>
+
+namespace fortissimo {
+namespace {
+constexpr const char* kTag = "FortissimoEngine";
+}
+
+AudioEngine::~AudioEngine() { stop(); }
+
+int32_t AudioEngine::start() {
+  std::lock_guard lock(lifecycle_);
+  wantRunning_.store(true);
+  if (stream_ != nullptr) return static_cast<int32_t>(oboe::Result::OK);
+  return static_cast<int32_t>(openAndStart());
+}
+
+void AudioEngine::stop() {
+  std::lock_guard lock(lifecycle_);
+  wantRunning_.store(false);
+  if (stream_ != nullptr) {
+    stream_->stop();
+    stream_->close();
+    stream_.reset();
+  }
+}
+
+oboe::Result AudioEngine::openAndStart() {
+  oboe::AudioStreamBuilder builder;
+  builder.setDirection(oboe::Direction::Output)
+      ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+      ->setSharingMode(oboe::SharingMode::Exclusive)
+      ->setFormat(oboe::AudioFormat::Float)
+      ->setChannelCount(oboe::ChannelCount::Stereo)
+      ->setUsage(oboe::Usage::Media)
+      ->setContentType(oboe::ContentType::Music)
+      ->setDataCallback(this)
+      ->setErrorCallback(this);
+
+  const oboe::Result opened = builder.openStream(stream_);
+  if (opened != oboe::Result::OK) {
+    __android_log_print(ANDROID_LOG_ERROR, kTag, "openStream failed: %s", oboe::convertToText(opened));
+    stream_.reset();
+    return opened;
+  }
+  tone_.setSampleRate(stream_->getSampleRate());
+  // Keep latency low: two bursts of buffering is the usual safe minimum.
+  stream_->setBufferSizeInFrames(stream_->getFramesPerBurst() * 2);
+
+  const oboe::Result started = stream_->requestStart();
+  if (started != oboe::Result::OK) {
+    __android_log_print(ANDROID_LOG_ERROR, kTag, "requestStart failed: %s", oboe::convertToText(started));
+    stream_->close();
+    stream_.reset();
+  }
+  return started;
+}
+
+StreamInfo AudioEngine::info() {
+  std::lock_guard lock(lifecycle_);
+  StreamInfo info;
+  if (stream_ == nullptr) return info;
+  info.sampleRateHz = stream_->getSampleRate();
+  info.framesPerBurst = stream_->getFramesPerBurst();
+  info.bufferCapacityFrames = stream_->getBufferCapacityInFrames();
+  info.channelCount = stream_->getChannelCount();
+  info.audioApi = static_cast<int32_t>(stream_->getAudioApi());
+  info.sharingMode = static_cast<int32_t>(stream_->getSharingMode());
+  info.performanceMode = static_cast<int32_t>(stream_->getPerformanceMode());
+  return info;
+}
+
+oboe::DataCallbackResult AudioEngine::onAudioReady(oboe::AudioStream* stream, void* audioData,
+                                                   int32_t numFrames) {
+  // Real-time thread: only atomics and the generator; no allocation, locks or logging.
+  tone_.setFrequency(toneFrequencyHz_.load(std::memory_order_relaxed));
+  tone_.setGain(toneGain_.load(std::memory_order_relaxed));
+  tone_.render(static_cast<float*>(audioData), numFrames, stream->getChannelCount());
+  return oboe::DataCallbackResult::Continue;
+}
+
+void AudioEngine::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result error) {
+  // Called off the audio thread after Oboe closed the stream, e.g. ErrorDisconnected when the
+  // output device changes. Reopen on the new route if the app still wants sound.
+  __android_log_print(ANDROID_LOG_WARN, kTag, "stream closed: %s", oboe::convertToText(error));
+  // stop() may hold the lock while closing a stream and waiting for Oboe's threads; blocking here
+  // could deadlock, and a stop in progress means nobody wants the stream back anyway.
+  std::unique_lock lock(lifecycle_, std::try_to_lock);
+  if (!lock.owns_lock() || stream != stream_.get()) return;
+  stream_.reset();
+  if (wantRunning_.load()) openAndStart();
+}
+
+}  // namespace fortissimo

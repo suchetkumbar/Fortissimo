@@ -36,3 +36,34 @@ CLAUDE.md
 Thumbs.db
 *.log
 .idea/
+
+# Vite writes temporary bundles of its config next to it
+*.timestamp-*.mjs
+
+# Android / Gradle / NDK
+**/.gradle/
+android/.kotlin/
+android/**/build/
+android/**/.cxx/
+android/**/.externalNativeBuild/
+android/local.properties
+android/.idea/
+android/captures/
+*.iml
+*.apk
+*.aab
+# host-side native test builds (cmake -B build/native-tests)
+/build/
+
+# signing keys and their passwords: never commit
+*.jks
+*.keystore
+keystore.properties
+
+# JVM crash and heap dumps
+hs_err_pid*
+replay_pid*
+*.hprof
+
+# more OS clutter
+desktop.ini

@@ -1,3 +1,6 @@
 * text=auto eol=lf
+# Windows batch files need CRLF (cmd can misparse labels with LF).
+*.bat text eol=crlf
 *.wav binary
 *.flac binary
+*.jar binary
