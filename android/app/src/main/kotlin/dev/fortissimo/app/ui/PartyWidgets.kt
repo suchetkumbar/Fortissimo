@@ -1,6 +1,5 @@
 package dev.fortissimo.app.ui
 
-import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -18,7 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -112,24 +113,42 @@ fun SyncOverlay(
 }
 
 /**
- * Android 13+ hides a foreground service's notification without POST_NOTIFICATIONS. The service runs
- * either way, so this only asks once and never blocks joining.
+ * Returns a click handler that asks for what a party needs, then runs [action] whatever the answers
+ * (a refusal shows up as a plain error later): notifications for the foreground service (Android
+ * 13+), and access to the local network, without which Android 17+ silently blocks the party
+ * server on the Wi-Fi. [action] is the latest one passed, and the result also reaches a screen
+ * rebuilt while the system dialog was open, so it should read saved state, not captured values.
  */
 @Composable
-fun rememberNotificationPermissionAsker(): () -> Unit {
+fun rememberPartyPermissions(action: () -> Unit): () -> Unit {
     val context = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    return remember(context) {
+    val latest by rememberUpdatedState(action)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { latest() }
+    return remember(context, launcher) {
         {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED
-            ) {
-                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+            val missing =
+                partyPermissions(Build.VERSION.SDK_INT).filter {
+                    ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+                }
+            if (missing.isEmpty()) latest() else launcher.launch(missing.toTypedArray())
         }
     }
 }
+
+/** Runtime permissions a party needs on this Android version. */
+internal fun partyPermissions(sdk: Int): List<String> =
+    buildList {
+        if (sdk >= Build.VERSION_CODES.TIRAMISU) add(POST_NOTIFICATIONS)
+        if (sdk >= ANDROID_17) add(ACCESS_LOCAL_NETWORK)
+    }
+
+private const val ANDROID_17 = 37
+
+/** Strings rather than Manifest constants: [partyPermissions] takes the SDK level as a parameter. */
+private const val POST_NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS"
+
+/** Android 17's local network permission (a string: older SDK stubs have no constant). */
+private const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 
 /** The system file picker for audio (Storage Access Framework); no storage permission needed. */
 @Composable

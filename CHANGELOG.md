@@ -10,6 +10,18 @@ All notable changes to this project are documented here. The format follows
 - Direction: the primary client is now a native Android app (Kotlin + Oboe) for the host and guests; the web client
   becomes a no-install guest fallback (iPhones best effort).
 
+### Fixed
+
+- Android: creating a party failed with "the server returned 400": the app sent an empty body labelled as JSON. It
+  now sends `{}`.
+- Android 17: the app could not reach the party server on the Wi-Fi (Android blocks local-network access unless the
+  app holds the new `ACCESS_LOCAL_NETWORK` permission). The app now declares it and asks for it, with notifications,
+  before creating or joining a party, and carries on with the tap once the person answers.
+- Connection errors now say what to do (install the dev certificate, start `pnpm dev`, same Wi-Fi, allow nearby
+  devices) instead of showing the raw network error.
+- The join screen finds the link inside shared text, and says when a pasted address is the server's rather than a
+  party link (it used to claim the link must start with https:// even when it did).
+
 ### Added
 
 - Project README, MIT license and changelog.

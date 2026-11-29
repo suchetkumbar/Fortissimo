@@ -56,4 +56,40 @@ class JoinLinkTest {
         assertNull(normalizeServerAddress("http://192.168.1.23"))
         assertNull(normalizeServerAddress("https://"))
     }
+
+    @Test
+    fun `finds the link inside shared text`() {
+        assertEquals(
+            JoinTarget("https://192.168.1.23:5173", token),
+            parseJoinLink("Join my party: https://192.168.1.23:5173/r/$token."),
+        )
+        assertEquals(
+            JoinTarget("https://192.168.1.23:5173", token),
+            parseJoinLink("(https://192.168.1.23:5173/r/$token)\n"),
+        )
+    }
+
+    @Test
+    fun `explains why a link is not a party link`() {
+        assertNull(joinLinkProblem(""))
+        assertNull(joinLinkProblem("https://192.168.1.23:5173/r/$token"))
+        assertEquals(
+            "That's the server's address, not a party link. Open the link from the host's QR code " +
+                "(it ends in /r/…), or host a party.",
+            joinLinkProblem("https://192.168.88.5:5173"),
+        )
+        assertEquals(
+            "That's the server's address, not a party link. Open the link from the host's QR code " +
+                "(it ends in /r/…), or host a party.",
+            joinLinkProblem("192.168.88.5:5173"),
+        )
+        assertEquals(
+            "Party links use https://, not http://.",
+            joinLinkProblem("http://192.168.1.23:5173/r/$token"),
+        )
+        assertEquals(
+            "That isn't a party link. It looks like https://192.168.1.23:5173/r/AbCd…",
+            joinLinkProblem("hello"),
+        )
+    }
 }

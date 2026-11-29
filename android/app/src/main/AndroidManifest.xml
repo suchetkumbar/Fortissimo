@@ -4,6 +4,8 @@
     <!-- Measuring other phones (Listen-to-sync). Audio is analysed on the phone only, never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+: reaching the party server on this Wi-Fi (a LAN address) is a runtime permission. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- Reconnecting at once when Wi-Fi changes. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Staying in sync with the screen off (SyncService). -->

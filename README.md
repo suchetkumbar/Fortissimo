@@ -112,6 +112,9 @@ Fine for checks; use A or B for sync testing.
 
 The Android app needs path B: it can't click through certificate warnings. Paths A and C are for browsers.
 
+On Android 17 the app also asks to find and connect to **nearby devices** the first time you host or join: allow
+it, or Android blocks the app from reaching the laptop on your Wi-Fi.
+
 Then open **Check this device** on the phone, run the audio, microphone and wake-lock checks, and use
 **Copy report** to share the results.
 

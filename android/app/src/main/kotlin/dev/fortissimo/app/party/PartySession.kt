@@ -151,6 +151,29 @@ fun tracksText(state: PartyState): String? {
     return parts.joinToString(" · ")
 }
 
+/**
+ * A network error from OkHttp in words that say what to do: the dev certificate not installed,
+ * the server not reachable (not running, another Wi-Fi, local network access denied), or as is.
+ */
+fun connectionProblem(message: String): String =
+    when {
+        "Trust anchor" in message || "CertPathValidator" in message || "certificate" in message.lowercase() -> {
+            "This phone doesn't trust the laptop's certificate yet. Install the dev certificate once " +
+                "(README, \"Testing on phones\"), then try again."
+        }
+
+        "failed to connect" in message || "timeout" in message.lowercase() || "ECONNREFUSED" in message ||
+            "No route to host" in message || "Unable to resolve host" in message -> {
+            "Couldn't reach the server. Check that pnpm dev is running on the laptop, that this phone is on " +
+                "the same Wi-Fi, and that Fortissimo may use the local network (Settings → Apps → Fortissimo → " +
+                "Permissions → Nearby devices)."
+        }
+
+        else -> {
+            message
+        }
+    }
+
 /** Plain status line (BRIEF §6), the same wording as the web client. */
 fun statusText(state: PartyState): String =
     when (val status = state.status) {
@@ -163,7 +186,7 @@ fun statusText(state: PartyState): String =
         }
 
         is SyncStatus.Failed -> {
-            "Couldn't connect: ${status.message}"
+            "Couldn't connect: ${connectionProblem(status.message)}"
         }
 
         is SyncStatus.Error -> {

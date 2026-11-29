@@ -45,6 +45,20 @@ describe('POST /api/rooms', () => {
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
+  it('accepts the Android app’s request shape (an empty JSON object), not an empty JSON body', async () => {
+    const { app } = await start();
+    const json = { 'content-type': 'application/json' };
+    expect(
+      (await app.inject({ method: 'POST', url: '/api/rooms', headers: json, payload: '{}' }))
+        .statusCode,
+    ).toBe(201);
+    // what the app used to send: Fastify refuses it, so clients must not
+    expect(
+      (await app.inject({ method: 'POST', url: '/api/rooms', headers: json, payload: '' }))
+        .statusCode,
+    ).toBe(400);
+  });
+
   it('answers 503 when the server holds as many rooms as it allows', async () => {
     const { app } = await start({ maxRooms: 1 });
     expect((await app.inject({ method: 'POST', url: '/api/rooms' })).statusCode).toBe(201);

@@ -41,9 +41,12 @@ import dev.fortissimo.core.session.TrackPreparation
 import dev.fortissimo.core.time.LinearMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(AndroidJUnit4::class)
 class PartyScreensTest {
@@ -51,6 +54,16 @@ class PartyScreensTest {
     val compose = createComposeRule()
 
     private val token = "AbCdEfGhIjKlMnOpQrStUv"
+
+    @Before
+    fun grantPartyPermissions() {
+        // what a person grants in the system dialog on first use
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.ACCESS_LOCAL_NETWORK",
+        )
+    }
+
     private val target = JoinTarget("https://192.168.1.23:5173", token)
 
     private class FakeSession : PartySession {
@@ -473,5 +486,54 @@ class PartyScreensTest {
             )
         compose.onNodeWithText("Stop the sync test").performScrollTo().performClick()
         assertEquals(HostAction.SyncTest(on = false), session.actions.last())
+    }
+
+    @Test
+    fun asksForLocalNetworkAccessOnAndroid17AndNotificationsFrom13() {
+        assertEquals(
+            emptyList<String>(),
+            dev.fortissimo.app.ui
+                .partyPermissions(26),
+        )
+        assertEquals(
+            listOf("android.permission.POST_NOTIFICATIONS"),
+            dev.fortissimo.app.ui
+                .partyPermissions(33),
+        )
+        assertEquals(
+            listOf("android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_LOCAL_NETWORK"),
+            dev.fortissimo.app.ui
+                .partyPermissions(37),
+        )
+    }
+
+    @Test
+    fun explainsConnectionErrorsInPlainWords() {
+        assertEquals(
+            true,
+            connectionProblem(
+                "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found.",
+            ).startsWith("This phone doesn't trust the laptop's certificate"),
+        )
+        assertEquals(
+            true,
+            connectionProblem(
+                "failed to connect to /192.168.88.5 (port 5173) from /192.168.88.4 (port 39232) after 10000ms",
+            ).startsWith("Couldn't reach the server."),
+        )
+        assertEquals("the server answered 500", connectionProblem("the server answered 500"))
+    }
+
+    @Test
+    fun saysWhenAServerAddressIsPastedInsteadOfAPartyLink() {
+        val session = FakeSession()
+        compose.setContent {
+            FortissimoTheme {
+                JoinScreen(session, ClockProbe(), initialLink = "", defaultName = "Pixel 9", onBack = {})
+            }
+        }
+        compose.onNodeWithText("Party link").performTextInput("https://192.168.88.5:5173")
+        compose.onNodeWithText("That's the server's address", substring = true).assertExists()
+        compose.onNodeWithText("Join").assertIsNotEnabled()
     }
 }

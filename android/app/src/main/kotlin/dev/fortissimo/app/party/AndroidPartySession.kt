@@ -114,13 +114,7 @@ class AndroidPartySession private constructor(
     override val state: StateFlow<PartyState> = mutable.asStateFlow()
 
     override fun createRoom(serverOrigin: String): CreatedRoom {
-        val request =
-            Request
-                .Builder()
-                .url("$serverOrigin/api/rooms")
-                .post(ByteArray(0).toRequestBody("application/json".toMediaType()))
-                .build()
-        http.newCall(request).execute().use { response: Response ->
+        http.newCall(createRoomRequest(serverOrigin)).execute().use { response: Response ->
             check(response.isSuccessful) { "the server answered ${response.code}" }
             val body = Json.parseToJsonElement(response.body.string()).jsonObject
 
@@ -404,6 +398,14 @@ class AndroidPartySession private constructor(
             }
     }
 }
+
+/** POST /api/rooms. The body is `{}`: the server rejects an empty body labelled as JSON (400). */
+internal fun createRoomRequest(serverOrigin: String): Request =
+    Request
+        .Builder()
+        .url("$serverOrigin/api/rooms")
+        .post("{}".toRequestBody("application/json".toMediaType()))
+        .build()
 
 /** OkHttp WebSocket behind SyncClient's socket interface; callbacks hop onto the session's executor. */
 private class OkHttpProtocolSocket(

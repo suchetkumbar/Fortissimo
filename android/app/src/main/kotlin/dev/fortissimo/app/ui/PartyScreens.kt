@@ -43,6 +43,7 @@ import dev.fortissimo.app.party.PartyState
 import dev.fortissimo.app.party.TrackUpload
 import dev.fortissimo.app.party.UploadResult
 import dev.fortissimo.app.party.audioFocusText
+import dev.fortissimo.app.party.connectionProblem
 import dev.fortissimo.app.party.nowPlayingText
 import dev.fortissimo.app.party.statusText
 import dev.fortissimo.app.party.tracksText
@@ -53,6 +54,7 @@ import dev.fortissimo.core.protocol.QueueEntry
 import dev.fortissimo.core.protocol.Role
 import dev.fortissimo.core.protocol.RoomDevice
 import dev.fortissimo.core.protocol.TimelineEpoch
+import dev.fortissimo.core.session.joinLinkProblem
 import dev.fortissimo.core.session.normalizeServerAddress
 import dev.fortissimo.core.session.parseJoinLink
 import kotlinx.coroutines.CancellationException
@@ -123,8 +125,12 @@ fun JoinScreen(
     val state by session.state.collectAsState()
     var link by rememberSaveable { mutableStateOf(initialLink) }
     var name by rememberSaveable { mutableStateOf(defaultName) }
-    val askNotifications = rememberNotificationPermissionAsker()
     val target = parseJoinLink(link)
+    // reads the link and name as they are when permissions are settled (the screen may be rebuilt meanwhile)
+    val join =
+        rememberPartyPermissions {
+            parseJoinLink(link)?.let { session.join(it, name.trim().ifEmpty { defaultName }) }
+        }
 
     ScreenColumn {
         Back(onBack)
@@ -139,13 +145,7 @@ fun JoinScreen(
                 onValueChange = { link = it },
                 label = { Text("Party link") },
                 isError = link.isNotBlank() && target == null,
-                supportingText = {
-                    if (link.isNotBlank() &&
-                        target == null
-                    ) {
-                        Text("That isn't a party link (it must start with https://)")
-                    }
-                },
+                supportingText = { joinLinkProblem(link)?.let { Text(it) } },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -157,10 +157,7 @@ fun JoinScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
-                onClick = {
-                    askNotifications()
-                    target?.let { session.join(it, name.trim().ifEmpty { defaultName }) }
-                },
+                onClick = join,
                 enabled = target != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
             ) { Text("Join", style = MaterialTheme.typography.headlineSmall) }
@@ -193,8 +190,27 @@ fun HostScreen(
     var creating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    val askNotifications = rememberNotificationPermissionAsker()
     val origin = normalizeServerAddress(server)
+    val create =
+        rememberPartyPermissions {
+            val chosen = normalizeServerAddress(server) ?: return@rememberPartyPermissions
+            creating = true
+            error = null
+            scope.launch {
+                try {
+                    val room = withContext(Dispatchers.IO) { session.createRoom(chosen) }
+                    onServerChosen(chosen)
+                    code = room.code
+                    session.join(room.target, defaultName, hostToken = room.hostToken)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    error = "Couldn't create a room: ${connectionProblem(e.message ?: e.javaClass.simpleName)}"
+                } finally {
+                    creating = false
+                }
+            }
+        }
     val hosting = state.target != null && state.asHost
 
     ScreenColumn {
@@ -215,26 +231,7 @@ fun HostScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
-                onClick = {
-                    val chosen = origin ?: return@Button
-                    askNotifications()
-                    creating = true
-                    error = null
-                    scope.launch {
-                        try {
-                            val room = withContext(Dispatchers.IO) { session.createRoom(chosen) }
-                            onServerChosen(chosen)
-                            code = room.code
-                            session.join(room.target, defaultName, hostToken = room.hostToken)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            error = "Couldn't create a room: ${e.message ?: e.javaClass.simpleName}"
-                        } finally {
-                            creating = false
-                        }
-                    }
-                },
+                onClick = create,
                 enabled = origin != null && !creating,
                 modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
             ) { Text(if (creating) "Creating…" else "Create party") }

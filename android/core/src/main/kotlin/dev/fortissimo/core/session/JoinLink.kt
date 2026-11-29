@@ -27,7 +27,7 @@ private val WEB_PATH = Regex("^/r/([A-Za-z0-9_-]{16,128})/?$")
  * link (`fortissimo://join?server=<origin>&token=<token>`). Null for anything else, including http.
  */
 fun parseJoinLink(text: String): JoinTarget? {
-    val uri = runCatching { URI(text.trim()) }.getOrNull() ?: return null
+    val uri = runCatching { URI(extractLink(text)) }.getOrNull() ?: return null
     return when (uri.scheme?.lowercase()) {
         "https" -> {
             val token = WEB_PATH.find(uri.rawPath ?: "")?.groupValues?.get(1) ?: return null
@@ -46,6 +46,26 @@ fun parseJoinLink(text: String): JoinTarget? {
             null
         }
     }
+}
+
+private val LINK_IN_TEXT = Regex("""(?i)(https?|fortissimo)://[^\s<>"']+""")
+
+/** The first link in shared text ("Join my party: https://…."), without trailing punctuation. */
+private fun extractLink(text: String): String {
+    val found = LINK_IN_TEXT.find(text)?.value ?: return text.trim()
+    return found.trimEnd('.', ',', ')', ']', '!', '?', ';', ':')
+}
+
+/** Why [text] is not a party link, in words for the join screen; null if it is one or is empty. */
+fun joinLinkProblem(text: String): String? {
+    if (text.isBlank() || parseJoinLink(text) != null) return null
+    val link = extractLink(text)
+    if (link.startsWith("http://", ignoreCase = true)) return "Party links use https://, not http://."
+    if ((link.contains('.') || link.contains(':')) && normalizeServerAddress(link) != null) {
+        return "That's the server's address, not a party link. Open the link from the host's QR code " +
+            "(it ends in /r/…), or host a party."
+    }
+    return "That isn't a party link. It looks like https://192.168.1.23:5173/r/AbCd…"
 }
 
 /** "192.168.1.23:5173" or "https://192.168.1.23:5173/" → "https://192.168.1.23:5173"; null if not https. */
