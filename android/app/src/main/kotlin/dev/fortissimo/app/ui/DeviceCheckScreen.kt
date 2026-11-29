@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -120,7 +122,7 @@ fun DeviceCheckScreen(
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(FortissimoSizes.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
             Text("← Back")
@@ -129,15 +131,21 @@ fun DeviceCheckScreen(
         Text("What this phone can do for Fortissimo.", color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Section("Phone")
-        Fact("Model", "${environment.manufacturer} ${environment.model}", Status.Info)
-        Fact("Android", "${environment.androidRelease} (API ${environment.sdkInt})", Status.Info)
-        Fact("Low-latency audio feature", yesNo(environment.lowLatencyFeature), okIf(environment.lowLatencyFeature))
-        Fact("Pro audio feature", yesNo(environment.proAudioFeature), Status.Info)
-        Fact(
-            "Native sample rate / buffer",
-            "${environment.nativeSampleRateHz ?: "?"} Hz / ${environment.nativeFramesPerBuffer ?: "?"} frames",
-            Status.Info,
-        )
+        Facts {
+            Fact("Model", "${environment.manufacturer} ${environment.model}", Status.Info)
+            Fact("Android", "${environment.androidRelease} (API ${environment.sdkInt})", Status.Info)
+            Fact(
+                "Low-latency audio feature",
+                yesNo(environment.lowLatencyFeature),
+                okIf(environment.lowLatencyFeature),
+            )
+            Fact("Pro audio feature", yesNo(environment.proAudioFeature), Status.Info)
+            Fact(
+                "Native sample rate / buffer",
+                "${environment.nativeSampleRateHz ?: "?"} Hz / ${environment.nativeFramesPerBuffer ?: "?"} frames",
+                Status.Info,
+            )
+        }
 
         Section("Audio output")
         Text(
@@ -176,7 +184,7 @@ fun DeviceCheckScreen(
                 "the phone's monotonic clock stops while it sleeps.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ClockResult(assessClock(clockProbe.gaps), clockProbe.gaps.size)
+        Facts { ClockResult(assessClock(clockProbe.gaps), clockProbe.gaps.size) }
 
         Section("Test tone")
         ToneTest()
@@ -201,13 +209,15 @@ fun DeviceCheckScreen(
                 modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
             ) { Text("Share report") }
         }
-        SelectionContainer {
-            Text(
-                report,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Facts {
+            SelectionContainer {
+                Text(
+                    report,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -220,35 +230,39 @@ private fun OutputResult(state: ProbeState<OutputCheck>) {
         }
 
         is ProbeState.Failed -> {
-            Fact("Audio output", state.message, Status.Fail)
+            Facts { Fact("Audio output", state.message, Status.Fail) }
         }
 
         is ProbeState.Done -> {
-            val o = state.value
-            Fact(
-                "Audio API",
-                o.stream.audioApi.name,
-                if (o.stream.audioApi ==
-                    AudioApi.AAudio
-                ) {
-                    Status.Ok
-                } else {
-                    Status.Warn
-                },
-            )
-            Fact("Sample rate", "${o.stream.sampleRateHz} Hz", Status.Info)
-            Fact("Burst / buffer", "${o.stream.framesPerBurst} / ${o.stream.bufferCapacityFrames} frames", Status.Info)
-            Fact(
-                "Exclusive / low latency",
-                "${yesNo(o.stream.exclusive)} / ${yesNo(o.stream.lowLatency)}",
-                okIf(o.stream.lowLatency),
-            )
-            Fact("Output", o.route, Status.Info)
-            Fact("Latency (Oboe estimate)", o.latencyMs?.let { fmt("%.1f ms", it) } ?: "not available", Status.Info)
-            val (text, status) = describeTimestamps(o.timestamps)
-            Fact("Output timestamps", text, status)
+            Facts { OutputFacts(state.value) }
         }
     }
+}
+
+@Composable
+private fun OutputFacts(o: OutputCheck) {
+    Fact(
+        "Audio API",
+        o.stream.audioApi.name,
+        if (o.stream.audioApi ==
+            AudioApi.AAudio
+        ) {
+            Status.Ok
+        } else {
+            Status.Warn
+        },
+    )
+    Fact("Sample rate", "${o.stream.sampleRateHz} Hz", Status.Info)
+    Fact("Burst / buffer", "${o.stream.framesPerBurst} / ${o.stream.bufferCapacityFrames} frames", Status.Info)
+    Fact(
+        "Exclusive / low latency",
+        "${yesNo(o.stream.exclusive)} / ${yesNo(o.stream.lowLatency)}",
+        okIf(o.stream.lowLatency),
+    )
+    Fact("Output", o.route, Status.Info)
+    Fact("Latency (Oboe estimate)", o.latencyMs?.let { fmt("%.1f ms", it) } ?: "not available", Status.Info)
+    val (text, status) = describeTimestamps(o.timestamps)
+    Fact("Output timestamps", text, status)
 }
 
 private fun describeTimestamps(a: OutputTimestampAssessment): Pair<String, Status> =
@@ -283,36 +297,40 @@ private fun MicResult(state: ProbeState<MicCheck>) {
         }
 
         ProbeState.PermissionDenied -> {
-            Fact("Microphone", "permission denied: this phone can play but not measure", Status.Fail)
+            Facts { Fact("Microphone", "permission denied: this phone can play but not measure", Status.Fail) }
         }
 
         is ProbeState.Failed -> {
-            Fact("Microphone", state.message, Status.Fail)
+            Facts { Fact("Microphone", state.message, Status.Fail) }
         }
 
         is ProbeState.Done -> {
-            val m = state.value
-            if (!m.probe.ok) {
-                Fact("Microphone", "couldn't open the input stream (Oboe result ${m.probe.oboeResult})", Status.Fail)
-                return
-            }
-            val presetStatus = if (m.probe.preset == InputPreset.Unprocessed) Status.Ok else Status.Warn
-            val presetText = m.probe.preset.name + if (m.probe.fellBack) " (unprocessed was refused)" else ""
-            Fact("Input preset", presetText, presetStatus)
-            val dbfs = if (m.probe.peak > 0f) fmt("%.0f dBFS", 20 * log10(m.probe.peak)) else "silence"
-            Fact("Peak level", dbfs, if (m.probe.peak > 0f) Status.Ok else Status.Warn)
-            Fact("Sample rate / burst", "${m.probe.sampleRateHz} Hz / ${m.probe.framesPerBurst} frames", Status.Info)
-            Fact("Input timestamps", yesNo(m.probe.timestampOk), okIf(m.probe.timestampOk))
-            Fact("Input", m.route, Status.Info)
-            Fact(
-                "Effects on this phone (AEC / NS / AGC)",
-                "${yesNo(
-                    m.echoCancelerAvailable,
-                )} / ${yesNo(m.noiseSuppressorAvailable)} / ${yesNo(m.gainControlAvailable)}",
-                Status.Info,
-            )
+            Facts { MicFacts(state.value) }
         }
     }
+}
+
+@Composable
+private fun MicFacts(m: MicCheck) {
+    if (!m.probe.ok) {
+        Fact("Microphone", "couldn't open the input stream (Oboe result ${m.probe.oboeResult})", Status.Fail)
+        return
+    }
+    val presetStatus = if (m.probe.preset == InputPreset.Unprocessed) Status.Ok else Status.Warn
+    val presetText = m.probe.preset.name + if (m.probe.fellBack) " (unprocessed was refused)" else ""
+    Fact("Input preset", presetText, presetStatus)
+    val dbfs = if (m.probe.peak > 0f) fmt("%.0f dBFS", 20 * log10(m.probe.peak)) else "silence"
+    Fact("Peak level", dbfs, if (m.probe.peak > 0f) Status.Ok else Status.Warn)
+    Fact("Sample rate / burst", "${m.probe.sampleRateHz} Hz / ${m.probe.framesPerBurst} frames", Status.Info)
+    Fact("Input timestamps", yesNo(m.probe.timestampOk), okIf(m.probe.timestampOk))
+    Fact("Input", m.route, Status.Info)
+    Fact(
+        "Effects on this phone (AEC / NS / AGC)",
+        "${yesNo(
+            m.echoCancelerAvailable,
+        )} / ${yesNo(m.noiseSuppressorAvailable)} / ${yesNo(m.gainControlAvailable)}",
+        Status.Info,
+    )
 }
 
 @Composable
@@ -386,18 +404,28 @@ private fun ToneTest() {
 
 @Composable
 private fun Section(title: String) {
-    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp))
+    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
 }
 
+/** A group of measured facts, as one panel. */
+@Composable
+private fun Facts(content: @Composable ColumnScope.() -> Unit) {
+    Panel(legend = null, content = content)
+}
+
+/** One measured fact: a status LED (unlit for plain information), the label, then the value. */
 @Composable
 private fun Fact(
     label: String,
     value: String,
     status: Status,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, color = if (status == Status.Info) MaterialTheme.colorScheme.onBackground else status.color)
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Led(lit = status != Status.Info, color = status.color, modifier = Modifier.padding(top = 2.dp))
+        Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, color = if (status == Status.Fail) status.color else MaterialTheme.colorScheme.onBackground)
+        }
     }
 }
 

@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- The host listed a speaker that had the song but made no sound as "In sync"; it now says "Not playing" in red.
+- Web guest: an output timestamp claiming a frame was heard far in the past (more than a second from now) is no longer
+  trusted; the player falls back to paired clock samples instead of scheduling against it.
 - Android: creating a party failed with "the server returned 400": the app sent an empty body labelled as JSON. It
   now sends `{}`.
 - Android 17: the app could not reach the party server on the Wi-Fi (Android blocks local-network access unless the
@@ -24,8 +27,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Android app redesign ("hi-fi studio"): brushed-metal panels, amber controls, a round play button, LED status
-  lights and segmented sync meters for the clock and for each device's playback.
+- Music-first look for the Android app and the web guest page: warm walnut-black with cream type and amber, serif
+  song titles, and a speaker cone that pulses once a second on the shared clock with every speaker in the room as a
+  dot on its rim. The party screen leads with what's playing and on how many speakers; the numbers moved into
+  "Sync details". The host sees each speaker's state in plain words ("In sync", "Getting the song…", "Not playing",
+  "Interrupted by a call or another app"), an invite card with a QR code and a copy button, and the songs with how
+  many speakers have each one ready. The device-check screens group their results into panels with status lamps.
+- Web guest: the page says whether this device is actually playing ("This device is playing", "Starting…",
+  "Getting the song…", "Syncing the clock…", "Not playing on this device").
 - Project README, MIT license and changelog.
 - pnpm workspace with `core`, `server`, `web` and `sim` packages; strict TypeScript 6 configs; `core` type-checks
   without DOM or Node types.
