@@ -46,6 +46,8 @@ oboe::Result AudioEngine::openAndStart() {
     return opened;
   }
   tone_.setSampleRate(stream_->getSampleRate());
+  player_.setOutputRate(stream_->getSampleRate());
+  framesWritten_.store(0, std::memory_order_release);
   // Keep latency low: two bursts of buffering is the usual safe minimum.
   stream_->setBufferSizeInFrames(stream_->getFramesPerBurst() * 2);
 
@@ -107,7 +109,13 @@ oboe::DataCallbackResult AudioEngine::onAudioReady(oboe::AudioStream* stream, vo
   // Real-time thread: only atomics and the generator; no allocation, locks or logging.
   tone_.setFrequency(toneFrequencyHz_.load(std::memory_order_relaxed));
   tone_.setGain(toneGain_.load(std::memory_order_relaxed));
-  tone_.render(static_cast<float*>(audioData), numFrames, stream->getChannelCount());
+  auto* out = static_cast<float*>(audioData);
+  const int32_t channels = stream->getChannelCount();
+  tone_.render(out, numFrames, channels);
+  // the stream's own frame counter, so it lines up with AAudio timestamps' frame positions
+  const int64_t first = stream->getFramesWritten();
+  player_.render(out, numFrames, channels, first, true);
+  framesWritten_.store(first + numFrames, std::memory_order_release);
   return oboe::DataCallbackResult::Continue;
 }
 
@@ -120,6 +128,7 @@ void AudioEngine::onErrorAfterClose(oboe::AudioStream* stream, oboe::Result erro
   std::unique_lock lock(lifecycle_, std::try_to_lock);
   if (!lock.owns_lock() || stream != stream_.get()) return;
   stream_.reset();
+  player_.nextGeneration();  // the new stream counts frames from 0 again
   if (wantRunning_.load()) openAndStart();
 }
 

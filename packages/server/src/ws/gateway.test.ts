@@ -180,7 +180,7 @@ describe('WebSocket gateway', () => {
     const host = await connect();
     host.send(join(room.roomToken, { hostToken: room.hostToken }));
     await host.waitFor('welcome');
-    host.send({ v: 1, type: 'hostAction', action: { kind: 'play' } });
+    host.send({ v: 1, type: 'hostAction', action: { kind: 'syncTest', on: true } });
     expect((await host.waitFor('error')).code).toBe('unsupported');
   });
 

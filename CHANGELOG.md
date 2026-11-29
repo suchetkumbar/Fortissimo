@@ -63,3 +63,8 @@ All notable changes to this project are documented here. The format follows
   The host sees how many devices have each track ready.
 - Core: FFT, cross-correlation with sub-sample peaks, and the decode-alignment check, with Kotlin ports (FFT,
   alignment, WAV reader) checked against golden vectors.
+- Playback: the host plays, pauses, skips or picks a track in the app; every device starts it at the same moment on
+  the shared timeline (late joiners part-way in) and keeps it there with an inaudible rate trim (±0.05 %) or a
+  crossfaded re-seek. The next track starts gaplessly. Android plays through a native player on Oboe (memory-mapped
+  PCM, sample-exact scheduling); browsers through Web Audio.
+- Simulator: `playback-drift` scenario (10-minute track, ±80 ppm audio clocks) in `sim:ci`.

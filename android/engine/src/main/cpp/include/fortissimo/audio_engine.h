@@ -7,6 +7,7 @@
 #include <oboe/Oboe.h>
 
 #include "fortissimo/tone_generator.h"
+#include "fortissimo/track_player.h"
 
 namespace fortissimo {
 
@@ -53,6 +54,11 @@ class AudioEngine : public oboe::AudioStreamDataCallback, public oboe::AudioStre
   void setToneGain(float gain) { toneGain_.store(gain, std::memory_order_relaxed); }
   void setToneFrequency(double hz) { toneFrequencyHz_.store(hz, std::memory_order_relaxed); }
 
+  /** The track player (commands, gain); thread-safe as documented on TrackPlayer. */
+  TrackPlayer& player() { return player_; }
+  /** Index of the next frame the callback will render: the engine's audio clock A (§4.9). */
+  [[nodiscard]] int64_t framesWritten() const { return framesWritten_.load(std::memory_order_acquire); }
+
   [[nodiscard]] StreamInfo info();
   /** Reads the stream's presentation timestamp; not for the audio thread. */
   [[nodiscard]] OutputTimestamp timestamp();
@@ -72,6 +78,8 @@ class AudioEngine : public oboe::AudioStreamDataCallback, public oboe::AudioStre
   std::atomic<float> toneGain_{0.0f};
   std::atomic<double> toneFrequencyHz_{440.0};
   std::atomic<bool> wantRunning_{false};
+  TrackPlayer player_;
+  std::atomic<int64_t> framesWritten_{0};
 };
 
 }  // namespace fortissimo

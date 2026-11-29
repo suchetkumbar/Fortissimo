@@ -69,6 +69,54 @@ JNIEXPORT jdouble JNICALL Java_dev_fortissimo_engine_NativeBridge_latencyMillis(
   return fromHandle(handle)->latencyMillis();
 }
 
+/** Wraps a direct ByteBuffer of interleaved 16-bit PCM. The Kotlin side keeps the buffer alive
+ * until it has stopped the voice and called releaseSource. */
+JNIEXPORT jlong JNICALL Java_dev_fortissimo_engine_NativeBridge_createSource(JNIEnv* env, jobject /*self*/,
+                                                                             jobject buffer, jlong frames,
+                                                                             jint channels, jdouble sampleRateHz) {
+  auto* data = static_cast<const int16_t*>(env->GetDirectBufferAddress(buffer));
+  if (data == nullptr || frames <= 0 || channels <= 0) return 0;
+  return reinterpret_cast<jlong>(new fortissimo::PcmSource{data, frames, channels, sampleRateHz});
+}
+
+JNIEXPORT void JNICALL Java_dev_fortissimo_engine_NativeBridge_releaseSource(JNIEnv* /*env*/, jobject /*self*/,
+                                                                             jlong source) {
+  delete reinterpret_cast<fortissimo::PcmSource*>(source);  // NOLINT(performance-no-int-to-ptr)
+}
+
+/** kind: 0 start, 1 setRate, 2 stop. False if the command queue was full. */
+JNIEXPORT jboolean JNICALL Java_dev_fortissimo_engine_NativeBridge_post(JNIEnv* /*env*/, jobject /*self*/,
+                                                                        jlong handle, jint kind, jlong atFrame,
+                                                                        jlong source, jdouble positionFrames,
+                                                                        jdouble rate, jboolean crossfade,
+                                                                        jint fadeFrames, jint generation) {
+  fortissimo::PlayerCommand c;
+  c.kind = static_cast<fortissimo::PlayerCommand::Kind>(kind);
+  c.atFrame = atFrame;
+  c.source = reinterpret_cast<const fortissimo::PcmSource*>(source);  // NOLINT(performance-no-int-to-ptr)
+  c.positionFrames = positionFrames;
+  c.rate = rate;
+  c.crossfade = crossfade == JNI_TRUE;
+  c.fadeFrames = fadeFrames;
+  c.generation = static_cast<uint32_t>(generation);
+  return fromHandle(handle)->player().post(c) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jlong JNICALL Java_dev_fortissimo_engine_NativeBridge_framesWritten(JNIEnv* /*env*/, jobject /*self*/,
+                                                                              jlong handle) {
+  return fromHandle(handle)->framesWritten();
+}
+
+JNIEXPORT jint JNICALL Java_dev_fortissimo_engine_NativeBridge_generation(JNIEnv* /*env*/, jobject /*self*/,
+                                                                          jlong handle) {
+  return static_cast<jint>(fromHandle(handle)->player().generation());
+}
+
+JNIEXPORT void JNICALL Java_dev_fortissimo_engine_NativeBridge_setPlayerGain(JNIEnv* /*env*/, jobject /*self*/,
+                                                                             jlong handle, jfloat gain) {
+  fromHandle(handle)->player().setGain(gain);
+}
+
 /** [result, inputPreset, fellBack, sampleRate, burst, audioApi, sharingMode, performanceMode, deviceId, peak,
  *   framesRead, timestampOk] */
 JNIEXPORT jdoubleArray JNICALL Java_dev_fortissimo_engine_NativeBridge_micProbe(JNIEnv* env, jobject /*self*/,

@@ -1,4 +1,16 @@
-import type { Capabilities, ClientMessage, DeviceHealth, RoomSnapshot } from '@fortissimo/core';
+import {
+  advanceAtTrackEnd,
+  applyTransport,
+  endServerMs,
+  leadPolicyMs,
+  type Capabilities,
+  type ClientMessage,
+  type DeviceHealth,
+  type RoomSnapshot,
+  type TimelineEpoch,
+  type TransportAction,
+  type TransportResult,
+} from '@fortissimo/core';
 import { randomToken, safeEqual } from './tokens.ts';
 
 /** A track in the room's queue; files live in its directory (see TrackStore). */
@@ -66,6 +78,7 @@ export class Room {
   readonly #now: () => number;
   readonly #devices = new Map<string, DeviceSession>();
   readonly #tracks = new Map<string, RoomTrack>();
+  #timeline: TimelineEpoch | null = null;
   #hostDeviceId: string | null = null;
   #lastActivityMs: number;
   #closed = false;
@@ -195,6 +208,49 @@ export class Room {
 
   tracks(): RoomTrack[] {
     return [...this.#tracks.values()];
+  }
+
+  /** The current timeline epoch (ARCHITECTURE §4.7); null until something has played. */
+  get timeline(): TimelineEpoch | null {
+    return this.#timeline;
+  }
+
+  /** Lead for new epochs from connected devices' RTT and the largest acoustic correction. */
+  leadMs(): number {
+    const connected = [...this.#devices.values()].filter((d) => d.connected);
+    return leadPolicyMs(
+      connected.flatMap((d) => (d.lastReport === null ? [] : [d.lastReport.report.rttMs])),
+      connected.map((d) => d.params.correctionMs),
+    );
+  }
+
+  /** Applies play/pause/seek/skip; on success the new epoch is current. */
+  transport(action: TransportAction): TransportResult {
+    const result = applyTransport(this.#timeline, action, {
+      nowServerMs: this.#now(),
+      leadMs: this.leadMs(),
+      queue: this.tracks(),
+    });
+    if (result.ok) {
+      this.#timeline = result.epoch;
+      this.touch();
+    }
+    return result;
+  }
+
+  /** Server time at which the playing track ends, or null when nothing is playing. */
+  trackEndServerMs(): number | null {
+    const epoch = this.#timeline;
+    if (epoch?.state !== 'playing') return null;
+    const track = this.#tracks.get(epoch.trackId);
+    return track === undefined ? null : endServerMs(epoch, track.durationSec);
+  }
+
+  /** Moves on to the next track (gapless) or stops, once the playing track has ended. */
+  advanceIfEnded(): TimelineEpoch | null {
+    const next = advanceAtTrackEnd(this.#timeline, this.tracks(), this.#now());
+    if (next !== null) this.#timeline = next;
+    return next;
   }
 
   setReady(deviceId: string, trackId: string | null): void {

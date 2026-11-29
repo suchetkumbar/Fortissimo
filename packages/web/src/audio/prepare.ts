@@ -5,6 +5,8 @@ type Prepare = Extract<ServerMessage, { type: 'prepare' }>;
 export interface DecodedAudio {
   readonly sampleRateHz: number;
   readonly channels: readonly Float32Array[];
+  /** The platform buffer to play (an AudioBuffer in the browser). */
+  readonly buffer?: unknown;
 }
 
 /** Environment for preparing a track; the browser versions are in `browserPrepareDeps`. */
@@ -103,6 +105,7 @@ export function browserPrepareDeps(context: BaseAudioContext): PrepareDeps {
       // decodeAudioData detaches its input; pass a copy so the caller's bytes stay usable.
       const buffer = await context.decodeAudioData(bytes.slice(0));
       return {
+        buffer,
         sampleRateHz: buffer.sampleRate,
         channels: Array.from({ length: buffer.numberOfChannels }, (_, c) =>
           buffer.getChannelData(c),

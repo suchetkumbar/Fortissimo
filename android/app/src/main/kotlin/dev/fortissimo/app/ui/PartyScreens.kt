@@ -35,12 +35,14 @@ import dev.fortissimo.app.party.PartySession
 import dev.fortissimo.app.party.PartyState
 import dev.fortissimo.app.party.TrackUpload
 import dev.fortissimo.app.party.UploadResult
+import dev.fortissimo.app.party.nowPlayingText
 import dev.fortissimo.app.party.statusText
 import dev.fortissimo.app.party.tracksText
 import dev.fortissimo.core.protocol.HostAction
 import dev.fortissimo.core.protocol.QueueEntry
 import dev.fortissimo.core.protocol.Role
 import dev.fortissimo.core.protocol.RoomDevice
+import dev.fortissimo.core.protocol.TimelineEpoch
 import dev.fortissimo.core.session.normalizeServerAddress
 import dev.fortissimo.core.session.parseJoinLink
 import kotlinx.coroutines.CancellationException
@@ -77,6 +79,9 @@ private fun InParty(
 ) {
     var details by rememberSaveable { mutableStateOf(false) }
     Text(statusText(state), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("sync-status"))
+    nowPlayingText(state)?.let {
+        Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("now-playing"))
+    }
     tracksText(state)?.let { Text(it, modifier = Modifier.testTag("tracks-status")) }
     OutlinedButton(onClick = { details = !details }, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
         Text(if (details) "Hide details" else "Show details")
@@ -255,7 +260,10 @@ fun HostScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
             ) { Text(if (uploading) "Adding tracks…" else "Add tracks") }
             uploadStatus?.let { Text(it, modifier = Modifier.testTag("upload-status")) }
-            TrackQueue(state.room?.queue.orEmpty(), state.room?.devices.orEmpty())
+            Transport(state, session::hostAction)
+            TrackQueue(state.room?.queue.orEmpty(), state.room?.devices.orEmpty(), onPlay = {
+                session.hostAction(HostAction.Play(trackId = it))
+            })
             DeviceList(state.room?.devices.orEmpty())
             InParty(state, clockProbe, "End the party") {
                 session.hostAction(HostAction.CloseRoom)
@@ -265,10 +273,32 @@ fun HostScreen(
     }
 }
 
+/** Play/pause and skip for the whole room (host controls live only in the app, D-027). */
+@Composable
+private fun Transport(
+    state: PartyState,
+    onAction: (HostAction) -> Unit,
+) {
+    if (state.room?.queue.isNullOrEmpty()) return
+    val playing = state.timeline is TimelineEpoch.Playing
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = { onAction(if (playing) HostAction.Pause else HostAction.Play()) },
+            modifier = Modifier.weight(1f).heightIn(min = FortissimoSizes.touchTarget),
+        ) { Text(if (playing) "Pause" else "Play") }
+        OutlinedButton(
+            onClick = { onAction(HostAction.Skip) },
+            enabled = state.timeline != null,
+            modifier = Modifier.weight(1f).heightIn(min = FortissimoSizes.touchTarget),
+        ) { Text("Skip") }
+    }
+}
+
 @Composable
 private fun TrackQueue(
     queue: List<QueueEntry>,
     devices: List<RoomDevice>,
+    onPlay: (String) -> Unit,
 ) {
     if (queue.isEmpty()) return
     Text("Music (${queue.size})", style = MaterialTheme.typography.titleMedium)
@@ -276,20 +306,28 @@ private fun TrackQueue(
     for (entry in queue) {
         val ready = connected.count { it.readyTrackId == entry.trackId }
         val seconds = entry.durationSec.toInt()
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Text(entry.title)
-            Text(
-                String.format(
-                    Locale.ROOT,
-                    "%d:%02d · %d of %d devices ready",
-                    seconds / 60,
-                    seconds % 60,
-                    ready,
-                    connected.size,
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 13.sp,
-            )
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
+                Text(entry.title)
+                Text(
+                    String.format(
+                        Locale.ROOT,
+                        "%d:%02d · %d of %d devices ready",
+                        seconds / 60,
+                        seconds % 60,
+                        ready,
+                        connected.size,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 13.sp,
+                )
+            }
+            TextButton(
+                onClick = { onPlay(entry.trackId) },
+                modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
+            ) {
+                Text("Play")
+            }
         }
     }
 }

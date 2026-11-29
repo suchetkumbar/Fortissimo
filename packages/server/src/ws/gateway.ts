@@ -60,6 +60,8 @@ interface RoomFanout {
   lastSentMs: number;
   /** Membership or names changed: guests need a fresh snapshot too, not only the host. */
   guestsDirty: boolean;
+  /** Fires when the playing track ends, to start the next one. */
+  trackEndTimer: NodeJS.Timeout | null;
 }
 
 const encode = (message: ServerMessage) => JSON.stringify(message);
@@ -133,8 +135,10 @@ export class Gateway {
 
   close(): void {
     clearInterval(this.#heartbeat);
-    for (const fanout of this.#rooms.values())
+    for (const fanout of this.#rooms.values()) {
       if (fanout.timer !== null) clearTimeout(fanout.timer);
+      if (fanout.trackEndTimer !== null) clearTimeout(fanout.trackEndTimer);
+    }
     for (const socket of this.#wss.clients) socket.terminate();
     this.#wss.close();
   }
@@ -257,7 +261,7 @@ export class Gateway {
       resumeSecret: device.resumeSecret,
       role: device.role,
       room: room.snapshot(device.role),
-      timeline: null,
+      timeline: room.timeline,
       serverNowMs: this.#now(),
     }));
     if (device.params.gain !== 1 || device.params.muted || device.params.correctionMs !== 0) {
@@ -330,7 +334,21 @@ export class Gateway {
       case 'play':
       case 'pause':
       case 'seek':
-      case 'skip':
+      case 'skip': {
+        const result = room.transport(action);
+        if (!result.ok) {
+          if (result.reason !== 'no_change') {
+            const text =
+              result.reason === 'empty_queue'
+                ? 'add a track first'
+                : 'that track is not in the queue';
+            this.#sendError(connection, 'invalid_message', text, 'hostAction');
+          }
+          return;
+        }
+        this.#broadcastTimeline(room);
+        return;
+      }
       case 'queueAdd':
       case 'queueRemove':
       case 'queueMove':
@@ -370,6 +388,7 @@ export class Gateway {
         timer: null,
         lastSentMs: Number.NEGATIVE_INFINITY,
         guestsDirty: false,
+        trackEndTimer: null,
       };
       this.#rooms.set(room, fanout);
     }
@@ -413,10 +432,50 @@ export class Gateway {
     }
   }
 
+  /** Sends the current epoch to every member and arms the end-of-track timer. */
+  #broadcastTimeline(room: Room): void {
+    const epoch = room.timeline;
+    if (epoch === null || room.closed) return;
+    const fanout = this.#fanout(room);
+    const text = encode({ v: PROTOCOL_VERSION, type: 'timeline', epoch });
+    for (const connection of fanout.members.values()) this.#sendEncoded(connection, text);
+    this.#log.info({ room: room.code, epoch }, 'timeline');
+    if (fanout.trackEndTimer !== null) clearTimeout(fanout.trackEndTimer);
+    fanout.trackEndTimer = null;
+    const endMs = room.trackEndServerMs();
+    if (endMs === null) return;
+    fanout.trackEndTimer = setTimeout(
+      () => {
+        fanout.trackEndTimer = null;
+        if (room.closed) return;
+        if (room.advanceIfEnded() === null) {
+          // timers can fire a little early relative to the server clock: try again shortly
+          this.#broadcastTimelineLater(room, 20);
+          return;
+        }
+        this.#broadcastTimeline(room);
+      },
+      Math.max(0, endMs - this.#now()),
+    );
+    fanout.trackEndTimer.unref();
+  }
+
+  #broadcastTimelineLater(room: Room, ms: number): void {
+    const fanout = this.#fanout(room);
+    fanout.trackEndTimer = setTimeout(() => {
+      fanout.trackEndTimer = null;
+      if (!room.closed && room.advanceIfEnded() !== null) this.#broadcastTimeline(room);
+      else if (!room.closed && room.trackEndServerMs() !== null)
+        this.#broadcastTimelineLater(room, ms);
+    }, ms);
+    fanout.trackEndTimer.unref();
+  }
+
   #closeRoomSockets(room: Room): void {
     const fanout = this.#rooms.get(room);
     if (fanout === undefined) return;
     if (fanout.timer !== null) clearTimeout(fanout.timer);
+    if (fanout.trackEndTimer !== null) clearTimeout(fanout.trackEndTimer);
     for (const connection of fanout.members.values()) {
       connection.member = null;
       connection.socket.close(CLOSE.roomClosed, 'room closed');

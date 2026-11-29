@@ -1,5 +1,24 @@
 import {
+  advanceAtTrackEnd,
+  audioSecForServerMs,
+  heardAtServerMs,
+  linearMap,
+  planStart,
+  positionErrorSec,
+  PresentationMapEstimator,
+  type AudioSec,
+  type PerfMs,
+  type PlayingEpoch,
+  type ServerMs,
   alignByCorrelation,
+  applyTransport,
+  correctionStep,
+  INITIAL_CORRECTION,
+  leadPolicyMs,
+  positionAt,
+  type CorrectionState,
+  type TimelineEpoch,
+  type TransportAction,
   decodeWav,
   encodeWav,
   checkDecodeAlignment,
@@ -12,7 +31,6 @@ import {
   createRng,
   INVALID_SERVER_FRAMES,
   invertMap,
-  linearMap,
   lowerEnvelopeSlope,
   MAX_FRAME_CHARS,
   ntpSample,
@@ -419,6 +437,174 @@ function wavVectors(rng: Rng) {
   return { cases, invalid };
 }
 
+/** Random transport sequences and what the timeline makes of them. */
+function timelineVectors(rng: Rng) {
+  const queue = [
+    { trackId: 'a'.repeat(64), durationSec: 200.5 },
+    { trackId: 'b'.repeat(64), durationSec: 95.25 },
+    { trackId: 'c'.repeat(64), durationSec: 31 },
+  ];
+  const pick = <T>(items: readonly T[]): T => items[Math.floor(rng.uniform(0, items.length))] as T;
+  const sequences = Array.from({ length: 12 }, () => {
+    let epoch: TimelineEpoch | null = null;
+    let now = 1.8e12 + rng.uniform(0, 1e6);
+    const steps = Array.from({ length: 25 }, () => {
+      now += Math.round(rng.uniform(0, 120_000));
+      const leadMs = pick([600, 750, 1200]);
+      const kind = pick(['play', 'play', 'pause', 'seek', 'skip', 'playTrack', 'advance'] as const);
+      if (kind === 'advance') {
+        const next = advanceAtTrackEnd(epoch, queue, now);
+        if (next !== null) epoch = next;
+        return {
+          nowServerMs: now,
+          leadMs,
+          action: null,
+          result: next,
+          positionNow: epoch === null ? null : positionAt(epoch, now),
+        };
+      }
+      const action: TransportAction =
+        kind === 'seek'
+          ? { kind, positionSec: rng.uniform(-5, 250) < 0 ? 0 : rng.uniform(0, 250) }
+          : kind === 'playTrack'
+            ? {
+                kind: 'play',
+                trackId: pick(queue).trackId,
+                ...(rng.uniform(0, 1) < 0.5 ? { positionSec: rng.uniform(0, 100) } : {}),
+              }
+            : { kind };
+      const result = applyTransport(epoch, action, { nowServerMs: now, leadMs, queue });
+      if (result.ok) epoch = result.epoch;
+      return {
+        nowServerMs: now,
+        leadMs,
+        action,
+        result,
+        positionNow: epoch === null ? null : positionAt(epoch, now),
+      };
+    });
+    return { steps };
+  });
+  const leads = [
+    { rttsMs: [5, 6, 7], correctionsMs: [0] },
+    { rttsMs: [...Array.from({ length: 19 }, () => 20), 400], correctionsMs: [0, 300, -100] },
+    { rttsMs: [20_000], correctionsMs: [2_000] },
+    { rttsMs: [], correctionsMs: [] },
+    {
+      rttsMs: Array.from({ length: 50 }, () => rng.uniform(2, 200)),
+      correctionsMs: [rng.uniform(-500, 500)],
+    },
+  ].map((c) => ({ ...c, leadMs: leadPolicyMs(c.rttsMs, c.correctionsMs) }));
+  return { queue, sequences, leads };
+}
+
+/** Closed-loop controller runs: inputs (measured errors, times) and every decision. */
+function correctionVectors(rng: Rng) {
+  const runs = [
+    { driftPpm: 80, initialErrorSec: 0, noiseSec: 0.0002 },
+    { driftPpm: -80, initialErrorSec: 0.004, noiseSec: 0.0005 },
+    { driftPpm: 400, initialErrorSec: 0.015, noiseSec: 0.001 },
+    { driftPpm: 30, initialErrorSec: 0.08, noiseSec: 0 },
+  ].map((config) => {
+    let state: CorrectionState = INITIAL_CORRECTION;
+    let errorSec = config.initialErrorSec;
+    const steps = [];
+    for (let i = 0; i < 240; i += 1) {
+      const nowSec = i * 0.25 + (i % 7 === 0 ? 0.01 : 0);
+      const measuredSec = i === 100 ? Number.NaN : errorSec + rng.normal(0, config.noiseSec);
+      const out = correctionStep(state, measuredSec, nowSec);
+      state = out.state;
+      if (out.decision.kind === 'reseek') errorSec += out.decision.byPositionSec;
+      errorSec += ((1 + config.driftPpm * 1e-6) * state.rate - 1) * 0.25;
+      steps.push({
+        nowSec,
+        measuredSec: Number.isNaN(measuredSec) ? null : measuredSec,
+        decision: out.decision,
+        state: out.state,
+      });
+    }
+    return { config, steps };
+  });
+  return { runs };
+}
+
+/** Presentation-map runs (timestamps with jitter, outliers, a latency step; paired reads) and every map. */
+function presentationVectors(rng: Rng) {
+  const runs = [
+    { mode: 'timestamps' as const, latencyMs: 0, driftPpm: 60, jitterMs: 0.05, stepAt: -1 },
+    { mode: 'timestamps' as const, latencyMs: 0, driftPpm: -40, jitterMs: 0.2, stepAt: 150 },
+    { mode: 'paired' as const, latencyMs: 12, driftPpm: 10, jitterMs: 0.3, stepAt: -1 },
+  ].map((config) => {
+    const estimator = new PresentationMapEstimator({
+      mode: config.mode,
+      latencyMs: config.latencyMs,
+    });
+    const steps = [];
+    for (let i = 0; i < 300; i += 1) {
+      const audioSec = i * 0.05 + (i % 3) * 0.001;
+      const truth =
+        5_012 +
+        1000 * (1 + config.driftPpm * 1e-6) * audioSec +
+        (config.stepAt >= 0 && i >= config.stepAt ? 5 : 0);
+      const noise =
+        config.mode === 'paired'
+          ? rng.exponential(config.jitterMs) - config.latencyMs
+          : rng.normal(0, config.jitterMs);
+      const perfMs = truth + noise + (i % 37 === 20 ? 30 : 0);
+      estimator.add({ audioSec, perfMs });
+      if (i % 9 === 0) estimator.add({ audioSec, perfMs: perfMs + 1 }); // repeated audio time: ignored
+      steps.push({ audioSec, perfMs, map: estimator.map() });
+    }
+    return { config, steps };
+  });
+  return { runs };
+}
+
+/** Scheduling rule cases (§4.5–4.6). */
+function scheduleVectors(rng: Rng) {
+  const cases = Array.from({ length: 40 }, () => {
+    const maps = {
+      sync: linearMap(
+        rng.uniform(0, 1e7) as PerfMs,
+        (1.8e12 + rng.uniform(0, 1e9)) as ServerMs,
+        1 + rng.uniform(-100, 100) * 1e-6,
+      ),
+      present: linearMap(
+        rng.uniform(0, 1e4) as AudioSec,
+        rng.uniform(0, 1e7) as PerfMs,
+        1000 * (1 + rng.uniform(-100, 100) * 1e-6),
+      ),
+      correctionMs: rng.uniform(0, 1) < 0.5 ? 0 : rng.uniform(-300, 300),
+    };
+    const nowAudioSec = rng.uniform(0, 1e4);
+    const nowServerMs = heardAtServerMs(maps, nowAudioSec);
+    const epoch: PlayingEpoch = {
+      state: 'playing',
+      epochId: 3,
+      trackId: 'a'.repeat(64),
+      anchorServerMs:
+        nowServerMs +
+        (rng.uniform(0, 1) < 0.4 ? rng.uniform(150, 3_000) : rng.uniform(-300_000, 100)),
+      anchorPositionSec: rng.uniform(0, 100),
+    };
+    const durationSec = 200;
+    const rendered = rng.uniform(0, 300);
+    return {
+      maps,
+      nowAudioSec,
+      epoch,
+      durationSec,
+      guardSec: 0.1,
+      heardAtServerMs: nowServerMs,
+      audioSecForAnchor: audioSecForServerMs(maps, epoch.anchorServerMs),
+      plan: planStart(epoch, maps, nowAudioSec, 0.1, durationSec),
+      renderedPositionSec: rendered,
+      positionErrorSec: positionErrorSec(epoch, maps, nowAudioSec, rendered),
+    };
+  });
+  return { cases };
+}
+
 export function generateVectors(): VectorFiles {
   return {
     'protocol.json': protocolVectors(),
@@ -429,5 +615,9 @@ export function generateVectors(): VectorFiles {
     'estimator.json': estimatorVectors(),
     'dsp.json': dspVectors(createRng(104)),
     'wav.json': wavVectors(createRng(105)),
+    'timeline.json': timelineVectors(createRng(106)),
+    'correction.json': correctionVectors(createRng(107)),
+    'presentation.json': presentationVectors(createRng(108)),
+    'schedule.json': scheduleVectors(createRng(109)),
   };
 }

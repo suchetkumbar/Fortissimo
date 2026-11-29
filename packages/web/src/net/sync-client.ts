@@ -12,6 +12,7 @@ import {
   type ErrorCode,
   type RoomSnapshot,
   type ServerMessage,
+  type TimelineEpoch,
 } from '@fortissimo/core';
 import type { PreparedTrack } from '../audio/prepare.ts';
 
@@ -45,7 +46,17 @@ export interface SyncClientDeps {
   readonly onChange: () => void;
   /** Downloads, verifies, decodes and aligns a track (audio/prepare.ts); omit to ignore prepares. */
   readonly prepare?: (message: Of<'prepare'>) => Promise<PreparedTrack>;
+  /** What the player reports about itself (ARCHITECTURE §4.3, §4.6); omit before playback exists. */
+  readonly playbackReport?: () => PlaybackReport;
 }
+
+export interface PlaybackReport {
+  readonly presentSource: 'outputTimestamp' | 'pairedSamples' | 'none';
+  readonly outputLatencyMs: number | null;
+  readonly positionErrorMs: number | null;
+}
+
+export type DeviceParams = Omit<Of<'setDeviceParams'>, 'v' | 'type'>;
 
 export type TrackPreparation =
   | { readonly state: 'preparing' }
@@ -84,6 +95,8 @@ export class SyncClient {
   #invalidFrames = 0;
   #stopped = false;
   readonly #tracks = new Map<string, TrackPreparation>();
+  #timeline: TimelineEpoch | null = null;
+  #params: DeviceParams = { gain: 1, muted: false, correctionMs: 0 };
 
   constructor(deps: SyncClientDeps, join: JoinParams) {
     this.#deps = deps;
@@ -109,6 +122,21 @@ export class SyncClient {
   /** Every track the server asked this device to prepare, by track id. */
   get tracks(): ReadonlyMap<string, TrackPreparation> {
     return this.#tracks;
+  }
+
+  /** The shared timeline's current epoch (from the welcome, then each `timeline` message). */
+  get timeline(): TimelineEpoch | null {
+    return this.#timeline;
+  }
+
+  /** The player's latest report (presentation source, position error), if there is a player. */
+  get playback(): PlaybackReport | null {
+    return this.#deps.playbackReport?.() ?? null;
+  }
+
+  /** Volume, mute and acoustic correction the host set for this device. */
+  get params(): DeviceParams {
+    return this.#params;
   }
 
   get invalidFrames(): number {
@@ -188,6 +216,7 @@ export class SyncClient {
           JSON.stringify({ deviceId: message.deviceId, resumeSecret: message.resumeSecret }),
         );
         this.#room = message.room;
+        if (message.timeline !== null) this.#timeline = message.timeline;
         this.#setStatus({ phase: 'joined', welcome: message });
         this.#armReport();
         return;
@@ -204,8 +233,19 @@ export class SyncClient {
         this.#prepare(message);
         return;
       case 'timeline':
+        if (this.#timeline === null || message.epoch.epochId > this.#timeline.epochId) {
+          this.#timeline = message.epoch;
+          this.#deps.onChange();
+        }
+        return;
       case 'setDeviceParams':
-        return; // scheduled playback arrives in M11
+        this.#params = {
+          gain: message.gain,
+          muted: message.muted,
+          correctionMs: message.correctionMs,
+        };
+        this.#deps.onChange();
+        return;
     }
   }
 
@@ -290,9 +330,11 @@ export class SyncClient {
       offsetUncertaintyMs: e.offsetUncertaintyMs,
       rttMs: e.rttFloorMs,
       driftPpm: e.driftPpm,
-      presentSource: 'none',
-      outputLatencyMs: null,
-      positionErrorMs: null,
+      ...(this.#deps.playbackReport?.() ?? {
+        presentSource: 'none',
+        outputLatencyMs: null,
+        positionErrorMs: null,
+      }),
       audioState: this.#deps.audioState(),
       visible: this.#deps.visible(),
     });

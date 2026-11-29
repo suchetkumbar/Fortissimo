@@ -28,6 +28,7 @@ import dev.fortissimo.core.protocol.Role
 import dev.fortissimo.core.protocol.RoomDevice
 import dev.fortissimo.core.protocol.RoomSnapshot
 import dev.fortissimo.core.protocol.ServerMessage
+import dev.fortissimo.core.protocol.TimelineEpoch
 import dev.fortissimo.core.protocol.TrackFormat
 import dev.fortissimo.core.session.DecodedAudio
 import dev.fortissimo.core.session.JoinTarget
@@ -306,5 +307,36 @@ class PartyScreensTest {
             }
         }
         compose.onNodeWithTag("tracks-status").assertTextEquals("Getting a track ready… · 1 track ready")
+    }
+
+    @Test
+    fun hostControlsPlaybackAndEveryoneSeesWhatIsPlaying() {
+        val session = hostingSession()
+        val track = "a".repeat(64)
+        val queue = listOf(QueueEntry(track, "Song", 185.0), QueueEntry("b".repeat(64), "Other", 60.0))
+        session.state.value = session.state.value.copy(room = RoomSnapshot("K7QX2", "dev_00000001", emptyList(), queue))
+        compose.setContent {
+            FortissimoTheme {
+                HostScreen(
+                    session,
+                    ClockProbe(),
+                    initialServer = "",
+                    onServerChosen = {},
+                    defaultName = "Pixel 9",
+                    onBack = {},
+                )
+            }
+        }
+        compose.onAllNodesWithText("Play")[0].performScrollTo().performClick() // the transport button
+        compose.onNodeWithText("Skip").assertIsNotEnabled()
+        compose.onAllNodesWithText("Play")[2].performScrollTo().performClick() // "Other"'s own Play
+        assertEquals(listOf(HostAction.Play(), HostAction.Play(trackId = "b".repeat(64))), session.actions)
+
+        session.state.value =
+            session.state.value.copy(timeline = TimelineEpoch.Playing(1, track, 1.8e12, 0.0))
+        compose.waitUntil { compose.onAllNodesWithText("Playing · Song").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Pause").performScrollTo().performClick()
+        compose.onNodeWithText("Skip").performScrollTo().performClick()
+        assertEquals(listOf(HostAction.Pause, HostAction.Skip), session.actions.drop(2))
     }
 }

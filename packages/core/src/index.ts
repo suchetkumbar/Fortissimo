@@ -110,3 +110,42 @@ export {
   type DecodeAlignment,
   type DecodeAlignmentInput,
 } from './dsp/decode-alignment.ts';
+export {
+  advanceAtTrackEnd,
+  applyTransport,
+  DEFAULT_LEAD_MS,
+  endServerMs,
+  leadPolicyMs,
+  MAX_LEAD_MS,
+  positionAt,
+  type PausedEpoch,
+  type PlayingEpoch,
+  type QueueTrack,
+  type TransportAction,
+  type TransportContext,
+  type TransportResult,
+} from './playback/timeline.ts';
+export {
+  correctionStep,
+  DEFAULT_CORRECTION,
+  INITIAL_CORRECTION,
+  type CorrectionConfig,
+  type CorrectionDecision,
+  type CorrectionState,
+  type CorrectionStep,
+} from './playback/correction.ts';
+export {
+  DEFAULT_PRESENTATION,
+  PresentationMapEstimator,
+  presentAt,
+  type PresentationOptions,
+  type PresentationSample,
+} from './playback/presentation.ts';
+export {
+  audioSecForServerMs,
+  heardAtServerMs,
+  planStart,
+  positionErrorSec,
+  type PlaybackMaps,
+  type StartPlan,
+} from './playback/schedule.ts';

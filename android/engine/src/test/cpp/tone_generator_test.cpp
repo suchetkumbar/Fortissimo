@@ -72,6 +72,7 @@ void isContinuousAcrossBlocks() {
     t->setSampleRate(48'000);
     t->setFrequency(440);
     t->setGain(0.5f);
+    render(*t, 64, 1);  // settle the gain ramp: this test is about phase, not the ramp
   }
   const auto whole = render(a, 960, 1);
   auto first = render(b, 480, 1);

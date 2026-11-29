@@ -332,4 +332,69 @@ describe('SyncClient', () => {
       { v: 1, type: 'prepareFailed', trackId: TRACK, reason: 'network down' },
     ]);
   });
+
+  it('keeps the latest timeline epoch and the host-set device params', () => {
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    const epoch = (epochId: number) => ({
+      state: 'playing' as const,
+      epochId,
+      trackId: TRACK,
+      anchorServerMs: 1.8e12,
+      anchorPositionSec: epochId,
+    });
+    socket.receive({ ...welcome(), type: 'welcome', timeline: epoch(3) } as ServerMessage);
+    expect(client.timeline).toEqual(epoch(3));
+    socket.receive({ v: 1, type: 'timeline', epoch: epoch(5) });
+    socket.receive({ v: 1, type: 'timeline', epoch: epoch(4) }); // stale: ignored
+    expect(client.timeline).toEqual(epoch(5));
+    expect(client.params).toEqual({ gain: 1, muted: false, correctionMs: 0 });
+    socket.receive({ v: 1, type: 'setDeviceParams', gain: 0.5, muted: true, correctionMs: 120 });
+    expect(client.params).toEqual({ gain: 0.5, muted: true, correctionMs: 120 });
+  });
+
+  it('puts the player report into device reports', () => {
+    const h = harness();
+    const client = new SyncClient(
+      {
+        ...h.deps,
+        playbackReport: () => ({
+          presentSource: 'outputTimestamp',
+          outputLatencyMs: 12.5,
+          positionErrorMs: -0.4,
+        }),
+      },
+      { roomToken: ROOM, deviceName: 'K', capabilities: caps },
+    );
+    client.start();
+    const socket = h.sockets[0];
+    if (socket === undefined) throw new Error('no socket');
+    socket.open();
+    socket.receive(welcome());
+    for (let step = 0; step < 300; step += 1) {
+      h.advance(10);
+      for (const m of socket.sent) {
+        if (m.type === 'ping' && !('answered' in m)) {
+          Object.assign(m, { answered: true });
+          socket.receive({
+            v: 1,
+            type: 'pong',
+            seq: m.seq,
+            t1PerfMs: m.t1PerfMs,
+            t2ServerMs: m.t1PerfMs + 1,
+            t3ServerMs: m.t1PerfMs + 1,
+          });
+        }
+      }
+    }
+    expect(socket.sent.find((m) => m.type === 'deviceReport')).toMatchObject({
+      presentSource: 'outputTimestamp',
+      outputLatencyMs: 12.5,
+      positionErrorMs: -0.4,
+    });
+  });
 });

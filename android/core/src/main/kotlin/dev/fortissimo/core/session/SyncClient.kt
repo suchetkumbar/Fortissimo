@@ -13,6 +13,7 @@ import dev.fortissimo.core.protocol.PresentSource
 import dev.fortissimo.core.protocol.Resume
 import dev.fortissimo.core.protocol.RoomSnapshot
 import dev.fortissimo.core.protocol.ServerMessage
+import dev.fortissimo.core.protocol.TimelineEpoch
 import dev.fortissimo.core.protocol.encode
 import dev.fortissimo.core.protocol.parseServerMessage
 import kotlin.math.max
@@ -81,6 +82,14 @@ class SyncClientDeps(
      * prepare messages.
      */
     val prepare: ((ServerMessage.Prepare, (PreparedTrack) -> Unit) -> Unit)? = null,
+    /** What the player reports about itself (ARCHITECTURE §4.3, §4.6); null before playback exists. */
+    val playbackReport: (() -> PlaybackReport)? = null,
+)
+
+data class PlaybackReport(
+    val presentSource: PresentSource,
+    val outputLatencyMs: Double?,
+    val positionErrorMs: Double?,
 )
 
 sealed interface TrackPreparation {
@@ -136,6 +145,10 @@ class SyncClient(
     private var reportTimer: Cancellable? = null
     private var stopped = false
     private val trackMap = LinkedHashMap<String, TrackPreparation>()
+
+    /** The shared timeline's current epoch (from the welcome, then each timeline message). */
+    var timeline: TimelineEpoch? = null
+        private set
 
     /** Every track the server asked this device to prepare, by track id. */
     val tracks: Map<String, TrackPreparation> get() = trackMap
@@ -232,6 +245,7 @@ class SyncClient(
             is ServerMessage.Welcome -> {
                 deps.resumeStore.save(join.roomToken, Resume(message.deviceId, message.resumeSecret))
                 room = message.room
+                message.timeline?.let { timeline = it }
                 setStatus(SyncStatus.Joined(message))
                 armReport()
             }
@@ -255,7 +269,11 @@ class SyncClient(
             }
 
             is ServerMessage.Timeline -> {
-                // scheduled playback arrives in M11
+                val current = timeline
+                if (current == null || message.epoch.epochId > current.epochId) {
+                    timeline = message.epoch
+                    deps.onChange()
+                }
             }
         }
     }
@@ -326,15 +344,16 @@ class SyncClient(
 
     private fun sendReport() {
         val e = estimate() ?: return
+        val playback = deps.playbackReport?.invoke() ?: PlaybackReport(PresentSource.None, null, null)
         sendNow(
             ClientMessage.DeviceReport(
                 offsetMs = e.offsetMs,
                 offsetUncertaintyMs = e.offsetUncertaintyMs,
                 rttMs = e.rttFloorMs,
                 driftPpm = e.driftPpm,
-                presentSource = PresentSource.None,
-                outputLatencyMs = null,
-                positionErrorMs = null,
+                presentSource = playback.presentSource,
+                outputLatencyMs = playback.outputLatencyMs,
+                positionErrorMs = playback.positionErrorMs,
                 audioState = deps.audioState(),
                 visible = deps.visible(),
             ),

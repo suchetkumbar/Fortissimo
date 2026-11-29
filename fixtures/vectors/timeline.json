@@ -1,0 +1,4882 @@
+{
+ "generator": "pnpm vectors",
+ "queue": [
+  {
+   "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "durationSec": 200.5
+  },
+  {
+   "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "durationSec": 95.25
+  },
+  {
+   "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "durationSec": 31
+  }
+ ],
+ "sequences": [
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000696277.0103,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000723244.0103,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000815312.0103,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000870741.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000978664.0103,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800001076596.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001077796.0103,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001093769.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 62.79854508773033
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001094969.0103,
+       "anchorPositionSec": 62.79854508773033
+      }
+     },
+     "positionNow": 61.59854508773033
+    },
+    {
+     "nowServerMs": 1800001143749.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 111.57854508773033
+    },
+    {
+     "nowServerMs": 1800001191302.0103,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001192052.0103,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001290075.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001291275.0103,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001397720.0103,
+     "leadMs": 600,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 5,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800001322275.0103,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001494375.0103,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001495125.0103,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001600234.0103,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 127.6668867138136
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001600234.0103,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001710037.0103,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "positionSec": 99.86797926820051
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001710787.0103,
+       "anchorPositionSec": 99.86797926820051
+      }
+     },
+     "positionNow": 99.11797926820051
+    },
+    {
+     "nowServerMs": 1800001762025.0103,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 9,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001762775.0103,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001867006.0103,
+     "leadMs": 750,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 10,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "anchorServerMs": 1800001858025.0103,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 8.981
+    },
+    {
+     "nowServerMs": 1800001978958.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 14.110264737375616
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001980158.0103,
+       "anchorPositionSec": 14.110264737375616
+      }
+     },
+     "positionNow": 12.910264737375616
+    },
+    {
+     "nowServerMs": 1800002066144.0103,
+     "leadMs": 1200,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 12,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800001997047.7456,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002124686.0103,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 0.1702769664498338
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800002125286.0103,
+       "anchorPositionSec": 0.1702769664498338
+      }
+     },
+     "positionNow": -0.42972303355016617
+    },
+    {
+     "nowServerMs": 1800002210672.0103,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 85.55627696644983
+    },
+    {
+     "nowServerMs": 1800002303815.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800002305015.0103,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002415375.0103,
+     "leadMs": 750,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002503046.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800002504246.0103,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002575514.0103,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 16,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800002576264.0103,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800002686914.0103,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 110.65
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000086662.2598,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000087262.2598,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000177264.2598,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000178464.2598,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000254995.2598,
+     "leadMs": 1200,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 3,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800000209464.2598,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000313131.2598,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 4,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000314331.2598,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000412174.2598,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000419556.2598,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000445023.2598,
+     "leadMs": 750,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000532109.2598,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 5,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000533309.2598,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000576793.2598,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000577393.2598,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000590600.2598,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 42.52501702690323
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000591350.2598,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.25
+    },
+    {
+     "nowServerMs": 1800000634045.2598,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 173.74814768531584
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000634795.2598,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.25
+    },
+    {
+     "nowServerMs": 1800000709354.2598,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000709954.2598,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000756901.2598,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000757501.2598,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000788956.2598,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000789556.2598,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000882456.2598,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000975935.2598,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001047185.2598,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001047935.2598,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001082411.2598,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 46.75804602126057
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001083161.2598,
+       "anchorPositionSec": 46.75804602126057
+      }
+     },
+     "positionNow": 46.00804602126057
+    },
+    {
+     "nowServerMs": 1800001164475.2598,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 196.5300410385392
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 14,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001165675.2598,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.05
+    },
+    {
+     "nowServerMs": 1800001284255.2598,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 7.084577254736018
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 15,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001284855.2598,
+       "anchorPositionSec": 7.084577254736018
+      }
+     },
+     "positionNow": 6.484577254736019
+    },
+    {
+     "nowServerMs": 1800001322368.2598,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 0
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 16,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001323118.2598,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001363082.2598,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 39.964
+    },
+    {
+     "nowServerMs": 1800001477680.2598,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "positionSec": 78.10606730461006
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 17,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001478430.2598,
+       "anchorPositionSec": 78.10606730461006
+      }
+     },
+     "positionNow": 77.35606730461006
+    },
+    {
+     "nowServerMs": 1800001516348.2598,
+     "leadMs": 750,
+     "action": null,
+     "result": null,
+     "positionNow": 116.02406730461007
+    },
+    {
+     "nowServerMs": 1800001564152.2598,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 18,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "atServerMs": 1800001565352.2598,
+       "positionSec": 165.02806730461006
+      }
+     },
+     "positionNow": 165.02806730461006
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000414969.9722,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000463937.9722,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000478961.9722,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000509940.9722,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000536964.9722,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000537714.9722,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000596483.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 58.769
+    },
+    {
+     "nowServerMs": 1800000627689.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 89.975
+    },
+    {
+     "nowServerMs": 1800000667865.9722,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 130.151
+    },
+    {
+     "nowServerMs": 1800000696144.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000697344.9722,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000746567.9722,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800000747167.9722,
+       "positionSec": 49.823
+      }
+     },
+     "positionNow": 49.823
+    },
+    {
+     "nowServerMs": 1800000837966.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000839166.9722,
+       "anchorPositionSec": 49.823
+      }
+     },
+     "positionNow": 48.623
+    },
+    {
+     "nowServerMs": 1800000937959.9722,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 5,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800000938559.9722,
+       "positionSec": 95.25
+      }
+     },
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800001037911.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 207.7904755406012
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 6,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800001037911.9722,
+       "positionSec": 95.25
+      }
+     },
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800001096021.9722,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800001115573.9722,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001116323.9722,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.5
+    },
+    {
+     "nowServerMs": 1800001127720.9722,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001128320.9722,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800001166477.9722,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001167227.9722,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001264803.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001266003.9722,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001322096.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 11,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001323296.9722,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001327737.9722,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 12,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001328487.9722,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001422066.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 93.579
+    },
+    {
+     "nowServerMs": 1800001516702.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 188.215
+    },
+    {
+     "nowServerMs": 1800001535421.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 90.04332363273943
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001536621.9722,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800001583273.9722,
+     "leadMs": 750,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 14,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800001536621.9722,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001635008.9722,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001636208.9722,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000101364.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000102564.1575,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000167137.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000167887.1575,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000207691.1575,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 39.804
+    },
+    {
+     "nowServerMs": 1800000217701.1575,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 49.814
+    },
+    {
+     "nowServerMs": 1800000332088.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 248.0326399276229
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000333288.1575,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.05
+    },
+    {
+     "nowServerMs": 1800000338306.1575,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000338906.1575,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000406097.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 67.191
+    },
+    {
+     "nowServerMs": 1800000474827.1575,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 135.921
+    },
+    {
+     "nowServerMs": 1800000566295.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 5,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000567495.1575,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000673593.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 87.64121636906509
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000674793.1575,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800000699744.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000700494.1575,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000813246.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 99.26070914966827
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000813996.1575,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.25
+    },
+    {
+     "nowServerMs": 1800000923056.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 140.06
+    },
+    {
+     "nowServerMs": 1800001018657.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 140.25485736317478
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001019407.1575,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.25
+    },
+    {
+     "nowServerMs": 1800001122743.1575,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001123343.1575,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001177591.1575,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001178191.1575,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800001284514.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 106.323
+    },
+    {
+     "nowServerMs": 1800001297311.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001298511.1575,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001416904.1575,
+     "leadMs": 750,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001417394.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001468766.1575,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001585415.1575,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001586165.1575,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001674843.1575,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001764119.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 68.43269108686684
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001764119.1575,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001826230.1575,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001827430.1575,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000262673.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000263273.4143,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000346873.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 177.55888739883704
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000348073.4143,
+       "anchorPositionSec": 177.55888739883704
+      }
+     },
+     "positionNow": 176.35888739883706
+    },
+    {
+     "nowServerMs": 1800000370455.4143,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 40.38253523249612
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000371205.4143,
+       "anchorPositionSec": 40.38253523249612
+      }
+     },
+     "positionNow": 39.63253523249612
+    },
+    {
+     "nowServerMs": 1800000388168.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 70.52372543748871
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000388768.4143,
+       "anchorPositionSec": 70.52372543748871
+      }
+     },
+     "positionNow": 69.92372543748871
+    },
+    {
+     "nowServerMs": 1800000494960.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 5,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000496160.4143,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000503301.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 222.83242477555285
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000503901.4143,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.4
+    },
+    {
+     "nowServerMs": 1800000573954.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 101.053
+    },
+    {
+     "nowServerMs": 1800000605279.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 142.1676807453238
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000606479.4143,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800000615246.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 39.766999999999996
+    },
+    {
+     "nowServerMs": 1800000632215.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 0
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000633415.4143,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000671785.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 38.37
+    },
+    {
+     "nowServerMs": 1800000700710.4143,
+     "leadMs": 600,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 9,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800000664415.4143,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000753297.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000753897.4143,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000872314.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 118.417
+    },
+    {
+     "nowServerMs": 1800000906506.4143,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 12.775943641912118
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000907256.4143,
+       "anchorPositionSec": 12.775943641912118
+      }
+     },
+     "positionNow": 12.025943641912118
+    },
+    {
+     "nowServerMs": 1800000999986.4143,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001000736.4143,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001095915.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001097115.4143,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001164965.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001165565.4143,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800001219727.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001220927.4143,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001288233.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 16,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001288833.4143,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.4
+    },
+    {
+     "nowServerMs": 1800001350165.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 62.56387809326325
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 17,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001351365.4143,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800001399095.4143,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "positionSec": 80.10265340945082
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 18,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001400295.4143,
+       "anchorPositionSec": 80.10265340945082
+      }
+     },
+     "positionNow": 78.90265340945082
+    },
+    {
+     "nowServerMs": 1800001442862.4143,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 159.21891761429973
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 19,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001443612.4143,
+       "anchorPositionSec": 159.21891761429973
+      }
+     },
+     "positionNow": 158.46891761429973
+    },
+    {
+     "nowServerMs": 1800001536598.4143,
+     "leadMs": 1200,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 20,
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "anchorServerMs": 1800001484893.4966,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 51.70491772460937
+    },
+    {
+     "nowServerMs": 1800001654496.4143,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 21,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001655096.4143,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000362679.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000363279.3118,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000458962.3118,
+     "leadMs": 750,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 2,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800000394279.3118,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000557411.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000558611.3118,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000660756.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 165.0834543215047
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000661956.3118,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800000689060.3118,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 0
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 5,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000689810.3118,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000786128.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 96.318
+    },
+    {
+     "nowServerMs": 1800000831927.3118,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 142.117
+    },
+    {
+     "nowServerMs": 1800000849232.3118,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 159.422
+    },
+    {
+     "nowServerMs": 1800000960420.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 270.61
+    },
+    {
+     "nowServerMs": 1800001059486.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 6,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001060686.3118,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001124043.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 63.357
+    },
+    {
+     "nowServerMs": 1800001188139.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 127.453
+    },
+    {
+     "nowServerMs": 1800001222219.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 161.533
+    },
+    {
+     "nowServerMs": 1800001334378.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 273.692
+    },
+    {
+     "nowServerMs": 1800001390932.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 236.96247116486782
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001392132.3118,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.05
+    },
+    {
+     "nowServerMs": 1800001486717.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 245.35078642871184
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001487917.3118,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.05
+    },
+    {
+     "nowServerMs": 1800001501150.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "positionSec": 48.59891245427649
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 9,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001501750.3118,
+       "anchorPositionSec": 48.59891245427649
+      }
+     },
+     "positionNow": 47.998912454276486
+    },
+    {
+     "nowServerMs": 1800001598104.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 144.9529124542765
+    },
+    {
+     "nowServerMs": 1800001598696.3118,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 145.54491245427647
+    },
+    {
+     "nowServerMs": 1800001682425.3118,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 229.2739124542765
+    },
+    {
+     "nowServerMs": 1800001704939.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 251.78791245427647
+    },
+    {
+     "nowServerMs": 1800001757114.3118,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 303.9629124542765
+    },
+    {
+     "nowServerMs": 1800001809738.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 243.2517053497217
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001810938.3118,
+       "anchorPositionSec": 200.5
+      }
+     },
+     "positionNow": 199.3
+    },
+    {
+     "nowServerMs": 1800001827143.3118,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 11,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "atServerMs": 1800001827893.3118,
+       "positionSec": 200.5
+      }
+     },
+     "positionNow": 200.5
+    },
+    {
+     "nowServerMs": 1800001844385.3118,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 12,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001845585.3118,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000793451.6328,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000826119.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 28.733178039169083
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000826719.6328,
+       "anchorPositionSec": 28.733178039169083
+      }
+     },
+     "positionNow": 28.13317803916908
+    },
+    {
+     "nowServerMs": 1800000828964.6328,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 30.978178039169084
+    },
+    {
+     "nowServerMs": 1800000875024.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 62.761070879831934
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000875774.6328,
+       "anchorPositionSec": 62.761070879831934
+      }
+     },
+     "positionNow": 62.011070879831934
+    },
+    {
+     "nowServerMs": 1800000951759.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 16.374167068313238
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000952359.6328,
+       "anchorPositionSec": 16.374167068313238
+      }
+     },
+     "positionNow": 15.774167068313238
+    },
+    {
+     "nowServerMs": 1800001064213.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 128.22816706831324
+    },
+    {
+     "nowServerMs": 1800001077948.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 244.4436958639435
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001078548.6328,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.65
+    },
+    {
+     "nowServerMs": 1800001094569.6328,
+     "leadMs": 600,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 5,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "anchorServerMs": 1800001078548.6328,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 16.021
+    },
+    {
+     "nowServerMs": 1800001207922.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 129.374
+    },
+    {
+     "nowServerMs": 1800001281202.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 202.654
+    },
+    {
+     "nowServerMs": 1800001379954.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001380704.6328,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001496221.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 61.86784177689454
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001496971.6328,
+       "anchorPositionSec": 61.86784177689454
+      }
+     },
+     "positionNow": 61.11784177689454
+    },
+    {
+     "nowServerMs": 1800001582677.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 8,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800001583427.6328,
+       "positionSec": 95.25
+      }
+     },
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800001613566.6328,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001613566.6328,
+       "positionSec": 0
+      }
+     },
+     "positionNow": 0
+    },
+    {
+     "nowServerMs": 1800001645945.6328,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 0
+    },
+    {
+     "nowServerMs": 1800001734532.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001735282.6328,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001829461.6328,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001830661.6328,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001903829.6328,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002019770.6328,
+     "leadMs": 750,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002119269.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800002120019.6328,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002123008.6328,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 25.8403200173556
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800002124208.6328,
+       "anchorPositionSec": 25.8403200173556
+      }
+     },
+     "positionNow": 24.640320017355602
+    },
+    {
+     "nowServerMs": 1800002193644.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 95.2763200173556
+    },
+    {
+     "nowServerMs": 1800002303603.6328,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 205.2353200173556
+    },
+    {
+     "nowServerMs": 1800002388595.6328,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800002389345.6328,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800002420697.6328,
+     "leadMs": 600,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 15,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800002420345.6328,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000478732.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000479332.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800000554986.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 75.654
+    },
+    {
+     "nowServerMs": 1800000562469.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 83.137
+    },
+    {
+     "nowServerMs": 1800000653942.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 174.61
+    },
+    {
+     "nowServerMs": 1800000663954.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 181.17609320332792
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000664704.274,
+       "anchorPositionSec": 181.17609320332792
+      }
+     },
+     "positionNow": 180.42609320332792
+    },
+    {
+     "nowServerMs": 1800000742658.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 29.17538736799018
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000743258.274,
+       "anchorPositionSec": 29.17538736799018
+      }
+     },
+     "positionNow": 28.575387367990178
+    },
+    {
+     "nowServerMs": 1800000808963.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000809713.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000920518.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 110.805
+    },
+    {
+     "nowServerMs": 1800001011167.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 198.8965277822893
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 5,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800001011767.274,
+       "anchorPositionSec": 198.8965277822893
+      }
+     },
+     "positionNow": 198.2965277822893
+    },
+    {
+     "nowServerMs": 1800001038550.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 225.6795277822893
+    },
+    {
+     "nowServerMs": 1800001069079.274,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001070279.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001090943.274,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 20.664
+    },
+    {
+     "nowServerMs": 1800001103017.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 32.738
+    },
+    {
+     "nowServerMs": 1800001216939.274,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 146.66
+    },
+    {
+     "nowServerMs": 1800001300840.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 230.561
+    },
+    {
+     "nowServerMs": 1800001383614.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001384214.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800001399550.274,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 180.19629058739824
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001400750.274,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800001464849.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001465449.274,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001577345.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001577945.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800001619201.274,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 11,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001620401.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001700362.274,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800001701562.274,
+       "positionSec": 81.161
+      }
+     },
+     "positionNow": 81.161
+    },
+    {
+     "nowServerMs": 1800001731688.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 81.161
+    },
+    {
+     "nowServerMs": 1800001784926.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001785676.274,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001838053.274,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001838653.274,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001887662.274,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 106.46070861536604
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001887662.274,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000112907.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 234.0700399870147
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000130771.6213,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 57.20885666485687
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000143510.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000144710.6213,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000190737.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000191937.6213,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000190751.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800000191501.6213,
+       "positionSec": 0
+      }
+     },
+     "positionNow": 0
+    },
+    {
+     "nowServerMs": 1800000210828.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000211578.6213,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000277643.6213,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 66.59574053099203
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 5,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000278243.6213,
+       "anchorPositionSec": 66.59574053099203
+      }
+     },
+     "positionNow": 65.99574053099204
+    },
+    {
+     "nowServerMs": 1800000335637.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 6,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800000336387.6213,
+       "positionSec": 95.25
+      }
+     },
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800000369100.6213,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800000400383.6213,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 21.07231019566975
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000400983.6213,
+       "anchorPositionSec": 21.07231019566975
+      }
+     },
+     "positionNow": 20.47231019566975
+    },
+    {
+     "nowServerMs": 1800000483323.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000484073.6213,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000577057.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 52.98004793153049
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000577057.6213,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000691588.6213,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000712782.6213,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000738132.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000818646.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 25.705807364000645
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000819846.6213,
+       "anchorPositionSec": 25.705807364000645
+      }
+     },
+     "positionNow": 24.505807364000646
+    },
+    {
+     "nowServerMs": 1800000933020.6213,
+     "leadMs": 600,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 11,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "anchorServerMs": 1800000889390.814,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 43.62980737304687
+    },
+    {
+     "nowServerMs": 1800000959200.6213,
+     "leadMs": 750,
+     "action": null,
+     "result": {
+      "state": "paused",
+      "epochId": 12,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "atServerMs": 1800000920390.814,
+      "positionSec": 31
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001044073.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001044823.6213,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001046797.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001047997.6213,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001130212.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001131412.6213,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001165895.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001230238.6213,
+     "leadMs": 600,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001298331.6213,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 16,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001299081.6213,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.25
+    },
+    {
+     "nowServerMs": 1800001355377.6213,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 17,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001356577.6213,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000121621.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000122821.5068,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000192366.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 69.545
+    },
+    {
+     "nowServerMs": 1800000257174.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 2,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000257774.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000347629.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 87.81579362021172
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 3,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000347629.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000379485.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000380235.5068,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000417113.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 36.878
+    },
+    {
+     "nowServerMs": 1800000443848.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 63.613
+    },
+    {
+     "nowServerMs": 1800000466541.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 5,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000467141.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000585680.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000660580.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 103.81934257557074
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000660580.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000680552.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 122.00293178826291
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000680552.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000699362.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 66.35727646881351
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800000699362.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800000796438.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000797638.5068,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800000828692.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31.054
+    },
+    {
+     "nowServerMs": 1800000942919.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 236.7518829869469
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000944119.5068,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800001000154.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001000754.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001116772.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 12,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001117522.5068,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001186944.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 69.422
+    },
+    {
+     "nowServerMs": 1800001250431.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 13,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800001251181.5068,
+       "positionSec": 95.25
+      }
+     },
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800001346284.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 30.95721604482091
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 14,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001346884.5068,
+       "anchorPositionSec": 30.95721604482091
+      }
+     },
+     "positionNow": 30.35721604482091
+    },
+    {
+     "nowServerMs": 1800001361704.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800001362454.5068,
+       "positionSec": 46.52721604482091
+      }
+     },
+     "positionNow": 46.52721604482091
+    },
+    {
+     "nowServerMs": 1800001381856.5068,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 24.137787767612984
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 16,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001383056.5068,
+       "anchorPositionSec": 24.137787767612984
+      }
+     },
+     "positionNow": 22.937787767612985
+    },
+    {
+     "nowServerMs": 1800001470349.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 111.430787767613
+    },
+    {
+     "nowServerMs": 1800001473488.5068,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 17,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001474238.5068,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001535782.5068,
+     "leadMs": 600,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 18,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001536382.5068,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000549038.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000549788.8625,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000644338.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 2,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "atServerMs": 1800000645088.8625,
+       "positionSec": 95.3
+      }
+     },
+     "positionNow": 95.3
+    },
+    {
+     "nowServerMs": 1800000678407.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000679607.8625,
+       "anchorPositionSec": 95.3
+      }
+     },
+     "positionNow": 94.1
+    },
+    {
+     "nowServerMs": 1800000797832.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 213.52499999999998
+    },
+    {
+     "nowServerMs": 1800000901797.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 317.49
+    },
+    {
+     "nowServerMs": 1800000984366.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "play",
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "positionSec": 16.32960936054103
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800000985116.8625,
+       "anchorPositionSec": 16.32960936054103
+      }
+     },
+     "positionNow": 15.579609360541031
+    },
+    {
+     "nowServerMs": 1800001022666.8625,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 215.63803177817246
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 5,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001023266.8625,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 30.4
+    },
+    {
+     "nowServerMs": 1800001058398.8625,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 6,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001058998.8625,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001117940.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001119140.8625,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001127755.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 8.615
+    },
+    {
+     "nowServerMs": 1800001133598.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 8,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001134348.8625,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001150768.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001216055.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 9,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001216805.8625,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001264912.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001265662.8625,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001335896.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001337096.8625,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001377267.8625,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001426271.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 3.450547473025173
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001426271.8625,
+       "positionSec": 3.450547473025173
+      }
+     },
+     "positionNow": 3.450547473025173
+    },
+    {
+     "nowServerMs": 1800001458880.8625,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 58.438698848318815
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001459480.8625,
+       "anchorPositionSec": 58.438698848318815
+      }
+     },
+     "positionNow": 57.83869884831881
+    },
+    {
+     "nowServerMs": 1800001526093.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 125.05169884831881
+    },
+    {
+     "nowServerMs": 1800001556955.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 155.9136988483188
+    },
+    {
+     "nowServerMs": 1800001600405.8625,
+     "leadMs": 600,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 14,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "anchorServerMs": 1800001496292.1638,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 104.11369873046876
+    },
+    {
+     "nowServerMs": 1800001604667.8625,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001605867.8625,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001650232.8625,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 39.86848495071135
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 16,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001650832.8625,
+       "anchorPositionSec": 39.86848495071135
+      }
+     },
+     "positionNow": 39.26848495071135
+    },
+    {
+     "nowServerMs": 1800001763170.8625,
+     "leadMs": 750,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 17,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "anchorServerMs": 1800001706214.3777,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 56.95648486328125
+    },
+    {
+     "nowServerMs": 1800001861877.8625,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 18,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001862627.8625,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    }
+   ]
+  },
+  {
+   "steps": [
+    {
+     "nowServerMs": 1800000729596.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 12.670070584262284
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": null
+    },
+    {
+     "nowServerMs": 1800000830001.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 1,
+       "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "anchorServerMs": 1800000830751.4705,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800000871461.4705,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "positionSec": 47.75889119298626
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 2,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000872661.4705,
+       "anchorPositionSec": 47.75889119298626
+      }
+     },
+     "positionNow": 46.55889119298626
+    },
+    {
+     "nowServerMs": 1800000881324.4705,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 56.421891192986266
+    },
+    {
+     "nowServerMs": 1800000941759.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 190.43111390912046
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 3,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000942509.4705,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.5
+    },
+    {
+     "nowServerMs": 1800000972847.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 124.26162059043169
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 4,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800000973447.4705,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.65
+    },
+    {
+     "nowServerMs": 1800000977195.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 5,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "atServerMs": 1800000977795.4705,
+       "positionSec": 95.25
+      }
+     },
+     "positionNow": 95.25
+    },
+    {
+     "nowServerMs": 1800001060464.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 6,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001061214.4705,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.75
+    },
+    {
+     "nowServerMs": 1800001067229.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "play",
+      "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 7,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001067829.4705,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -0.6
+    },
+    {
+     "nowServerMs": 1800001104428.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 198.41879212706428
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 8,
+       "trackId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "anchorServerMs": 1800001105178.4705,
+       "anchorPositionSec": 95.25
+      }
+     },
+     "positionNow": 94.5
+    },
+    {
+     "nowServerMs": 1800001173258.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 163.32999999999998
+    },
+    {
+     "nowServerMs": 1800001192269.4705,
+     "leadMs": 1200,
+     "action": null,
+     "result": {
+      "state": "playing",
+      "epochId": 9,
+      "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "anchorServerMs": 1800001105178.4705,
+      "anchorPositionSec": 0
+     },
+     "positionNow": 87.091
+    },
+    {
+     "nowServerMs": 1800001264869.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "seek",
+      "positionSec": 20.34099324262145
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 10,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001265619.4705,
+       "anchorPositionSec": 20.34099324262145
+      }
+     },
+     "positionNow": 19.59099324262145
+    },
+    {
+     "nowServerMs": 1800001381081.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 135.80299324262145
+    },
+    {
+     "nowServerMs": 1800001457275.4705,
+     "leadMs": 1200,
+     "action": {
+      "kind": "seek",
+      "positionSec": 80.50249326551506
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 11,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001458475.4705,
+       "anchorPositionSec": 31
+      }
+     },
+     "positionNow": 29.8
+    },
+    {
+     "nowServerMs": 1800001502393.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "skip"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 12,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001502993.4705,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001506064.4705,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 13,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001507264.4705,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001546068.4705,
+     "leadMs": 1200,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 14,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001547268.4705,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001583211.4705,
+     "leadMs": 1200,
+     "action": null,
+     "result": null,
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001605602.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 100.9227555532502
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 15,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001605602.4705,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001641313.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "seek",
+      "positionSec": 36.83984043241953
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 16,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001641313.4705,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001753978.4705,
+     "leadMs": 750,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800001854331.4705,
+     "leadMs": 1200,
+     "action": {
+      "kind": "play"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "playing",
+       "epochId": 17,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "anchorServerMs": 1800001855531.4705,
+       "anchorPositionSec": 0
+      }
+     },
+     "positionNow": -1.2
+    },
+    {
+     "nowServerMs": 1800001948956.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": true,
+      "epoch": {
+       "state": "paused",
+       "epochId": 18,
+       "trackId": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "atServerMs": 1800001949556.4705,
+       "positionSec": 31
+      }
+     },
+     "positionNow": 31
+    },
+    {
+     "nowServerMs": 1800002009619.4705,
+     "leadMs": 600,
+     "action": {
+      "kind": "pause"
+     },
+     "result": {
+      "ok": false,
+      "reason": "no_change"
+     },
+     "positionNow": 31
+    }
+   ]
+  }
+ ],
+ "leads": [
+  {
+   "rttsMs": [
+    5,
+    6,
+    7
+   ],
+   "correctionsMs": [
+    0
+   ],
+   "leadMs": 600
+  },
+  {
+   "rttsMs": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    400
+   ],
+   "correctionsMs": [
+    0,
+    300,
+    -100
+   ],
+   "leadMs": 640
+  },
+  {
+   "rttsMs": [
+    20000
+   ],
+   "correctionsMs": [
+    2000
+   ],
+   "leadMs": 5000
+  },
+  {
+   "rttsMs": [],
+   "correctionsMs": [],
+   "leadMs": 600
+  },
+  {
+   "rttsMs": [
+    140.63520029516033,
+    47.2846702357987,
+    142.73480368319113,
+    187.27191543293375,
+    24.681080245199244,
+    104.27474846304895,
+    102.32893189948751,
+    161.0937546433631,
+    164.09839404995705,
+    182.65231598589853,
+    90.94944384976208,
+    58.376805152824915,
+    76.77070856988487,
+    186.88251999914837,
+    136.37219787952455,
+    190.79946989249595,
+    120.57265432506206,
+    17.71322342785296,
+    151.47756574221341,
+    192.8961860441658,
+    89.43047509282466,
+    92.07239678651689,
+    24.941490103229647,
+    35.29633854281062,
+    109.2985460464111,
+    33.78758416027553,
+    58.1828557296251,
+    16.264807886036156,
+    30.958782768034567,
+    53.87675093400346,
+    122.89236147360066,
+    158.77202114847233,
+    182.31035698382686,
+    62.20207302473606,
+    132.50469907937818,
+    86.01690374118851,
+    73.8185715311721,
+    168.96212937515756,
+    36.716889583290005,
+    155.8934457717911,
+    9.689579643935353,
+    23.668430810431254,
+    38.81862520156053,
+    76.02396616972824,
+    6.418366525802507,
+    180.7562474236206,
+    86.88496405734968,
+    165.13571718234812,
+    188.01355045142887,
+    189.1573836728069
+   ],
+   "correctionsMs": [
+    -371.0756460237952
+   ],
+   "leadMs": 600
+  }
+ ]
+}

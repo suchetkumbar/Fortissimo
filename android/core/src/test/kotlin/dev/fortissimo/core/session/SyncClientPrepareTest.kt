@@ -156,4 +156,16 @@ class SyncClientPrepareTest {
         assertEquals(TrackPreparation.Preparing, r.client.tracks[track])
         assertEquals(emptyList(), r.socket.sent.filterIsInstance<ClientMessage.PrepareFailed>())
     }
+
+    @Test
+    fun `keeps the newest timeline epoch`() {
+        val r = start { _, _ -> }
+
+        fun epoch(id: Long) =
+            dev.fortissimo.core.protocol.TimelineEpoch
+                .Paused(id, track, 1.8e12, id.toDouble())
+        r.listener.onMessage(encode(ServerMessage.Timeline(epoch = epoch(5))))
+        r.listener.onMessage(encode(ServerMessage.Timeline(epoch = epoch(4))))
+        assertEquals(epoch(5), r.client.timeline)
+    }
 }

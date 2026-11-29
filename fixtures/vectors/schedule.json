@@ -1,0 +1,1337 @@
+{
+ "generator": "pnpm vectors",
+ "cases": [
+  {
+   "maps": {
+    "sync": {
+     "inRef": 8511206.356749723,
+     "outRef": 1800102562583.2659,
+     "rate": 1.0000834237511498
+    },
+    "present": {
+     "inRef": 7068.120604818011,
+     "outRef": 3514432.4490183033,
+     "rate": 1000.0277486900931
+    },
+    "correctionMs": 275.5113413525253
+   },
+   "nowAudioSec": 5831.0317251366705,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800096300091.6091,
+    "anchorPositionSec": 74.0682174498943
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800096328441.6301,
+   "audioSecForAnchor": 5802.684855619468,
+   "plan": {
+    "atAudioSec": 5831.131725136671,
+    "positionSec": 102.51824943231618,
+    "late": true
+   },
+   "renderedPositionSec": 207.74837071200466,
+   "positionErrorSec": 105.3301322660166
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 2271039.10937172,
+     "outRef": 1800370846908.3794,
+     "rate": 0.9999373821678769
+    },
+    "present": {
+     "inRef": 2630.2816121640594,
+     "outRef": 9521319.054100083,
+     "rate": 999.9949916833729
+    },
+    "correctionMs": -237.3894970389523
+   },
+   "nowAudioSec": 7888.407079170593,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800383355110.5552,
+    "anchorPositionSec": 80.37670844254662
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800383354266.8345,
+   "audioSecForAnchor": 7889.250856848743,
+   "plan": {
+    "atAudioSec": 7889.250856848743,
+    "positionSec": 80.37670844254662,
+    "late": false
+   },
+   "renderedPositionSec": 206.9899302407407,
+   "positionErrorSec": 127.45694250131909
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 3663439.304521806,
+     "outRef": 1800692422342.8638,
+     "rate": 0.9999519143254963
+    },
+    "present": {
+     "inRef": 5637.114551863251,
+     "outRef": 8315942.2996469345,
+     "rate": 999.9096277513225
+    },
+    "correctionMs": -289.65964892915923
+   },
+   "nowAudioSec": 4940.784640967664,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800696380517.7583,
+    "anchorPositionSec": 20.847577002025464
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800696378098.993,
+   "audioSecForAnchor": 4943.203741300235,
+   "plan": {
+    "atAudioSec": 4943.203741300235,
+    "positionSec": 20.847577002025464,
+    "late": false
+   },
+   "renderedPositionSec": 24.69395435025179,
+   "positionErrorSec": 6.265142729085703
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 3726378.919074893,
+     "outRef": 1800687235524.4211,
+     "rate": 1.0000738341670132
+    },
+    "present": {
+     "inRef": 5287.952243889811,
+     "outRef": 1186109.6143800963,
+     "rate": 999.9014394025819
+    },
+    "correctionMs": -122.59806550749249
+   },
+   "nowAudioSec": 7242.579943922851,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800686650800.1523,
+    "anchorPositionSec": 75.10968849530873
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800686649524.3054,
+   "audioSecForAnchor": 7243.855822318408,
+   "plan": {
+    "atAudioSec": 7243.855822318408,
+    "positionSec": 75.10968849530873,
+    "late": false
+   },
+   "renderedPositionSec": 79.28869148128162,
+   "positionErrorSec": 5.454849909801013
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 286739.17847331753,
+     "outRef": 1800962652915.9802,
+     "rate": 1.0000062607557392
+    },
+    "present": {
+     "inRef": 8108.776616368423,
+     "outRef": 3024062.1080204058,
+     "rate": 999.9088556915962
+    },
+    "correctionMs": -49.097055169530165
+   },
+   "nowAudioSec": 457.19221292878643,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800957741431.2546,
+    "anchorPositionSec": 20.97426748968536
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800957739272.0447,
+   "audioSecForAnchor": 459.351606151994,
+   "plan": {
+    "atAudioSec": 459.351606151994,
+    "positionSec": 20.97426748968536,
+    "late": false
+   },
+   "renderedPositionSec": 76.40184774954491,
+   "positionErrorSec": 57.586790220797056
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 6177826.938074952,
+     "outRef": 1800894506032.5645,
+     "rate": 0.9999014873668044
+    },
+    "present": {
+     "inRef": 1264.588247580718,
+     "outRef": 1604435.1167566106,
+     "rate": 999.9566022070363
+    },
+    "correctionMs": -249.09691255022523
+   },
+   "nowAudioSec": 7310.6724019962785,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800895915182.206,
+    "anchorPositionSec": 29.32804136994345
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800895978068.3855,
+   "audioSecForAnchor": 7247.777297331353,
+   "plan": {
+    "atAudioSec": 7310.772401996279,
+    "positionSec": 92.31420665314658,
+    "late": true
+   },
+   "renderedPositionSec": 284.0297378583608,
+   "positionErrorSec": 191.815517045058
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 1810011.7685143114,
+     "outRef": 1800028938795.1409,
+     "rate": 0.9999801417244758
+    },
+    "present": {
+     "inRef": 4427.9049165585675,
+     "outRef": 1857585.3501953976,
+     "rate": 1000.0182694185916
+    },
+    "correctionMs": 223.28159843698245
+   },
+   "nowAudioSec": 5308.667961010411,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800029824845.114,
+    "anchorPositionSec": 31.99554880116845
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800029867352.6997,
+   "audioSecForAnchor": 5266.160307758863,
+   "plan": {
+    "atAudioSec": 5308.767961010411,
+    "positionSec": 74.6031342503872,
+    "late": true
+   },
+   "renderedPositionSec": 39.14868630713483,
+   "positionErrorSec": -35.354448187393
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 9491970.917485144,
+     "outRef": 1800527000836.6277,
+     "rate": 0.9999252506485978
+    },
+    "present": {
+     "inRef": 3004.5832210468825,
+     "outRef": 1698756.0590699725,
+     "rate": 999.9444544518716
+    },
+    "correctionMs": -119.5232232438843
+   },
+   "nowAudioSec": 2673.676961654594,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800518878217.9988,
+    "anchorPositionSec": 72.51091152368774
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800518877221.6475,
+   "audioSecForAnchor": 2674.673442897145,
+   "plan": {
+    "atAudioSec": 2674.673442897145,
+    "positionSec": 72.51091152368774,
+    "late": false
+   },
+   "renderedPositionSec": 95.28380249965657,
+   "positionErrorSec": 23.76924229432821
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 2929873.6896058796,
+     "outRef": 1800066031355.0063,
+     "rate": 0.9999471792084108
+    },
+    "present": {
+     "inRef": 3710.918888334319,
+     "outRef": 422388.9485594756,
+     "rate": 999.9445239294225
+    },
+    "correctionMs": -96.44009351039193
+   },
+   "nowAudioSec": 6020.271540959343,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800065776651.0002,
+    "anchorPositionSec": 98.4274946495512
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800065833008.8413,
+   "audioSecForAnchor": 5963.9075959533775,
+   "plan": {
+    "atAudioSec": 6020.371540959343,
+    "positionSec": 154.88532497181683,
+    "late": true
+   },
+   "renderedPositionSec": 217.35451340985645,
+   "positionErrorSec": 62.56917769585212
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 7632983.604651477,
+     "outRef": 1800707387719.6377,
+     "rate": 0.9999729855658971
+    },
+    "present": {
+     "inRef": 5993.25715733286,
+     "outRef": 3691095.1271406324,
+     "rate": 1000.03598365066
+    },
+    "correctionMs": 294.6959045806808
+   },
+   "nowAudioSec": 9641.872456857496,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800706906041.9814,
+    "anchorPositionSec": 85.97564623816797
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800707094880.3572,
+   "audioSecForAnchor": 9453.035774623166,
+   "plan": null,
+   "renderedPositionSec": 237.55740390802922,
+   "positionErrorSec": -37.25661806256059
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 5285707.947817471,
+     "outRef": 1800458705405.1338,
+     "rate": 1.000000807514773
+    },
+    "present": {
+     "inRef": 1576.2139689501464,
+     "outRef": 2551358.325334936,
+     "rate": 1000.0334541700597
+    },
+    "correctionMs": 295.91292923117703
+   },
+   "nowAudioSec": 4776.023486462754,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800459174072.2407,
+    "anchorPositionSec": 32.33514234234275
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800459171268.365,
+   "audioSecForAnchor": 4778.827266211854,
+   "plan": {
+    "atAudioSec": 4778.827266211854,
+    "positionSec": 32.33514234234275,
+    "late": false
+   },
+   "renderedPositionSec": 170.2452164256861,
+   "positionErrorSec": 140.71394981576523
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 1140601.8197900448,
+     "outRef": 1800447616114.9434,
+     "rate": 1.0000664216882889
+    },
+    "present": {
+     "inRef": 3718.311329145231,
+     "outRef": 8301935.26493255,
+     "rate": 1000.0286803402572
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 8682.067136566402,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800459744382.5688,
+    "anchorPositionSec": 46.119242135788696
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800459742151.9365,
+   "audioSecForAnchor": 8684.297556809011,
+   "plan": {
+    "atAudioSec": 8684.297556809011,
+    "positionSec": 46.119242135788696,
+    "late": false
+   },
+   "renderedPositionSec": 93.04865232271774,
+   "positionErrorSec": 49.1600425111478
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 2876260.699263331,
+     "outRef": 1800957105379.2498,
+     "rate": 1.0000590365445747
+    },
+    "present": {
+     "inRef": 7432.53500145588,
+     "outRef": 1509830.2731809954,
+     "rate": 999.9965432342873
+    },
+    "correctionMs": -137.22885126806477
+   },
+   "nowAudioSec": 8966.459601680996,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800957275706.7056,
+    "anchorPositionSec": 36.85966209606944
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800957272740.7725,
+   "audioSecForAnchor": 8969.425369919132,
+   "plan": {
+    "atAudioSec": 8969.425369919132,
+    "positionSec": 36.85966209606944,
+    "late": false
+   },
+   "renderedPositionSec": 115.0693125964953,
+   "positionErrorSec": 81.1755836058946
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 576170.5976595366,
+     "outRef": 1800033633834.2092,
+     "rate": 1.0000983390561191
+    },
+    "present": {
+     "inRef": 6892.3927978780075,
+     "outRef": 6258390.524001652,
+     "rate": 1000.0696721789782
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 8010.316583259743,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800040221537.8596,
+    "anchorPositionSec": 32.46951788950321
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800040434724.5366,
+   "audioSecForAnchor": 7797.165719567196,
+   "plan": null,
+   "renderedPositionSec": 145.42090527813974,
+   "positionErrorSec": -100.23528961331658
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 323380.5491362995,
+     "outRef": 1800416914820.5671,
+     "rate": 1.0000053841228356
+    },
+    "present": {
+     "inRef": 1904.6283614491933,
+     "outRef": 8573795.014217002,
+     "rate": 1000.0955051863742
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 2447.471587144814,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800425502368.3364,
+    "anchorPositionSec": 75.30992732878542
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800425708177.4465,
+   "audioSecForAnchor": 2241.683239003595,
+   "plan": null,
+   "renderedPositionSec": 207.952427611254,
+   "positionErrorSec": -73.1666098249533
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 1604124.6244135443,
+     "outRef": 1800033825110.1433,
+     "rate": 1.0000444986959067
+    },
+    "present": {
+     "inRef": 6188.4149597939695,
+     "outRef": 926330.7553512045,
+     "rate": 1000.0935755031272
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 7974.695856689204,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800034936677.8271,
+    "anchorPositionSec": 18.98138403502392
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800034933813.657,
+   "audioSecForAnchor": 7977.559631469992,
+   "plan": {
+    "atAudioSec": 7977.559631469992,
+    "positionSec": 18.98138403502392,
+    "late": false
+   },
+   "renderedPositionSec": 272.43619109837726,
+   "positionErrorSec": 256.31897722936895
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 1322965.592674479,
+     "outRef": 1800949955134.141,
+     "rate": 1.0000514861973238
+    },
+    "present": {
+     "inRef": 4537.706554412419,
+     "outRef": 2462799.047413842,
+     "rate": 1000.0103399474889
+    },
+    "correctionMs": -185.16217243316044
+   },
+   "nowAudioSec": 4209.9868629231,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800950534720.818,
+    "anchorPositionSec": 76.11455260712984
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800950767101.1565,
+   "audioSecForAnchor": 3977.6208909260795,
+   "plan": null,
+   "renderedPositionSec": 243.76011609546754,
+   "positionErrorSec": -64.73477489056859
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 4697807.605696362,
+     "outRef": 1800543942104.747,
+     "rate": 0.9999748806042937
+    },
+    "present": {
+     "inRef": 5289.736376698639,
+     "outRef": 6616662.083840459,
+     "rate": 1000.0843303340348
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 6973.525691166668,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800547423180.0945,
+    "anchorPositionSec": 4.682382333834512
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800547544800.0344,
+   "audioSecForAnchor": 6851.912951799945,
+   "plan": {
+    "atAudioSec": 6973.625691166669,
+    "positionSec": 126.40232813461576,
+    "late": true
+   },
+   "renderedPositionSec": 219.03982982959081,
+   "positionErrorSec": 92.73750755435006
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 6811921.971366997,
+     "outRef": 1800634755539.6594,
+     "rate": 0.9999451364675376
+    },
+    "present": {
+     "inRef": 6402.6658640281885,
+     "outRef": 6738424.7163536595,
+     "rate": 1000.0559729887827
+    },
+    "correctionMs": 172.71415353495144
+   },
+   "nowAudioSec": 629.2736056683867,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800628910579.953,
+    "anchorPositionSec": 63.635797024858
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800628908820.4954,
+   "audioSecForAnchor": 631.0330611522195,
+   "plan": {
+    "atAudioSec": 631.0330611522195,
+    "positionSec": 63.635797024858,
+    "late": false
+   },
+   "renderedPositionSec": 12.781289316460654,
+   "positionErrorSec": -49.0950501888661
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 2925255.689775864,
+     "outRef": 1800023761558.2651,
+     "rate": 0.9999383221549393
+    },
+    "present": {
+     "inRef": 730.5547692769853,
+     "outRef": 5484910.762714211,
+     "rate": 999.9157015412088
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 8980.070068168989,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800034572089.9783,
+    "anchorPositionSec": 24.980857062074012
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800034569366.572,
+   "audioSecForAnchor": 8982.793871938853,
+   "plan": {
+    "atAudioSec": 8982.793871938853,
+    "positionSec": 24.980857062074012,
+    "late": false
+   },
+   "renderedPositionSec": 269.364372119975,
+   "positionErrorSec": 247.10692130790096
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 9820021.750931729,
+     "outRef": 1800910857928.903,
+     "rate": 1.0000604434194524
+    },
+    "present": {
+     "inRef": 1272.648465860764,
+     "outRef": 6440917.943998794,
+     "rate": 999.900181581663
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 5805.892271498089,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800912014651.6523,
+    "anchorPositionSec": 79.35386247649048
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800912011686.1333,
+   "audioSecForAnchor": 5808.857907260362,
+   "plan": {
+    "atAudioSec": 5808.857907260362,
+    "positionSec": 79.35386247649048,
+    "late": false
+   },
+   "renderedPositionSec": 116.70739286061558,
+   "positionErrorSec": 40.31904942709386
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 3040138.44256796,
+     "outRef": 1800390871292.208,
+     "rate": 1.0000192885954746
+    },
+    "present": {
+     "inRef": 7541.845596983122,
+     "outRef": 8795160.32028445,
+     "rate": 1000.0762197366611
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 3238.686747550855,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800392284485.52,
+    "anchorPositionSec": 94.90237298771427
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800392322855.2488,
+   "audioSecForAnchor": 3200.3206831756333,
+   "plan": {
+    "atAudioSec": 3238.786747550855,
+    "positionSec": 133.37211126896426,
+    "late": true
+   },
+   "renderedPositionSec": 66.07938236299877,
+   "positionErrorSec": -67.19271938448112
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 3770386.6975228307,
+     "outRef": 1800675113516.414,
+     "rate": 1.000012493907449
+    },
+    "present": {
+     "inRef": 282.5513090100595,
+     "outRef": 4528879.449442489,
+     "rate": 1000.036963475776
+    },
+    "correctionMs": 73.62373618107233
+   },
+   "nowAudioSec": 2062.5671737744765,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800677489174.6575,
+    "anchorPositionSec": 20.35333058337494
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800677652196.1677,
+   "audioSecForAnchor": 1899.553725849365,
+   "plan": {
+    "atAudioSec": 2062.6671737744764,
+    "positionSec": 183.4748457200937,
+    "late": true
+   },
+   "renderedPositionSec": 229.4191102547287,
+   "positionErrorSec": 46.04426941744751
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 724380.0491346996,
+     "outRef": 1800892556640.8425,
+     "rate": 0.9999140750799722
+    },
+    "present": {
+     "inRef": 8454.336672091067,
+     "outRef": 5158864.436252461,
+     "rate": 1000.0713330102707
+    },
+    "correctionMs": -262.58664411804034
+   },
+   "nowAudioSec": 231.76454067469598,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800888769260.2922,
+    "anchorPositionSec": 90.8499900084476
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800888768029.535,
+   "audioSecForAnchor": 232.99531601596573,
+   "plan": {
+    "atAudioSec": 232.99531601596573,
+    "positionSec": 90.8499900084476,
+    "late": false
+   },
+   "renderedPositionSec": 127.82124152408146,
+   "positionErrorSec": 38.202008839852596
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 8771768.774543585,
+     "outRef": 1800506164277.7268,
+     "rate": 1.0000168365971929
+    },
+    "present": {
+     "inRef": 5841.785860277453,
+     "outRef": 5980485.758346189,
+     "rate": 999.995096023098
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 7940.257495021181,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800505472789.2302,
+    "anchorPositionSec": 61.13551598733958
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800505471444.3896,
+   "audioSecForAnchor": 7941.602319461499,
+   "plan": {
+    "atAudioSec": 7941.602319461499,
+    "positionSec": 61.13551598733958,
+    "late": false
+   },
+   "renderedPositionSec": 202.97422356648042,
+   "positionErrorSec": 143.1835481553127
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 1033862.479434201,
+     "outRef": 1800618650130.4558,
+     "rate": 1.0000674246299504
+    },
+    "present": {
+     "inRef": 4793.7851147655265,
+     "outRef": 905290.9702238555,
+     "rate": 999.9725336196129
+    },
+    "correctionMs": -87.64752971482326
+   },
+   "nowAudioSec": 9233.918396995667,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800622666487.0024,
+    "anchorPositionSec": 83.17954630522819
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800622961773.318,
+   "audioSecForAnchor": 8938.643879307469,
+   "plan": null,
+   "renderedPositionSec": 299.86895124593553,
+   "positionErrorSec": -78.59691073312081
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 8025598.77550863,
+     "outRef": 1800080911390.567,
+     "rate": 0.9999360559875791
+    },
+    "present": {
+     "inRef": 2324.365955323496,
+     "outRef": 513698.58041373285,
+     "rate": 999.9699880674598
+    },
+    "correctionMs": 76.86548987143391
+   },
+   "nowAudioSec": 8179.579650294783,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800079256846.0566,
+    "anchorPositionSec": 46.605110417593586
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800079254711.1475,
+   "audioSecForAnchor": 8181.714760051498,
+   "plan": {
+    "atAudioSec": 8181.714760051498,
+    "positionSec": 46.605110417593586,
+    "late": false
+   },
+   "renderedPositionSec": 112.2186069395953,
+   "positionErrorSec": 67.74840570168922
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 5814956.328614553,
+     "outRef": 1800556157339.0002,
+     "rate": 0.9999289583854333
+    },
+    "present": {
+     "inRef": 4723.2600262546375,
+     "outRef": 9974383.807042133,
+     "rate": 999.9277320058253
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 8366.059093135882,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800563960064.4631,
+    "anchorPositionSec": 35.33123547460946
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800563958748.0237,
+   "audioSecForAnchor": 8367.375721246864,
+   "plan": {
+    "atAudioSec": 8367.375721246864,
+    "positionSec": 35.33123547460946,
+    "late": false
+   },
+   "renderedPositionSec": 271.08536804282386,
+   "positionErrorSec": 237.0705720213394
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 2675177.2858957658,
+     "outRef": 1800163652208.6611,
+     "rate": 1.0000839567572755
+    },
+    "present": {
+     "inRef": 6536.903138077024,
+     "outRef": 1836119.7508471739,
+     "rate": 999.99292917669
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 8460.912645699205,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800164739037.046,
+    "anchorPositionSec": 47.69607075926532
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800164737238.1172,
+   "audioSecForAnchor": 8462.71143601467,
+   "plan": {
+    "atAudioSec": 8462.71143601467,
+    "positionSec": 47.69607075926532,
+    "late": false
+   },
+   "renderedPositionSec": 80.40194891400398,
+   "positionErrorSec": 34.504806865676166
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 5376219.65741048,
+     "outRef": 1800774371392.737,
+     "rate": 0.9999781207834652
+    },
+    "present": {
+     "inRef": 7217.316255026777,
+     "outRef": 357032.54318930843,
+     "rate": 999.9566601548129
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 3217.8377721149955,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800765206886.7144,
+    "anchorPositionSec": 58.56421032218918
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800765353097.7942,
+   "audioSecForAnchor": 3071.6171559868753,
+   "plan": null,
+   "renderedPositionSec": 46.300766799348814,
+   "positionErrorSec": -158.47452335682473
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 8167933.874578953,
+     "outRef": 1800679582561.5803,
+     "rate": 0.9999421321123888
+    },
+    "present": {
+     "inRef": 7870.012387841273,
+     "outRef": 6226129.642826546,
+     "rate": 999.933238155894
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 8366.291955855639,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800678065888.6414,
+    "anchorPositionSec": 1.2193343764107412
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800678137087.4353,
+   "audioSecForAnchor": 8295.084287474394,
+   "plan": {
+    "atAudioSec": 8366.391955855639,
+    "positionSec": 72.51811587055137,
+    "late": true
+   },
+   "renderedPositionSec": 165.55036667256223,
+   "positionErrorSec": 93.13223835083899
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 7634730.368132316,
+     "outRef": 1800039562681.5579,
+     "rate": 1.0000967334782491
+    },
+    "present": {
+     "inRef": 8883.522218174563,
+     "outRef": 511928.581157971,
+     "rate": 1000.0693894678124
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 7217.194857831436,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800030691124.1418,
+    "anchorPositionSec": 77.01132442472195
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800030772586.5708,
+   "audioSecForAnchor": 7135.745959997653,
+   "plan": {
+    "atAudioSec": 7217.294857831436,
+    "positionSec": 158.57376998136257,
+    "late": true
+   },
+   "renderedPositionSec": 48.93335581701608,
+   "positionErrorSec": -109.54039756278401
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 8085847.949333587,
+     "outRef": 1800568072009.049,
+     "rate": 0.999959707724874
+    },
+    "present": {
+     "inRef": 6171.830225887389,
+     "outRef": 576709.9190093406,
+     "rate": 1000.0051055990838
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 4282.38923191755,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800558616704.1067,
+    "anchorPositionSec": 95.77884945127896
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800558673799.0686,
+   "audioSecForAnchor": 4225.292260972137,
+   "plan": {
+    "atAudioSec": 4282.489231917551,
+    "positionSec": 152.97380770323207,
+    "late": true
+   },
+   "renderedPositionSec": 276.6483593388551,
+   "positionErrorSec": 123.77454797351362
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 1901449.6002175428,
+     "outRef": 1800254267301.2742,
+     "rate": 1.0000066123001783
+    },
+    "present": {
+     "inRef": 8801.24457933792,
+     "outRef": 6623346.876399026,
+     "rate": 999.9576296961689
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 5941.92615744396,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800256131914.4485,
+    "anchorPositionSec": 93.96059784682639
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800256130013.5955,
+   "audioSecForAnchor": 5943.8270785246605,
+   "plan": {
+    "atAudioSec": 5943.8270785246605,
+    "positionSec": 93.96059784682639,
+    "late": false
+   },
+   "renderedPositionSec": 224.7841399113335,
+   "positionErrorSec": 132.72439509185088
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 7517481.856931315,
+     "outRef": 1800582684924.738,
+     "rate": 0.9999229291027939
+    },
+    "present": {
+     "inRef": 4082.059159723058,
+     "outRef": 4910471.483668295,
+     "rate": 1000.0521885381992
+    },
+    "correctionMs": -91.93796384976537
+   },
+   "nowAudioSec": 6673.878608518573,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800582467879.992,
+    "anchorPositionSec": 18.489687655029808
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800582669778.3064,
+   "audioSecForAnchor": 6471.975269505347,
+   "plan": null,
+   "renderedPositionSec": 144.25136518273072,
+   "positionErrorSec": -76.13663692542409
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 589725.7102056552,
+     "outRef": 1800463833272.2048,
+     "rate": 0.9999642946418842
+    },
+    "present": {
+     "inRef": 7186.591232877913,
+     "outRef": 6555623.453846019,
+     "rate": 1000.0881135870752
+    },
+    "correctionMs": -158.9682904285326
+   },
+   "nowAudioSec": 2203.2712216252794,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800464791464.7585,
+    "anchorPositionSec": 10.581597288911837
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800464815216.8088,
+   "audioSecForAnchor": 2179.5204160392177,
+   "plan": {
+    "atAudioSec": 2203.3712216252793,
+    "positionSec": 34.43365270883371,
+    "late": true
+   },
+   "renderedPositionSec": 59.680078755374375,
+   "positionErrorSec": 25.34643117349379
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 2381411.988176587,
+     "outRef": 1800695092443.9988,
+     "rate": 1.0000355585610847
+    },
+    "present": {
+     "inRef": 1598.7708202543893,
+     "outRef": 2183705.7330875685,
+     "rate": 999.9374816330628
+    },
+    "correctionMs": 280.01994382400187
+   },
+   "nowAudioSec": 3396.7595191006226,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800696638790.942,
+    "anchorPositionSec": 97.48705545213483
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800696692950.9648,
+   "audioSecForAnchor": 3342.5980358274705,
+   "plan": {
+    "atAudioSec": 3396.8595191006225,
+    "positionSec": 151.74707571580672,
+    "late": true
+   },
+   "renderedPositionSec": 44.85645723662256,
+   "positionErrorSec": -106.79062116473102
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 5096014.700316446,
+     "outRef": 1800342845462.3032,
+     "rate": 0.9999379690970943
+    },
+    "present": {
+     "inRef": 8692.958656084224,
+     "outRef": 1810924.452455629,
+     "rate": 999.9858954978608
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 6644.859059991305,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800337515073.6592,
+    "anchorPositionSec": 90.19512510391833
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800337512632.1675,
+   "audioSecForAnchor": 6647.3007375834395,
+   "plan": {
+    "atAudioSec": 6647.3007375834395,
+    "positionSec": 90.19512510391833,
+    "late": false
+   },
+   "renderedPositionSec": 126.69056775829108,
+   "positionErrorSec": 38.9369343535915
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 8459375.376302794,
+     "outRef": 1800969593696.5862,
+     "rate": 1.000073638000075
+    },
+    "present": {
+     "inRef": 9791.728155507113,
+     "outRef": 1141665.9258764605,
+     "rate": 1000.0921684296786
+    },
+    "correctionMs": 26.591761090757984
+   },
+   "nowAudioSec": 1456.013227460602,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800953939498.8506,
+    "anchorPositionSec": 56.05550843286666
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800953938377.7683,
+   "audioSecForAnchor": 1457.1341239550802,
+   "plan": {
+    "atAudioSec": 1457.1341239550802,
+    "positionSec": 56.05550843286666,
+    "late": false
+   },
+   "renderedPositionSec": 249.5385576893115,
+   "positionErrorSec": 194.60413153183546
+  },
+  {
+   "maps": {
+    "sync": {
+     "inRef": 5807425.112913524,
+     "outRef": 1800872953299.0896,
+     "rate": 1.0000357924091294
+    },
+    "present": {
+     "inRef": 3418.85205074722,
+     "outRef": 7120613.72810405,
+     "rate": 999.9161838365943
+    },
+    "correctionMs": 0
+   },
+   "nowAudioSec": 4391.246582638617,
+   "epoch": {
+    "state": "playing",
+    "epochId": 3,
+    "trackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "anchorServerMs": 1800875109244.868,
+    "anchorPositionSec": 14.470157229917168
+   },
+   "durationSec": 200,
+   "guardSec": 0.1,
+   "heardAtServerMs": 1800875238882.5378,
+   "audioSecForAnchor": 4261.6026862705,
+   "plan": {
+    "atAudioSec": 4391.346582638617,
+    "positionSec": 144.20782251312028,
+    "late": true
+   },
+   "renderedPositionSec": 144.87466937222348,
+   "positionErrorSec": 0.7668422204313288
+  }
+ ]
+}

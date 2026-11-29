@@ -1,5 +1,7 @@
 package dev.fortissimo.engine
 
+import java.nio.ByteBuffer
+
 /** Facts about the open output stream (zeros while stopped). */
 data class StreamInfo(
     val sampleRateHz: Int,
@@ -59,6 +61,45 @@ class AudioEngine : AutoCloseable {
         return if (v[0] == 1L) OutputTimestamp(v[1], v[2], v[3]) else null
     }
 
+    /** Next frame the callback renders: the engine's audio clock A in frames (ARCHITECTURE §4.9). */
+    fun framesWritten(): Long = NativeBridge.framesWritten(checkedHandle())
+
+    /** Changes whenever the stream was reopened (its frame counter restarted). */
+    fun generation(): Int = NativeBridge.generation(checkedHandle())
+
+    /** Track volume, 0..2 (mute = 0); ramps over one audio buffer. */
+    fun setPlayerGain(gain: Float) = NativeBridge.setPlayerGain(checkedHandle(), gain.coerceIn(0f, 2f))
+
+    /**
+     * Registers decoded interleaved 16-bit PCM in a direct [buffer] (e.g. a memory-mapped file).
+     * Keep the buffer referenced until [releaseSource]; release only after the voice has stopped.
+     */
+    fun createSource(
+        buffer: ByteBuffer,
+        frames: Long,
+        channels: Int,
+        sampleRateHz: Double,
+    ): Long {
+        require(buffer.isDirect) { "needs a direct buffer" }
+        return NativeBridge.createSource(buffer, frames, channels, sampleRateHz).also { check(it != 0L) { "bad PCM" } }
+    }
+
+    fun releaseSource(source: Long) = NativeBridge.releaseSource(source)
+
+    /** Queues a player command for the audio thread; false if its queue is full. */
+    fun post(command: PlayerCommand): Boolean =
+        NativeBridge.post(
+            checkedHandle(),
+            command.kind.ordinal,
+            command.atFrame,
+            command.source,
+            command.positionFrames,
+            command.rate,
+            command.crossfade,
+            command.fadeFrames,
+            command.generation,
+        )
+
     /** Oboe's output latency estimate in ms, or null if it can't tell. */
     fun latencyMillis(): Double? = NativeBridge.latencyMillis(checkedHandle()).takeIf { it >= 0 }
 
@@ -78,6 +119,24 @@ class AudioEngine : AutoCloseable {
         /** oboe::PerformanceMode::LowLatency */
         const val LOW_LATENCY = 12
     }
+}
+
+/** A command for the native track player, applied at an exact output frame. */
+data class PlayerCommand(
+    val kind: Kind,
+    val atFrame: Long,
+    val source: Long = 0,
+    /** Start: position in source frames (fractional). */
+    val positionFrames: Double = 0.0,
+    val rate: Double = 1.0,
+    /** Start: crossfade from the current voice (a re-seek). */
+    val crossfade: Boolean = false,
+    /** Stop: fade length in frames. */
+    val fadeFrames: Int = 0,
+    val generation: Int = 0,
+) {
+    /** Same order as fortissimo::PlayerCommand::Kind. */
+    enum class Kind { Start, SetRate, Stop }
 }
 
 /** What a short microphone stream reported; no audio is kept. */
@@ -168,4 +227,34 @@ internal object NativeBridge {
     external fun latencyMillis(handle: Long): Double
 
     external fun micProbe(durationMs: Int): DoubleArray
+
+    external fun createSource(
+        buffer: ByteBuffer,
+        frames: Long,
+        channels: Int,
+        sampleRateHz: Double,
+    ): Long
+
+    external fun releaseSource(source: Long)
+
+    external fun post(
+        handle: Long,
+        kind: Int,
+        atFrame: Long,
+        source: Long,
+        positionFrames: Double,
+        rate: Double,
+        crossfade: Boolean,
+        fadeFrames: Int,
+        generation: Int,
+    ): Boolean
+
+    external fun framesWritten(handle: Long): Long
+
+    external fun generation(handle: Long): Int
+
+    external fun setPlayerGain(
+        handle: Long,
+        gain: Float,
+    )
 }

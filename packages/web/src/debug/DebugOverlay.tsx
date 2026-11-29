@@ -14,6 +14,8 @@ export function DebugOverlay(props: { client: SyncClient }) {
     ['RTT floor', fmt(e?.rttFloorMs, 2, 'ms')],
     ['Drift', e === null ? '—' : `${e.driftPpm.toFixed(1)} ppm (${e.driftSource})`],
     ['Samples used / kept', e === null ? '—' : `${String(e.usedCount)} / ${String(e.sampleCount)}`],
+    ['Position error', fmt(client.playback?.positionErrorMs ?? undefined, 2, 'ms')],
+    ['Presentation', client.playback?.presentSource ?? 'none'],
     ['Clock jumps', String(client.jumpResets)],
     ['Device', welcome === null ? '—' : `${welcome.deviceId} (${welcome.role})`],
     [

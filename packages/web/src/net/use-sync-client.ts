@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { audioState, currentAudioContext } from '../audio/context.ts';
+import { WebPlayer } from '../audio/player.ts';
 import { browserPrepareDeps, prepareTrack } from '../audio/prepare.ts';
 import {
   SyncClient,
@@ -32,7 +33,7 @@ function browserSocket(url: string): SocketLike {
 }
 
 /** Real browser environment for a SyncClient. */
-function browserDeps(onChange: () => void): SyncClientDeps {
+function browserDeps(onChange: () => void, player: { current: WebPlayer | null }): SyncClientDeps {
   return {
     url: wsUrl(window.location),
     createSocket: browserSocket,
@@ -50,7 +51,44 @@ function browserDeps(onChange: () => void): SyncClientDeps {
       if (context === null) return Promise.reject(new Error('Web Audio is not available'));
       return prepareTrack(message, browserPrepareDeps(context));
     },
+    playbackReport: () => {
+      const p = player.current;
+      const context = currentAudioContext();
+      return {
+        presentSource: p?.presentSource ?? 'none',
+        outputLatencyMs:
+          context !== null && 'outputLatency' in context ? context.outputLatency * 1000 : null,
+        positionErrorMs: p?.positionErrorMs ?? null,
+      };
+    },
   };
+}
+
+const PLAYER_TICK_MS = 250;
+
+/** Feeds the player the current epoch and lets it correct; creates it once audio is unlocked. */
+function tickPlayer(client: SyncClient, player: { current: WebPlayer | null }): void {
+  const context = currentAudioContext();
+  if (context === null) return;
+  player.current ??= new WebPlayer(context, {
+    perfNow: () => performance.now(),
+    syncMap: () => client.estimate?.map ?? null,
+    correctionMs: () => client.params.correctionMs,
+    gain: () => (client.params.muted ? 0 : client.params.gain),
+    track: (trackId) => {
+      const prepared = client.tracks.get(trackId);
+      if (prepared?.state !== 'ready') return null;
+      const audio = prepared.track.audio;
+      return {
+        buffer: audio.buffer,
+        decodeOffsetSec: prepared.track.decodeOffsetSec,
+        durationSec: (audio.channels[0]?.length ?? 0) / audio.sampleRateHz,
+      };
+    },
+  });
+  const epoch = client.timeline;
+  if (epoch !== null) player.current.setEpoch(epoch);
+  player.current.tick();
 }
 
 export function wsUrl(location: Location): string {
@@ -65,9 +103,10 @@ export function useSyncClient(join: JoinParams | null): SyncClient | null {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
 
   // Constructing a client has no side effects; the effect below starts and stops it.
+  const player = useMemo(() => ({ current: null as WebPlayer | null }), []);
   const client = useMemo(
-    () => (join === null ? null : new SyncClient(browserDeps(rerender), join)),
-    [join],
+    () => (join === null ? null : new SyncClient(browserDeps(rerender, player), join)),
+    [join, player],
   );
 
   useEffect(() => {
@@ -77,11 +116,17 @@ export function useSyncClient(join: JoinParams | null): SyncClient | null {
       if (document.visibilityState === 'visible') client.resync();
     };
     document.addEventListener('visibilitychange', onVisibility);
+    const ticker = window.setInterval(() => {
+      tickPlayer(client, player);
+    }, PLAYER_TICK_MS);
     return () => {
+      window.clearInterval(ticker);
+      player.current?.stop();
+      player.current = null;
       document.removeEventListener('visibilitychange', onVisibility);
       client.stop();
     };
-  }, [client]);
+  }, [client, player]);
 
   return client;
 }

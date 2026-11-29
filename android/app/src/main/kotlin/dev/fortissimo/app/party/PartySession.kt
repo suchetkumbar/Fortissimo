@@ -4,6 +4,7 @@ import dev.fortissimo.core.clock.ClockEstimate
 import dev.fortissimo.core.protocol.HostAction
 import dev.fortissimo.core.protocol.RoomSnapshot
 import dev.fortissimo.core.protocol.ServerMessage
+import dev.fortissimo.core.protocol.TimelineEpoch
 import dev.fortissimo.core.session.JoinTarget
 import dev.fortissimo.core.session.SyncStatus
 import dev.fortissimo.core.session.TrackPreparation
@@ -33,6 +34,12 @@ data class PartyState(
     val params: ServerMessage.SetDeviceParams? = null,
     /** Tracks this phone was asked to prepare, by track id. */
     val tracks: Map<String, TrackPreparation> = emptyMap(),
+    /** The shared timeline's current epoch. */
+    val timeline: TimelineEpoch? = null,
+    /** This phone is rendering the current track. */
+    val playing: Boolean = false,
+    /** Latest measured position error (> 0: ahead), ms. */
+    val positionErrorMs: Double? = null,
 ) {
     val welcome: ServerMessage.Welcome? get() = (status as? SyncStatus.Joined)?.welcome
 }
@@ -78,6 +85,20 @@ interface PartySession {
 
     /** Host only: uploads a file to the current room. Blocking network call: run it off the main thread. */
     fun uploadTrack(upload: TrackUpload): UploadResult
+}
+
+/** "Playing · Song" / "Paused · Song"; null before anything played. */
+fun nowPlayingText(state: PartyState): String? {
+    val epoch = state.timeline ?: return null
+    val title =
+        state.room
+            ?.queue
+            ?.firstOrNull { it.trackId == epoch.trackId }
+            ?.title ?: "a track"
+    return when (epoch) {
+        is TimelineEpoch.Playing -> "Playing · $title"
+        is TimelineEpoch.Paused -> "Paused · $title"
+    }
 }
 
 /** e.g. "2 tracks ready", "Getting a track ready…"; null before the first track (same wording as web). */

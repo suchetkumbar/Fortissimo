@@ -7,6 +7,8 @@ import android.media.AudioManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import dev.fortissimo.core.playback.PlaybackController
+import dev.fortissimo.core.playback.PlaybackDeps
 import dev.fortissimo.core.protocol.AudioState
 import dev.fortissimo.core.protocol.Capabilities
 import dev.fortissimo.core.protocol.ClientMessage
@@ -15,13 +17,16 @@ import dev.fortissimo.core.protocol.Resume
 import dev.fortissimo.core.session.Cancellable
 import dev.fortissimo.core.session.JoinParams
 import dev.fortissimo.core.session.JoinTarget
+import dev.fortissimo.core.session.PlaybackReport
 import dev.fortissimo.core.session.ProtocolSocket
 import dev.fortissimo.core.session.ResumeStore
 import dev.fortissimo.core.session.SocketListener
 import dev.fortissimo.core.session.SyncClient
 import dev.fortissimo.core.session.SyncClientDeps
 import dev.fortissimo.core.session.Timers
+import dev.fortissimo.core.session.TrackPreparation
 import dev.fortissimo.core.session.prepareTrack
+import dev.fortissimo.engine.AudioEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +48,7 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
@@ -79,6 +85,13 @@ class AndroidPartySession private constructor(
     private val mutable = MutableStateFlow(PartyState())
     private var client: SyncClient? = null
 
+    /** Playback: the native engine, its adapter and the controller; only touched on [executor]. */
+    private var audio: AudioEngine? = null
+    private var audioRunning = false
+    private var output: OboePlaybackEngine? = null
+    private var player: PlaybackController? = null
+    private var playerTick: ScheduledFuture<*>? = null
+
     @Volatile var visible: Boolean = true
 
     override val state: StateFlow<PartyState> = mutable.asStateFlow()
@@ -110,7 +123,9 @@ class AndroidPartySession private constructor(
             trackWorker.execute { tracksDir.deleteRecursively() }
             mutable.value = PartyState(target = target, asHost = hostToken != null)
             val params = JoinParams(target.roomToken, deviceName.take(40), capabilities(), hostToken)
+            stopPlayback()
             client = SyncClient(deps(target), params).also { it.start() }
+            startPlayback()
             publish()
         }
         ContextCompat.startForegroundService(context, Intent(context, SyncService::class.java))
@@ -118,6 +133,7 @@ class AndroidPartySession private constructor(
 
     override fun leave() {
         executor.execute {
+            stopPlayback()
             client?.stop()
             client = null
             hostToken = null
@@ -191,6 +207,64 @@ class AndroidPartySession private constructor(
         }
     }
 
+    private fun startPlayback() {
+        val engine = AudioEngine()
+        audioRunning = engine.start()
+        val adapter = OboePlaybackEngine(engine)
+        audio = engine
+        output = adapter
+        player =
+            PlaybackController(
+                adapter,
+                PlaybackDeps(
+                    perfNowMs = { System.nanoTime() / 1e6 },
+                    syncMap = { client?.estimate()?.map },
+                    correctionMs = { client?.params?.correctionMs ?: 0.0 },
+                    track = { id ->
+                        val ready = client?.tracks?.get(id) as? TrackPreparation.Ready
+                        val decoded = ready?.track?.audio as? DecodedTrackFile
+                        if (ready == null ||
+                            decoded == null
+                        ) {
+                            null
+                        } else {
+                            adapter.register(id, decoded, ready.track.decodeOffsetSec)
+                        }
+                    },
+                ),
+            )
+        playerTick =
+            executor.scheduleWithFixedDelay(::tickPlayer, PLAYER_TICK_MS, PLAYER_TICK_MS, TimeUnit.MILLISECONDS)
+    }
+
+    private fun tickPlayer() {
+        val c = client ?: return
+        val p = player ?: return
+        val params = c.params
+        audio?.setPlayerGain(if (params?.muted == true) 0f else (params?.gain ?: 1.0).toFloat())
+        c.timeline?.let(p::setEpoch)
+        p.tick()
+        publish()
+    }
+
+    /** Stops the player; frees the engine once the fade has played out. */
+    private fun stopPlayback() {
+        playerTick?.cancel(false)
+        playerTick = null
+        player?.stop()
+        player = null
+        val engine = audio ?: return
+        val adapter = output
+        audio = null
+        output = null
+        audioRunning = false
+        executor.schedule({
+            adapter?.releaseAll()
+            engine.stop()
+            engine.close()
+        }, RELEASE_AFTER_MS, TimeUnit.MILLISECONDS)
+    }
+
     private fun publish() {
         val c = client ?: return
         mutable.value =
@@ -202,6 +276,9 @@ class AndroidPartySession private constructor(
                 invalidFrames = c.invalidFrames,
                 params = c.params,
                 tracks = c.tracks.toMap(),
+                timeline = c.timeline,
+                playing = player?.playing == true,
+                positionErrorMs = player?.positionErrorMs,
             )
     }
 
@@ -237,9 +314,16 @@ class AndroidPartySession private constructor(
                         }
                     }
                 },
-            audioState = { AudioState.Suspended }, // no playback until M11
+            audioState = { if (audioRunning) AudioState.Running else AudioState.Suspended },
             visible = { visible },
             onChange = ::publish,
+            playbackReport = {
+                PlaybackReport(
+                    presentSource = player?.presentSource ?: dev.fortissimo.core.protocol.PresentSource.None,
+                    outputLatencyMs = audio?.latencyMillis(),
+                    positionErrorMs = player?.positionErrorMs,
+                )
+            },
             prepare = { message, done ->
                 trackWorker.execute {
                     val source = AndroidTrackSource(transfers, target, File(tracksDir, message.trackId))
@@ -272,6 +356,11 @@ class AndroidPartySession private constructor(
     }
 
     companion object {
+        private const val PLAYER_TICK_MS = 250L
+
+        /** Longer than any fade the player uses, so the audio thread is done with the sources. */
+        private const val RELEASE_AFTER_MS = 500L
+
         // Holds only the application context (see get()), which lives as long as the process.
         @SuppressLint("StaticFieldLeak")
         @Volatile

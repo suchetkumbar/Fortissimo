@@ -47,8 +47,13 @@ pnpm dev           # HTTPS server + web app on the LAN
 | `pnpm fixtures`      | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
 | `pnpm android:check` | Android: ktlint, Android Lint and unit tests (`android:test`, `android:build` for the APK) |
 
-Instrumented Android tests (the platform FLAC decoder) need a running emulator or a connected phone:
-`cd android && ./gradlew :app:connectedDebugAndroidTest`.
+Instrumented Android tests (the platform FLAC decoder, the native player) need a running emulator or a connected
+phone: `cd android && ./gradlew :app:connectedDebugAndroidTest`.
+
+Host-side C++ tests for the audio engine (resampler, scheduling) build with any C++20 compiler:
+`cmake -S android/engine/src/test/cpp -B build/native-tests -G Ninja && cmake --build build/native-tests && ctest --test-dir build/native-tests`.
+On Windows run it from a "Developer Command Prompt" (Visual Studio Build Tools); the Android SDK's
+`cmake/<version>/bin` has CMake and Ninja.
 
 Server settings (environment variables): `FORTISSIMO_DATA_DIR` (uploads; default `.data/`, emptied at every start),
 `FORTISSIMO_MAX_UPLOAD_MB` (default 300), `FORTISSIMO_FFMPEG` / `FORTISSIMO_FFPROBE`, `FORTISSIMO_TRUST_PROXY`.

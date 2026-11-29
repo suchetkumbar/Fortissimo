@@ -65,6 +65,10 @@ fun QrCode(
 }
 
 /** Live sync internals for testing on real phones (BRIEF §6). */
+private fun positionErrorText(state: PartyState): String =
+    state.positionErrorMs?.let { String.format(Locale.ROOT, "%+.2f ms", it) }
+        ?: if (state.playing) "measuring…" else "not playing"
+
 @Composable
 fun SyncOverlay(
     state: PartyState,
@@ -83,6 +87,7 @@ fun SyncOverlay(
             "RTT floor" to (e?.let { f("%.2f ms", it.rttFloorMs) } ?: "—"),
             "Drift" to (e?.let { f("%.1f ppm (%s)", it.driftPpm, it.driftSource.name.lowercase()) } ?: "—"),
             "Samples used / kept" to (e?.let { "${it.usedCount} / ${it.sampleCount}" } ?: "—"),
+            "Position error" to positionErrorText(state),
             "Clock jumps" to state.jumpResets.toString(),
             "Screen-off clock gaps" to clockProbe.gaps.size.toString(),
             "Device" to (state.welcome?.let { "${it.deviceId} (${it.role.name.lowercase()})" } ?: "—"),
