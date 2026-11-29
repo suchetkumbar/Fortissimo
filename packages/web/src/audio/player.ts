@@ -70,6 +70,8 @@ const GUARD_SEC = 0.1;
 const CROSSFADE_SEC = 0.02;
 const STOP_FADE_SEC = 0.01;
 const RATE_LEAD_SEC = 0.01;
+/** An output timestamp further than this from performance.now() is not believed. */
+const PLAUSIBLE_STAMP_MS = 1_000;
 
 interface Segment {
   readonly atAudioSec: number;
@@ -97,6 +99,10 @@ function equalPower(rising: boolean, points = 16): Float32Array {
 
 export type PresentSource = 'outputTimestamp' | 'pairedSamples' | 'none';
 
+/** What the player is doing, for the guest's own screen and the details overlay. */
+export type PlayerStatus =
+  'idle' | 'waitingForClock' | 'waitingForTrack' | 'pastEnd' | 'scheduled' | 'playing';
+
 export class WebPlayer {
   readonly #context: ContextLike;
   readonly #deps: PlayerDeps;
@@ -107,6 +113,8 @@ export class WebPlayer {
   #fading: Voice[] = [];
   #correction: CorrectionState = INITIAL_CORRECTION;
   #lastErrorSec: number | null = null;
+  /** Why no voice is playing, when none is. */
+  #blocked: PlayerStatus = 'idle';
 
   constructor(context: ContextLike, deps: PlayerDeps) {
     this.#context = context;
@@ -124,6 +132,11 @@ export class WebPlayer {
 
   get playing(): boolean {
     return this.#voice !== null;
+  }
+
+  get status(): PlayerStatus {
+    if (this.#voice === null) return this.#blocked;
+    return this.renderedPositionAt(this.#context.currentTime) === null ? 'scheduled' : 'playing';
   }
 
   get rate(): number {
@@ -212,8 +225,9 @@ export class WebPlayer {
       const stamp = ctx.getOutputTimestamp();
       const a = stamp.contextTime ?? 0;
       const p = stamp.performanceTime ?? 0;
-      // broken implementations: zeros, or presentation further in the future than any output latency
-      const plausible = a > 0 && p > 0 && p <= perfNow + 1_000;
+      // broken implementations: zeros, or a presentation time further from now than any output
+      // latency (in the future, or long past: another time origin)
+      const plausible = a > 0 && p > 0 && Math.abs(p - perfNow) <= PLAUSIBLE_STAMP_MS;
       if (plausible) {
         this.#presentSource = 'outputTimestamp';
         this.#presentation.add({ audioSec: a, perfMs: p });
@@ -233,6 +247,8 @@ export class WebPlayer {
   #apply(): void {
     const epoch = this.#epoch;
     const maps = this.#maps();
+    if (epoch?.state !== 'playing') this.#blocked = 'idle';
+    else if (maps === null) this.#blocked = 'waitingForClock';
     if (epoch === null || maps === null) return;
     const now = this.#context.currentTime;
     const old = this.#voice;
@@ -247,9 +263,15 @@ export class WebPlayer {
     if (epoch.state !== 'playing') return;
 
     const track = this.#deps.track(epoch.trackId);
-    if (track === null) return; // not prepared yet: retried on the next tick
+    if (track === null) {
+      this.#blocked = 'waitingForTrack'; // retried on the next tick
+      return;
+    }
     const plan = planStart(epoch, maps, now, GUARD_SEC, track.durationSec);
-    if (plan === null) return;
+    if (plan === null) {
+      this.#blocked = 'pastEnd';
+      return;
+    }
     const at = Math.max(plan.atAudioSec, old === null ? 0 : switchAt);
     const position = plan.positionSec + (at - plan.atAudioSec);
     this.#correction = { ...INITIAL_CORRECTION, integralSec2: this.#correction.integralSec2 };

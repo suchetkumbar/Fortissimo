@@ -15,41 +15,40 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * "Hi-fi studio": matte black chassis, brushed-metal panels, warm off-white legends, amber
- * indicators, and LED greens and reds only where they mean something (in step, trouble).
+ * A speaker cabinet at night: warm walnut-black, cream type, valve-amber for what's playing and
+ * what you can press, and green or red only where they mean something (in sync, trouble).
  */
 object FortissimoColors {
     /** The chassis. */
-    val background = Color(0xFF0B0B0C)
+    val background = Color(0xFF15110D)
 
     /** Panels sit slightly lighter, with a brushed gradient (see [panelBrush]). */
-    val surface = Color(0xFF16161A)
-    val surfaceHigh = Color(0xFF1E1E23)
+    val surface = Color(0xFF1F1A14)
+    val surfaceHigh = Color(0xFF2A231B)
 
     /** Hairline panel edges. */
-    val border = Color(0xFF2C2C32)
+    val border = Color(0xFF3A3027)
 
-    /** Warm white legends, like screen-printed text on gear. */
-    val foreground = Color(0xFFEDE6DA)
-    val muted = Color(0xFF8E877C)
+    /** Cream type. */
+    val foreground = Color(0xFFF3E8D5)
+    val muted = Color(0xFFA6977F)
 
     /** Amber: the brand colour, active controls, the play button. */
-    val accent = Color(0xFFFFB238)
-    val accentDim = Color(0xFF6B4A17)
-    val onAccent = Color(0xFF1A1206)
+    val accent = Color(0xFFFFAA2E)
+    val accentDim = Color(0xFF6E4815)
+    val onAccent = Color(0xFF1C1206)
 
     /** LED colours. */
-    val ok = Color(0xFF7BD88F)
-    val warn = Color(0xFFFFB238)
-    val fail = Color(0xFFFF5A4E)
-    val ledOff = Color(0xFF2A2A2F)
+    val ok = Color(0xFF8FD694)
+    val warn = Color(0xFFFFAA2E)
+    val fail = Color(0xFFFF6B57)
+    val ledOff = Color(0xFF332A21)
 
-    /** Brushed aluminium, top-lit. */
-    val panelBrush =
-        Brush.verticalGradient(listOf(Color(0xFF1C1C21), Color(0xFF141417), Color(0xFF111114)))
+    /** Cards are lit faintly from above. */
+    val panelBrush = Brush.verticalGradient(listOf(Color(0xFF231D16), Color(0xFF1C1712)))
 
     /** The glow behind the play control. */
-    val accentGlow = Brush.radialGradient(listOf(Color(0x66FFB238), Color(0x00FFB238)))
+    val accentGlow = Brush.radialGradient(listOf(Color(0x55FFAA2E), Color(0x00FFAA2E)))
 }
 
 /** Party-proof sizes (BRIEF §6): touch targets well above the 48 dp minimum. */
@@ -60,8 +59,11 @@ object FortissimoSizes {
     val playButton = 96.dp
 }
 
-/** Readouts (ms, ppm, codes) in a monospaced face so digits don't jump as they change. */
+/** Readouts (ms, ppm) in sync details: monospaced so digits don't jump as they change. */
 val ReadoutFamily = FontFamily.Monospace
+
+/** Track titles and the party name, set like a record sleeve. */
+val SleeveFamily = FontFamily.Serif
 
 private val colorScheme =
     darkColorScheme(
@@ -87,19 +89,18 @@ private val base = Typography()
 
 private val typography =
     base.copy(
-        displaySmall = base.displaySmall.copy(fontWeight = FontWeight.Light, letterSpacing = 6.sp),
-        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Light, letterSpacing = 1.sp),
-        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.Medium, letterSpacing = 2.sp),
+        headlineMedium = base.headlineMedium.copy(fontFamily = SleeveFamily),
+        headlineSmall = base.headlineSmall.copy(fontFamily = SleeveFamily),
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.Medium),
-        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp),
     )
 
-/** Engraved panel legends: small, spaced capitals. */
+/** Section titles and small labels: quiet, sentence case. */
 val LegendStyle =
     TextStyle(
-        fontSize = 11.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 2.4.sp,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 0.2.sp,
         color = FortissimoColors.muted,
     )
 

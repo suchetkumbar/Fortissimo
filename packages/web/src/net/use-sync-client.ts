@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { browserWakeLockEnv, ScreenWakeLock } from '../app/wake-lock.ts';
 import { audioState, currentAudioContext } from '../audio/context.ts';
-import { WebPlayer } from '../audio/player.ts';
+import { WebPlayer, type PlayerStatus } from '../audio/player.ts';
 import { browserPrepareDeps, prepareTrack } from '../audio/prepare.ts';
 import {
   SyncClient,
@@ -99,6 +99,8 @@ export function wsUrl(location: Location): string {
 export interface SyncSession {
   readonly client: SyncClient | null;
   readonly wakeLock: ScreenWakeLock | null;
+  /** What this device's player is doing (is it making sound?). */
+  readonly playerStatus: PlayerStatus;
 }
 
 /**
@@ -141,8 +143,14 @@ export function useSyncClient(join: JoinParams | null): SyncSession {
         void context.resume().catch(() => undefined);
     };
     document.addEventListener('visibilitychange', onVisibility);
+    let lastStatus: PlayerStatus = 'idle';
     const ticker = window.setInterval(() => {
       tickPlayer(client, player);
+      const status = player.current?.status ?? 'idle';
+      if (status !== lastStatus) {
+        lastStatus = status;
+        rerender();
+      }
     }, PLAYER_TICK_MS);
     return () => {
       window.clearInterval(ticker);
@@ -155,5 +163,5 @@ export function useSyncClient(join: JoinParams | null): SyncSession {
     };
   }, [client, player, wakeLock]);
 
-  return { client, wakeLock };
+  return { client, wakeLock, playerStatus: player.current?.status ?? 'idle' };
 }

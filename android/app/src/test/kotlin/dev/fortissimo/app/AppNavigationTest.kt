@@ -18,7 +18,7 @@ class AppNavigationTest {
     @Test
     fun homeOffersHostJoinAndDeviceCheck() {
         compose.setContent { FortissimoApp() }
-        compose.onNodeWithText("FORTISSIMO").assertIsDisplayed()
+        compose.onNodeWithText("Fortissimo").assertIsDisplayed()
         compose.onNodeWithText("Host a party").assertIsDisplayed()
         compose.onNodeWithText("Join a party").assertIsDisplayed()
         compose.onNodeWithText("Check this device").assertIsDisplayed()

@@ -185,18 +185,48 @@ describe('WebPlayer', () => {
   it('waits for a track that is still being prepared, then joins it', () => {
     const { ctx, player, run, makeReady } = setup(0, true, false);
     run(5_000);
+    expect(player.status).toBe('idle');
     player.setEpoch(playing(SERVER_BASE + 6_000));
     run(8_000);
     expect(ctx.sources).toHaveLength(0);
+    expect(player.status).toBe('waitingForTrack');
     makeReady();
     run(8_250);
     expect(ctx.sources[0]?.started?.offset).toBeGreaterThan(2);
+    run(8_750);
+    expect(player.status).toBe('playing');
+  });
+
+  it('says a start in the future is scheduled, not playing', () => {
+    const { player, run } = setup();
+    run(5_000);
+    player.setEpoch(playing(SERVER_BASE + 9_000));
+    run(6_000);
+    expect(player.status).toBe('scheduled');
+    run(10_000);
+    expect(player.status).toBe('playing');
   });
 
   it('falls back to paired samples without getOutputTimestamp', () => {
     const { player, run } = setup(0, false);
     run(5_000);
     expect(player.presentSource).toBe('pairedSamples');
+  });
+
+  it('distrusts output timestamps that claim a frame was heard long ago, and still plays', () => {
+    const { ctx, player, run } = setup();
+    // a browser whose performanceTime runs on another origin: one minute behind performance.now()
+    ctx.getOutputTimestamp = () => {
+      const contextTime = Math.max(0, ctx.currentTime - 0.02);
+      return { contextTime, performanceTime: ctx.perfAtAudio(contextTime) + LATENCY_MS - 60_000 };
+    };
+    ctx.trueMs = 100_000; // the page has been open longer than the timestamps are off
+    run(110_000);
+    player.setEpoch(playing(SERVER_BASE + 111_000));
+    run(115_000);
+    expect(player.presentSource).toBe('pairedSamples');
+    expect(player.playing).toBe(true);
+    expect(player.positionErrorMs).not.toBeNull();
   });
 
   it('ignores stale epochs', () => {

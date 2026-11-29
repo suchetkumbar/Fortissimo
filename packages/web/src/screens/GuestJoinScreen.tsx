@@ -1,11 +1,14 @@
+import { applyMap, type PerfMs } from '@fortissimo/core';
 import { useState } from 'react';
 import { androidAppIntentUrl, isAndroid } from '../app/app-link.ts';
 import { defaultDeviceName } from '../app/device-name.ts';
 import { audioState, currentAudioContext, unlockAudio } from '../audio/context.ts';
+import type { PlayerStatus } from '../audio/player.ts';
 import { DebugOverlay } from '../debug/DebugOverlay.tsx';
 import { readFeatureEnv } from '../features/probes.ts';
 import type { JoinParams, SyncClient } from '../net/sync-client.ts';
 import { useSyncClient } from '../net/use-sync-client.ts';
+import { PulseStage, type StageSpeaker } from './PulseStage.tsx';
 
 /** e.g. "2 tracks ready", "Getting a track ready…"; null before the first track. */
 export function tracksText(client: SyncClient | null): string | null {
@@ -20,12 +23,39 @@ export function tracksText(client: SyncClient | null): string | null {
   return parts.join(' · ');
 }
 
-/** "Playing · Song" / "Paused · Song" (same wording as the Android app); null before anything played. */
-export function nowPlayingText(client: SyncClient | null): string | null {
+/** The current track's title, or null when nothing has played yet. */
+export function trackTitle(client: SyncClient | null): string | null {
   const epoch = client?.timeline ?? null;
   if (epoch === null) return null;
-  const title = client?.room?.queue.find((q) => q.trackId === epoch.trackId)?.title ?? 'a track';
-  return `${epoch.state === 'playing' ? 'Playing' : 'Paused'} · ${title}`;
+  return client?.room?.queue.find((q) => q.trackId === epoch.trackId)?.title ?? 'A track';
+}
+
+/** e.g. "Playing on 3 speakers" (same wording as the Android app). */
+export function playStateText(client: SyncClient | null): string {
+  const epoch = client?.timeline ?? null;
+  if (epoch === null) return 'Waiting for the host to play something';
+  if (epoch.state === 'paused') return 'Paused';
+  const n = Math.max(1, client?.room?.devices.filter((d) => d.connected).length ?? 0);
+  return `Playing on ${String(n)} ${n === 1 ? 'speaker' : 'speakers'}`;
+}
+
+/** Whether this device is making sound while the room plays; null when the room isn't playing. */
+export function playerStatusText(status: PlayerStatus, roomPlaying: boolean): string | null {
+  if (!roomPlaying) return null;
+  switch (status) {
+    case 'playing':
+      return 'This device is playing';
+    case 'scheduled':
+      return 'Starting…';
+    case 'waitingForTrack':
+      return 'Getting the song…';
+    case 'waitingForClock':
+      return 'Syncing the clock…';
+    case 'pastEnd':
+      return 'The song has ended';
+    case 'idle':
+      return 'Not playing on this device';
+  }
 }
 
 /** Plain status text (BRIEF §6), e.g. "In sync · ±0.2 ms". */
@@ -76,11 +106,38 @@ export function audioNotice(
   return null;
 }
 
+/**
+ * The dots on the stage: this device from what it knows first-hand; the others only as in the
+ * room or away, since device health goes to the host alone.
+ */
+export function stageSpeakers(
+  client: SyncClient | null,
+  status: PlayerStatus,
+  audio: ReturnType<typeof audioState> | null,
+): StageSpeaker[] {
+  const roomPlaying = client?.timeline?.state === 'playing';
+  const silent = audio === 'suspended' || audio === 'interrupted' || status === 'idle';
+  const self: StageSpeaker['state'] =
+    roomPlaying && silent
+      ? 'trouble'
+      : status === 'playing' || (!roomPlaying && (client?.estimate ?? null) !== null)
+        ? 'ok'
+        : 'pending';
+  const selfId = client?.status.phase === 'joined' ? client.status.welcome.deviceId : null;
+  const devices = client?.room?.devices ?? [];
+  if (devices.length === 0) return [{ self: true, state: self }];
+  return devices.map((d) =>
+    d.deviceId === selfId
+      ? { self: true, state: self }
+      : { self: false, state: d.connected ? 'known' : 'away' },
+  );
+}
+
 export function GuestJoinScreen(props: { roomToken: string }) {
   const [name, setName] = useState(() => defaultDeviceName(navigator.userAgent));
   const [join, setJoin] = useState<JoinParams | null>(null);
   const [showDebug, setShowDebug] = useState(false);
-  const { client, wakeLock } = useSyncClient(join);
+  const { client, wakeLock, playerStatus } = useSyncClient(join);
   const liveAudioState = currentAudioContext() === null ? null : audioState();
 
   const onJoin = (event: { preventDefault(): void }) => {
@@ -108,7 +165,9 @@ export function GuestJoinScreen(props: { roomToken: string }) {
     return (
       <main className="screen screen--center">
         <h1>Join the party</h1>
-        <p className="muted">Your device becomes one of the speakers.</p>
+        <p className="muted">
+          This device becomes one of the speakers and plays the music in sync with the others.
+        </p>
         <form className="join" onSubmit={onJoin}>
           <label className="field">
             <span>Name for this device</span>
@@ -140,52 +199,87 @@ export function GuestJoinScreen(props: { roomToken: string }) {
     );
   }
 
+  const title = trackTitle(client);
+  const roomPlaying = client?.timeline?.state === 'playing';
+  const deviceText = playerStatusText(playerStatus, roomPlaying);
+  const notice = audioNotice(liveAudioState, wakeLock?.state ?? null);
+  const tracks = tracksText(client);
   return (
     <main className="screen screen--center">
-      <h1>{client?.room?.code === undefined ? 'Joining…' : `Party ${client.room.code}`}</h1>
-      <p className="status" role="status" data-testid="sync-status">
-        {statusText(client)}
-      </p>
-      {nowPlayingText(client) !== null && (
+      <div className="party">
+        <h1 className="party__code">
+          {client?.room?.code === undefined ? 'Joining…' : `Party ${client.room.code}`}
+        </h1>
+        <PulseStage
+          speakers={stageSpeakers(client, playerStatus, liveAudioState)}
+          playing={roomPlaying}
+          serverNowMs={() => {
+            const map = client?.estimate?.map;
+            return map === undefined ? null : applyMap(map, performance.now() as PerfMs);
+          }}
+        />
         <p
-          className="status"
+          className={title === null ? 'track-title track-title--empty' : 'track-title'}
           data-testid="now-playing"
           data-epoch={JSON.stringify(client?.timeline ?? null)}
         >
-          {nowPlayingText(client)}
+          {title ?? 'Nothing playing'}
         </p>
-      )}
-      {audioNotice(liveAudioState, wakeLock?.state ?? null) !== null && (
-        <p className="status status--warn" role="alert" data-testid="audio-notice">
-          {audioNotice(liveAudioState, wakeLock?.state ?? null)}
+        <p
+          className={roomPlaying ? 'status status--accent' : 'status muted'}
+          data-testid="play-state"
+        >
+          {playStateText(client)}
         </p>
-      )}
-      {(liveAudioState === 'suspended' || liveAudioState === 'interrupted') && (
+        {deviceText !== null && (
+          <p
+            className={playerStatus === 'playing' ? 'status status--ok' : 'status status--warn'}
+            data-testid="device-status"
+          >
+            {deviceText}
+          </p>
+        )}
+        <p
+          className={
+            (client?.estimate ?? null) === null ? 'status muted small' : 'status status--ok small'
+          }
+          role="status"
+          data-testid="sync-status"
+        >
+          {statusText(client)}
+        </p>
+        {tracks !== null && (
+          <p className="status muted small" data-testid="tracks-status">
+            {tracks}
+          </p>
+        )}
+        {notice !== null && (
+          <p className="status status--warn" role="alert" data-testid="audio-notice">
+            {notice}
+          </p>
+        )}
+        {(liveAudioState === 'suspended' || liveAudioState === 'interrupted') && (
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              void currentAudioContext()?.resume();
+            }}
+          >
+            Resume audio
+          </button>
+        )}
         <button
           type="button"
-          className="button button--primary"
+          className="link-button"
           onClick={() => {
-            void currentAudioContext()?.resume();
+            setShowDebug((v) => !v);
           }}
         >
-          Resume audio
+          {showDebug ? 'Hide sync details' : 'Sync details'}
         </button>
-      )}
-      {tracksText(client) !== null && (
-        <p className="status" data-testid="tracks-status">
-          {tracksText(client)}
-        </p>
-      )}
-      <button
-        type="button"
-        className="button"
-        onClick={() => {
-          setShowDebug((v) => !v);
-        }}
-      >
-        {showDebug ? 'Hide details' : 'Show details'}
-      </button>
-      {showDebug && client !== null && <DebugOverlay client={client} />}
+        {showDebug && client !== null && <DebugOverlay client={client} />}
+      </div>
     </main>
   );
 }

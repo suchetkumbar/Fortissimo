@@ -89,7 +89,8 @@ test.describe('a party: one host, three guests', () => {
       host.hostAction({ kind: 'play', trackId: track.trackId });
       const epoch = (await host.waitFor('timeline', (m) => m.epoch.state === 'playing')).epoch;
       for (const page of pages) {
-        await expect(page.getByTestId('now-playing')).toHaveText('Playing · Party Noise');
+        await expect(page.getByTestId('now-playing')).toHaveText('Party Noise');
+        await expect(page.getByTestId('play-state')).toHaveText(/^Playing on \d speakers?$/);
         expect(await epochOn(page)).toEqual(epoch);
       }
 
@@ -97,7 +98,7 @@ test.describe('a party: one host, three guests', () => {
       const late = await contexts[0]?.newPage();
       if (late === undefined) throw new Error('no context');
       await joinAsGuest(late, created.joinPath, 'Late guest');
-      await expect(late.getByTestId('now-playing')).toHaveText('Playing · Party Noise');
+      await expect(late.getByTestId('now-playing')).toHaveText('Party Noise');
       expect(await epochOn(late)).toEqual(epoch);
       expect(host.invalidFrames).toEqual([]);
     } finally {

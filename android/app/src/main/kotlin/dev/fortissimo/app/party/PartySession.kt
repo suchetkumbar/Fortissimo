@@ -124,20 +124,6 @@ interface PartySession {
     fun uploadTrack(upload: TrackUpload): UploadResult
 }
 
-/** "Playing · Song" / "Paused · Song"; null before anything played. */
-fun nowPlayingText(state: PartyState): String? {
-    val epoch = state.timeline ?: return null
-    val title =
-        state.room
-            ?.queue
-            ?.firstOrNull { it.trackId == epoch.trackId }
-            ?.title ?: "a track"
-    return when (epoch) {
-        is TimelineEpoch.Playing -> "Playing · $title"
-        is TimelineEpoch.Paused -> "Paused · $title"
-    }
-}
-
 /** e.g. "2 tracks ready", "Getting a track ready…"; null before the first track (same wording as web). */
 fun tracksText(state: PartyState): String? {
     val tracks = state.tracks.values

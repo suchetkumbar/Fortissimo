@@ -42,7 +42,7 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
-/** A brushed-metal panel with an engraved legend, like a section of a hi-fi front plate. */
+/** A softly lit card with an optional title: used sparingly (invite, sync details). */
 @Composable
 fun Panel(
     legend: String?,
@@ -63,7 +63,7 @@ fun Panel(
     ) {
         if (legend != null || trailing != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                legend?.let { Text(it.uppercase(Locale.ROOT), style = LegendStyle, modifier = Modifier.weight(1f)) }
+                legend?.let { Text(it, style = LegendStyle, modifier = Modifier.weight(1f)) }
                 trailing?.invoke()
             }
         }
@@ -137,7 +137,7 @@ fun SyncMeter(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier.fillMaxWidth().semantics { contentDescription = "$label: $reading" },
     ) {
-        legend?.let { Text(it.uppercase(Locale.ROOT), style = LegendStyle, modifier = Modifier.width(52.dp)) }
+        legend?.let { Text(it, style = LegendStyle, modifier = Modifier.width(64.dp)) }
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
             for (i in 0 until METER_SEGMENTS) {
                 Box(
@@ -167,7 +167,7 @@ fun studioSliderColors(): SliderColors =
         disabledInactiveTrackColor = FortissimoColors.ledOff,
     )
 
-/** The big round transport control: amber, glowing, with the word under the symbol. */
+/** The big round transport control: amber and glowing; the symbol says what a tap does. */
 @Composable
 fun PlayButton(
     playing: Boolean,
@@ -226,11 +226,10 @@ fun PlayButton(
                 }
             }
         }
-        Text(label.uppercase(Locale.ROOT), style = LegendStyle.copy(color = FortissimoColors.foreground))
     }
 }
 
-/** The name, set like a model badge, with the dynamics mark. */
+/** The dynamics mark over the name, set like a record label. */
 @Composable
 fun Wordmark(modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
@@ -242,7 +241,7 @@ fun Wordmark(modifier: Modifier = Modifier) {
             fontSize = 64.sp,
             color = FortissimoColors.accent,
         )
-        Text("FORTISSIMO", fontSize = 28.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
+        Text("Fortissimo", fontFamily = SleeveFamily, fontSize = 34.sp)
         Spacer(Modifier.height(6.dp))
         Box(Modifier.width(48.dp).height(2.dp).background(FortissimoColors.accent))
     }

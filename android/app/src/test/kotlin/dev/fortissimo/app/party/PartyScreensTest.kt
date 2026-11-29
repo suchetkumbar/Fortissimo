@@ -216,6 +216,8 @@ class PartyScreensTest {
                 room = RoomSnapshot("K7QX2", "dev_00000001", listOf(guest), emptyList()),
             )
         compose.waitUntil { compose.onAllNodesWithText("Kitchen phone").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("In sync").assertExists() // idle, so suspended audio is fine
+        compose.onNodeWithText("Kitchen phone").performScrollTo().performClick()
         compose.onNodeWithText("±0.10 ms · RTT 5.2 ms · 1 s ago").assertExists()
 
         compose.onNodeWithText("End the party").performScrollTo().performClick()
@@ -255,7 +257,7 @@ class PartyScreensTest {
                 )
             }
         }
-        compose.onNodeWithText("Add tracks").performScrollTo().performClick()
+        compose.onNodeWithText("Add songs from this phone").performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText("Couldn't add", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
@@ -288,11 +290,11 @@ class PartyScreensTest {
         compose.waitUntil {
             compose
                 .onAllNodesWithText(
-                    "3:05 · 1 of 2 devices ready",
+                    "3:05 · 1 of 2 speakers ready",
                 ).fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        compose.onNodeWithText("QUEUE (1)").assertExists()
+        compose.onNodeWithText("Song").assertExists()
     }
 
     @Test
@@ -357,7 +359,8 @@ class PartyScreensTest {
 
         session.state.value =
             session.state.value.copy(timeline = TimelineEpoch.Playing(1, track, 1.8e12, 0.0))
-        compose.waitUntil { compose.onAllNodesWithText("Playing · Song").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil { compose.onAllNodesWithText("Playing on 1 speaker").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("now-playing").assertTextEquals("Song")
         compose.onNodeWithContentDescription("Pause").performScrollTo().performClick()
         compose.onNodeWithText("Skip").performScrollTo().performClick()
         assertEquals(listOf(HostAction.Pause, HostAction.Skip), session.actions.drop(2))
@@ -393,6 +396,8 @@ class PartyScreensTest {
         session.state.value =
             session.state.value.copy(room = RoomSnapshot("K7QX2", "dev_00000001", listOf(guest), emptyList()))
         hostScreen(session)
+        compose.onNodeWithText("Interrupted by a call or another app").assertExists()
+        compose.onNodeWithText("Kitchen phone").performScrollTo().performClick()
         compose
             .onNodeWithText("+0.4 ms from the timeline · audio interrupted (call or another app) · screen off")
             .assertExists()
@@ -457,7 +462,7 @@ class PartyScreensTest {
         compose
             .onNodeWithTag("audio-focus")
             .assertTextEquals("Another app is playing sound. Tap Play here to rejoin the music.")
-        compose.onNodeWithText("Play here").performClick()
+        compose.onNodeWithText("Play here").performScrollTo().performClick()
         assertEquals(1, session.reclaims)
 
         session.state.value = session.state.value.copy(audioFocus = AudioFocus.TransientLoss)

@@ -41,7 +41,7 @@ test.describe('web guest join (fallback client)', () => {
       );
       expect(state.room.devices).toHaveLength(2);
 
-      await page.getByRole('button', { name: 'Show details' }).click();
+      await page.getByRole('button', { name: 'Sync details' }).click();
       await expect(page.locator('[data-field="Clock offset"]')).toHaveText(/^-?\d+\.\d{3} ms$/);
       await expect(page.locator('[data-field="Invalid frames"]')).toHaveText('0');
       expect(host.invalidFrames).toEqual([]);

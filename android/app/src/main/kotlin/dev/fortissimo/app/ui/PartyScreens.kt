@@ -1,5 +1,8 @@
 package dev.fortissimo.app.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +13,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -32,11 +37,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.fortissimo.app.devicecheck.ClockProbe
@@ -47,7 +54,6 @@ import dev.fortissimo.app.party.TrackUpload
 import dev.fortissimo.app.party.UploadResult
 import dev.fortissimo.app.party.audioFocusText
 import dev.fortissimo.app.party.connectionProblem
-import dev.fortissimo.app.party.nowPlayingText
 import dev.fortissimo.app.party.statusText
 import dev.fortissimo.app.party.tracksText
 import dev.fortissimo.core.playback.positionAt
@@ -66,6 +72,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.abs
 
 @Composable
 private fun ScreenColumn(content: @Composable () -> Unit) {
@@ -76,7 +83,7 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
                 .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(FortissimoSizes.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) { content() }
 }
 
@@ -85,55 +92,161 @@ private fun Back(onBack: () -> Unit) {
     TextButton(onClick = onBack, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) { Text("← Back") }
 }
 
-/** Shared by guests and the host once in a room: status, details overlay, leave. */
 @Composable
-private fun InParty(
-    state: PartyState,
-    clockProbe: ClockProbe,
-    leaveLabel: String,
-    onLeave: () -> Unit,
-    onReclaimAudio: () -> Unit,
+private fun SectionTitle(
+    text: String,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
-    var details by rememberSaveable { mutableStateOf(false) }
-    val joined = state.estimate != null
-    Panel(
-        legend = "Sync",
-        trailing = { Led(lit = joined, color = if (joined) FortissimoColors.ok else FortissimoColors.warn) },
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        trailing?.invoke()
+    }
+}
+
+/** This phone's own state for its dot on the stage, from what it knows first-hand. */
+private fun selfState(state: PartyState): SpeakerState =
+    when {
+        state.estimate == null -> SpeakerState.Joining
+        state.audioFocus == AudioFocus.Lost || state.audioFocus == AudioFocus.TransientLoss -> SpeakerState.Trouble
+        state.positionErrorMs?.let { abs(it) > OUT_OF_STEP_MS } == true -> SpeakerState.Trouble
+        else -> SpeakerState.InSync
+    }
+
+/** e.g. "Playing on 3 speakers"; for a room with nothing on, what happens next. */
+internal fun playStateText(
+    state: PartyState,
+    asHost: Boolean,
+): String {
+    val speakers =
+        state.room
+            ?.devices
+            .orEmpty()
+            .count { it.connected }
+            .coerceAtLeast(1)
+    return when (state.timeline) {
+        is TimelineEpoch.Playing -> "Playing on $speakers ${if (speakers == 1) "speaker" else "speakers"}"
+        is TimelineEpoch.Paused -> "Paused"
+        null -> if (asHost) "Add songs, or run the sync test" else "Waiting for the host to play something"
+    }
+}
+
+/**
+ * The top of every party screen: the room as a speaker (see [PulseStage]), what's playing, whether
+ * this phone is in sync, and, for the host, the transport.
+ */
+@Composable
+private fun NowPlaying(
+    state: PartyState,
+    asHost: Boolean,
+    onReclaimAudio: () -> Unit,
+    transport: @Composable () -> Unit = {},
+) {
+    val epoch = state.timeline
+    val title =
+        epoch?.let { e ->
+            state.room
+                ?.queue
+                ?.firstOrNull { it.trackId == e.trackId }
+                ?.title
+        }
+    val roomPlaying = epoch is TimelineEpoch.Playing
+    val selfId = state.welcome?.deviceId
+    val devices = state.room?.devices.orEmpty()
+    val speakers =
+        devices
+            .map { d ->
+                val self = d.deviceId == selfId
+                StageSpeaker(self, if (self) selfState(state) else speakerState(d, roomPlaying, epoch?.trackId))
+            }.ifEmpty { listOf(StageSpeaker(self = true, state = selfState(state))) }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth(),
     ) {
+        PulseStage(
+            speakers,
+            playing = roomPlaying && state.estimate != null,
+            serverNowMs = { state.estimate?.map?.apply(System.nanoTime() / 1e6) },
+            modifier = Modifier.widthIn(max = 280.dp).padding(horizontal = 24.dp),
+        )
+        Text(
+            title ?: "Nothing playing",
+            style = MaterialTheme.typography.headlineMedium,
+            color = if (title != null) FortissimoColors.foreground else FortissimoColors.muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("now-playing"),
+        )
+        Text(
+            playStateText(state, asHost),
+            color = if (roomPlaying) FortissimoColors.accent else FortissimoColors.muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("play-state"),
+        )
         Text(
             statusText(state),
-            style = MaterialTheme.typography.titleMedium,
+            color = if (state.estimate != null) FortissimoColors.ok else FortissimoColors.muted,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
             modifier = Modifier.testTag("sync-status"),
         )
-        SyncMeter(state.estimate?.let { 2 * it.offsetUncertaintyMs }, label = "Clock", legend = "Clock")
-        if (state.playing) SyncMeter(state.positionErrorMs, label = "Playback", legend = "Play")
-        nowPlayingText(state)?.let {
+        tracksText(state)?.let {
             Text(
                 it,
-                style = MaterialTheme.typography.titleMedium,
-                color = FortissimoColors.accent,
-                modifier = Modifier.testTag("now-playing"),
+                color = FortissimoColors.muted,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("tracks-status"),
             )
         }
-        tracksText(state)?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("tracks-status"))
-        }
         audioFocusText(state)?.let {
-            Text(it, color = FortissimoColors.warn, modifier = Modifier.testTag("audio-focus"))
+            Text(
+                it,
+                color = FortissimoColors.warn,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("audio-focus"),
+            )
             if (state.audioFocus == AudioFocus.Lost) {
                 Button(onClick = onReclaimAudio, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
                     Text("Play here")
                 }
             }
         }
-        TextButton(onClick = { details = !details }, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
-            Text(if (details) "Hide details" else "Show details")
+        transport()
+    }
+}
+
+/** Clock and playback meters and the raw numbers, for testing on real phones (BRIEF §6). */
+@Composable
+private fun SyncDetails(
+    state: PartyState,
+    clockProbe: ClockProbe,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
+        Text(if (open) "Hide sync details" else "Sync details")
+    }
+    if (open) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SyncMeter(state.estimate?.let { 2 * it.offsetUncertaintyMs }, label = "Clock", legend = "Clock")
+            if (state.playing) SyncMeter(state.positionErrorMs, label = "Playback", legend = "Playback")
+            SyncOverlay(state, clockProbe)
         }
-        if (details) SyncOverlay(state, clockProbe)
     }
+}
+
+@Composable
+private fun LeaveButton(
+    label: String,
+    onLeave: () -> Unit,
+) {
     OutlinedButton(onClick = onLeave, modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget)) {
-        Text(leaveLabel)
+        Text(label)
     }
+}
+
+@Composable
+private fun PartyTitle(code: String?) {
+    Text(code?.let { "Party $it" } ?: "Joining…", style = MaterialTheme.typography.headlineSmall)
 }
 
 @Composable
@@ -158,39 +271,37 @@ fun JoinScreen(
         Back(onBack)
         if (state.target == null) {
             Text("Join a party", style = MaterialTheme.typography.headlineMedium)
-            Panel(legend = "Party link") {
-                Text(
-                    "Scan the host's QR code with your camera and tap \"Open in the Fortissimo app\", or paste the party link here.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = link,
-                    onValueChange = { link = it },
-                    label = { Text("Party link") },
-                    isError = link.isNotBlank() && target == null,
-                    supportingText = { joinLinkProblem(link)?.let { Text(it) } },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40) },
-                    label = { Text("Name for this phone") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Button(
-                    onClick = join,
-                    enabled = target != null,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-                ) { Text("Join", style = MaterialTheme.typography.headlineSmall) }
-            }
-        } else {
             Text(
-                state.room?.code?.let { "Party $it" } ?: "Joining…",
-                style = MaterialTheme.typography.headlineMedium,
+                "This phone becomes one of the party's speakers. Scan the host's QR code with your camera and tap " +
+                    "\"Open in the Fortissimo app\", or paste the party link here.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            InParty(state, clockProbe, "Leave the party", session::leave, session::reclaimAudio)
+            OutlinedTextField(
+                value = link,
+                onValueChange = { link = it },
+                label = { Text("Party link") },
+                isError = link.isNotBlank() && target == null,
+                supportingText = { joinLinkProblem(link)?.let { Text(it) } },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(40) },
+                label = { Text("Name for this phone") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = join,
+                enabled = target != null,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+            ) { Text("Join", fontSize = 20.sp) }
+        } else {
+            PartyTitle(state.room?.code)
+            NowPlaying(state, asHost = false, onReclaimAudio = session::reclaimAudio)
+            SyncDetails(state, clockProbe)
+            LeaveButton("Leave the party", session::leave)
         }
     }
 }
@@ -213,6 +324,7 @@ fun HostScreen(
     var code by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var inviteOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val origin = normalizeServerAddress(server)
     val create =
@@ -241,45 +353,31 @@ fun HostScreen(
         Back(onBack)
         if (!hosting) {
             Text("Host a party", style = MaterialTheme.typography.headlineMedium)
-            Panel(legend = "Server") {
-                Text(
-                    "Start the Fortissimo server on a laptop on this Wi-Fi (pnpm dev) and enter the address " +
-                        "it prints, e.g. 192.168.1.23:5173.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = server,
-                    onValueChange = { server = it },
-                    label = { Text("Server address") },
-                    isError = server.isNotBlank() && origin == null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Button(
-                    onClick = create,
-                    enabled = origin != null && !creating,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
-                ) { Text(if (creating) "Creating…" else "Create party") }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
+            Text(
+                "Start the Fortissimo server on a laptop on this Wi-Fi (pnpm dev) and enter the address " +
+                    "it prints, e.g. 192.168.1.23:5173.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = server,
+                onValueChange = { server = it },
+                label = { Text("Server address") },
+                isError = server.isNotBlank() && origin == null,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = create,
+                enabled = origin != null && !creating,
+                modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
+            ) { Text(if (creating) "Creating…" else "Create party") }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         } else {
-            val target = state.target
-            val roomCode = state.room?.code ?: code
-            Text(roomCode?.let { "Party $it" } ?: "Starting…", style = MaterialTheme.typography.headlineMedium)
-            if (target != null) {
-                Panel(legend = "Invite") {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                        QrCode(target.webLink(), size = 220.dp)
-                        Text(
-                            target.webLink(),
-                            fontFamily = ReadoutFamily,
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 10.dp),
-                        )
-                    }
-                }
-            }
+            val devices = state.room?.devices.orEmpty()
+            val guests = devices.count { it.role != Role.Host }
+            PartyTitle(state.room?.code ?: code)
+            val link = state.target?.webLink()
+            if (link != null && (guests == 0 || inviteOpen)) Invite(link)
             val pickTracks =
                 trackPicker { uploads ->
                     if (uploads.isEmpty()) return@trackPicker
@@ -293,37 +391,93 @@ fun HostScreen(
                         }
                         uploadStatus =
                             if (failures.isEmpty()) {
-                                "Added ${uploads.size} ${if (uploads.size == 1) "track" else "tracks"}"
+                                "Added ${uploads.size} ${if (uploads.size == 1) "song" else "songs"}"
                             } else {
                                 "Couldn't add " + failures.joinToString("; ")
                             }
                         uploading = false
                     }
                 }
-            Transport(state, session::hostAction)
-            Panel(legend = "Music") {
-                OutlinedButton(
-                    onClick = pickTracks,
-                    enabled = !uploading,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
-                ) { Text(if (uploading) "Adding tracks…" else "Add tracks") }
-                uploadStatus?.let {
-                    Text(
-                        it,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("upload-status"),
-                    )
-                }
-                TrackQueue(state.room?.queue.orEmpty(), state.room?.devices.orEmpty(), state.timeline, onPlay = {
-                    session.hostAction(HostAction.Play(trackId = it))
-                })
-                SyncTestButton(state, session::hostAction)
+            NowPlaying(state, asHost = true, onReclaimAudio = session::reclaimAudio) {
+                Transport(state, session::hostAction)
             }
-            DeviceList(state.room?.devices.orEmpty(), session::hostAction)
-            InParty(state, clockProbe, "End the party", {
+
+            SectionTitle("Music")
+            TrackQueue(state.room?.queue.orEmpty(), devices, state.timeline, onPlay = {
+                session.hostAction(HostAction.Play(trackId = it))
+            })
+            uploadStatus?.let {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("upload-status"),
+                )
+            }
+            val addLabel = if (uploading) "Adding songs…" else "Add songs from this phone"
+            val addModifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget)
+            if (state.room?.queue.isNullOrEmpty()) {
+                Button(onClick = pickTracks, enabled = !uploading, modifier = addModifier) { Text(addLabel) }
+            } else {
+                OutlinedButton(onClick = pickTracks, enabled = !uploading, modifier = addModifier) { Text(addLabel) }
+            }
+            SyncTestButton(state, session::hostAction)
+
+            SectionTitle("Speakers (${devices.size})") {
+                if (guests > 0) {
+                    TextButton(onClick = { inviteOpen = !inviteOpen }) {
+                        Text(if (inviteOpen) "Hide invite" else "Invite")
+                    }
+                }
+            }
+            if (guests == 0) {
+                Text(
+                    "Only this phone is playing. Open the invite link on a laptop or another phone to add it " +
+                        "as a speaker; running the server doesn't make the laptop play.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            for (d in devices) SpeakerRow(d, state.timeline, session::hostAction)
+
+            SyncDetails(state, clockProbe)
+            LeaveButton("End the party") {
                 session.hostAction(HostAction.CloseRoom)
                 session.leave()
-            }, session::reclaimAudio)
+            }
+        }
+    }
+}
+
+/** The QR code and link that turn another phone or a laptop into a speaker. */
+@Composable
+private fun Invite(link: String) {
+    val context = LocalContext.current
+    var copied by remember(link) { mutableStateOf(false) }
+    Panel(legend = null) {
+        Text("Invite speakers", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "Every phone or laptop that opens this link plays the music in sync. Scan the code with a phone's " +
+                "camera, or open the link in a browser on the laptop.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            QrCode(link, size = 200.dp)
+            Text(
+                link,
+                fontFamily = ReadoutFamily,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+            TextButton(
+                onClick = {
+                    context
+                        .getSystemService(ClipboardManager::class.java)
+                        ?.setPrimaryClip(ClipData.newPlainText("Party link", link))
+                    copied = true
+                },
+                modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
+            ) { Text(if (copied) "Link copied" else "Copy link") }
         }
     }
 }
@@ -336,25 +490,22 @@ private fun Transport(
 ) {
     if (state.room?.queue.isNullOrEmpty()) return
     val playing = state.timeline is TimelineEpoch.Playing
-    Panel(legend = "Transport") {
-        SeekBar(state, onAction)
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Spacer(Modifier.width(FortissimoSizes.touchTarget * 1.6f))
-            PlayButton(playing, onClick = { onAction(if (playing) HostAction.Pause else HostAction.Play()) })
-            OutlinedButton(
-                onClick = { onAction(HostAction.Skip) },
-                enabled = state.timeline != null,
-                modifier =
-                    Modifier
-                        .heightIn(
-                            min = FortissimoSizes.touchTarget,
-                        ).width(FortissimoSizes.touchTarget * 1.6f),
-            ) { Text("Skip") }
-        }
+    SeekBar(state, onAction)
+    Row(
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Spacer(Modifier.width(FortissimoSizes.touchTarget * 1.6f))
+        PlayButton(playing, onClick = { onAction(if (playing) HostAction.Pause else HostAction.Play()) })
+        TextButton(
+            onClick = { onAction(HostAction.Skip) },
+            enabled = state.timeline != null,
+            modifier =
+                Modifier
+                    .heightIn(min = FortissimoSizes.touchTarget)
+                    .width(FortissimoSizes.touchTarget * 1.6f),
+        ) { Text("Skip") }
     }
 }
 
@@ -412,13 +563,14 @@ private fun SeekBar(
             colors = studioSliderColors(),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Position in the track" },
         )
-        Text(
-            "${clock(slider.value * durationSec)} / ${clock(durationSec)}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = ReadoutFamily,
-            fontSize = 13.sp,
-            modifier = Modifier.testTag("position"),
-        )
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "${clock(slider.value * durationSec)} / ${clock(durationSec)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                modifier = Modifier.testTag("position"),
+            )
+        }
     }
 }
 
@@ -448,26 +600,20 @@ private fun TrackQueue(
     timeline: TimelineEpoch?,
     onPlay: (String) -> Unit,
 ) {
-    if (queue.isEmpty()) return
-    Text("Queue (${queue.size})".uppercase(Locale.ROOT), style = LegendStyle)
     val connected = devices.filter { it.connected }
     for (entry in queue) {
         val ready = connected.count { entry.trackId in it.readyTrackIds }
-        val seconds = entry.durationSec.toInt()
         val current = timeline?.trackId == entry.trackId
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Led(lit = current, color = FortissimoColors.accent)
-            Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
-                Text(entry.title, color = if (current) FortissimoColors.accent else Color.Unspecified)
+            Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp, horizontal = 4.dp)) {
                 Text(
-                    String.format(
-                        Locale.ROOT,
-                        "%d:%02d · %d of %d devices ready",
-                        seconds / 60,
-                        seconds % 60,
-                        ready,
-                        connected.size,
-                    ),
+                    entry.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (current) FortissimoColors.accent else Color.Unspecified,
+                )
+                Text(
+                    "${clock(entry.durationSec)} · $ready of ${connected.size} speakers ready",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                 )
@@ -485,75 +631,70 @@ private fun TrackQueue(
     }
 }
 
-/** Each device with live health, and its volume and mute (BRIEF Phase 1 host controls). */
+/** One speaker: how it's doing at a glance, its volume and mute, and its numbers on a tap. */
 @Composable
-private fun DeviceList(
-    devices: List<RoomDevice>,
+private fun SpeakerRow(
+    d: RoomDevice,
+    timeline: TimelineEpoch?,
     onAction: (HostAction) -> Unit,
 ) {
-    Panel(legend = "Devices (${devices.size})") {
-        for (d in devices) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("device-${d.deviceId}"),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    Led(
-                        lit = d.connected,
-                        color = if (d.connected) FortissimoColors.ok else FortissimoColors.warn,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        val suffix = if (d.role == Role.Host) " (host)" else ""
-                        Text(d.name + suffix, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            healthText(d),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontFamily = ReadoutFamily,
-                            fontSize = 12.sp,
-                        )
-                        playbackHealthText(d)?.let {
-                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                        }
-                    }
+    var open by rememberSaveable(d.deviceId) { mutableStateOf(false) }
+    val roomPlaying = timeline is TimelineEpoch.Playing
+    val speaker = speakerState(d, roomPlaying, timeline?.trackId)
+    val color =
+        when (speaker) {
+            SpeakerState.InSync -> FortissimoColors.ok
+            SpeakerState.Joining -> FortissimoColors.muted
+            SpeakerState.Trouble -> FortissimoColors.fail
+            SpeakerState.Away -> FortissimoColors.warn
+        }
+    Column(modifier = Modifier.fillMaxWidth().testTag("device-${d.deviceId}")) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClickLabel = if (open) "Hide details" else "Show details") { open = !open }
+                    .heightIn(min = FortissimoSizes.touchTarget),
+        ) {
+            Led(lit = speaker != SpeakerState.Away, color = color)
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                Text(d.name + if (d.role == Role.Host) " (host)" else "", style = MaterialTheme.typography.titleMedium)
+                Text(speakerStatusText(d, roomPlaying, timeline?.trackId), color = color, fontSize = 13.sp)
+            }
+            Text(if (open) "▴" else "▾", color = FortissimoColors.muted, modifier = Modifier.padding(end = 8.dp))
+        }
+        d.params?.let { params ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                // follows the server's value; a drag shows locally until the host lets go
+                val slider = remember(d.deviceId, params.gain) { SliderState(params.gain.toFloat().coerceIn(0f, 1f)) }
+                Slider(
+                    state = slider,
+                    onValueChange = { slider.value = it },
+                    onValueChangeFinished = {
+                        onAction(HostAction.SetDeviceParams(d.deviceId, gain = slider.value.toDouble()))
+                    },
+                    enabled = !params.muted,
+                    colors = studioSliderColors(),
+                    modifier = Modifier.weight(1f).semantics { contentDescription = "Volume for ${d.name}" },
+                )
+                TextButton(
+                    onClick = { onAction(HostAction.SetDeviceParams(d.deviceId, muted = !params.muted)) },
+                    modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
+                ) {
                     Text(
-                        if (d.connected) "connected" else "away",
-                        modifier = Modifier.padding(top = 6.dp),
-                        style =
-                            LegendStyle.copy(
-                                color = if (d.connected) FortissimoColors.ok else FortissimoColors.warn,
-                            ),
+                        if (params.muted) "Unmute" else "Mute",
+                        color = if (params.muted) FortissimoColors.fail else FortissimoColors.accent,
                     )
                 }
-                d.health?.positionErrorMs?.let { SyncMeter(it, label = "${d.name} playback", legend = "Play") }
-                val params = d.params ?: return@Column
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    // follows the server's value; a drag shows locally until the host lets go
-                    val slider =
-                        remember(d.deviceId, params.gain) { SliderState(params.gain.toFloat().coerceIn(0f, 1f)) }
-                    Slider(
-                        state = slider,
-                        onValueChange = { slider.value = it },
-                        onValueChangeFinished = {
-                            onAction(HostAction.SetDeviceParams(d.deviceId, gain = slider.value.toDouble()))
-                        },
-                        enabled = !params.muted,
-                        colors = studioSliderColors(),
-                        modifier =
-                            Modifier.weight(1f).semantics {
-                                contentDescription = "Volume for ${d.name}"
-                            },
-                    )
-                    TextButton(
-                        onClick = { onAction(HostAction.SetDeviceParams(d.deviceId, muted = !params.muted)) },
-                        modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
-                    ) {
-                        Text(
-                            if (params.muted) "Unmute" else "Mute",
-                            color = if (params.muted) FortissimoColors.fail else FortissimoColors.accent,
-                        )
-                    }
-                }
+            }
+        }
+        if (open) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(start = 24.dp)) {
+                Text(healthText(d), color = FortissimoColors.muted, fontFamily = ReadoutFamily, fontSize = 12.sp)
+                playbackHealthText(d)?.let { Text(it, color = FortissimoColors.muted, fontSize = 12.sp) }
+                d.health?.positionErrorMs?.let { SyncMeter(it, label = "${d.name} playback", legend = "Playback") }
             }
         }
     }
