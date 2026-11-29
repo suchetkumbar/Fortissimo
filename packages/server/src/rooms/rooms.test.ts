@@ -203,6 +203,35 @@ describe('Room', () => {
     });
     expect(hostView.hostDeviceId).toBe(host.device.deviceId);
     expect(room.snapshot('guest').devices.every((d) => d.health === null)).toBe(true);
+    expect(guestRow?.params).toEqual({ gain: 1, muted: false, correctionMs: 0 });
+    expect(room.snapshot('guest').devices.every((d) => d.params === null)).toBe(true);
+  });
+
+  it('tracks readiness per track, so the host can count devices ready for each', () => {
+    const { registry } = setup();
+    const { room } = registry.create();
+    const joined = room.join({ deviceName: 'Phone', capabilities: caps });
+    if (!joined.ok) throw new Error('join failed');
+    const id = joined.device.deviceId;
+    const track = (n: string) => ({
+      trackId: n.repeat(64),
+      title: n,
+      durationSec: 1,
+      dir: '/x',
+      files: { wav: { sha256: n.repeat(64), bytes: 1 }, flac: { sha256: n.repeat(64), bytes: 1 } },
+      excerpt: { offsetSec: 0, durationSec: 0.5 },
+    });
+    room.addTrack(track('a'));
+    room.addTrack(track('b'));
+    room.setReady(id, 'a'.repeat(64), true);
+    room.setReady(id, 'b'.repeat(64), true);
+    room.setReady(id, 'c'.repeat(64), true); // not in the queue: ignored
+    expect(room.snapshot('guest').devices[0]?.readyTrackIds).toEqual([
+      'a'.repeat(64),
+      'b'.repeat(64),
+    ]);
+    room.setReady(id, 'a'.repeat(64), false);
+    expect(room.snapshot('guest').devices[0]?.readyTrackIds).toEqual(['b'.repeat(64)]);
   });
 
   it('renames devices', () => {

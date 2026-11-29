@@ -1,11 +1,14 @@
 import {
   ClockSyncEstimator,
+  isTerminalClose,
   ntpSample,
   parseServerMessage,
   perfMs,
   PingScheduler,
   PROTOCOL_VERSION,
+  reconnectDelayMs,
   serverMs,
+  STALE_CONNECTION_MS,
   type Capabilities,
   type ClientMessage,
   type ClockEstimate,
@@ -48,6 +51,8 @@ export interface SyncClientDeps {
   readonly prepare?: (message: Of<'prepare'>) => Promise<PreparedTrack>;
   /** What the player reports about itself (ARCHITECTURE §4.3, §4.6); omit before playback exists. */
   readonly playbackReport?: () => PlaybackReport;
+  /** Uniform [0, 1) for reconnect jitter; Math.random by default. */
+  readonly random?: () => number;
 }
 
 export interface PlaybackReport {
@@ -72,11 +77,15 @@ export interface JoinParams {
 export type SyncStatus =
   | { readonly phase: 'connecting' }
   | { readonly phase: 'joined'; readonly welcome: Of<'welcome'> }
+  /** The connection dropped after joining; retrying with backoff (playback carries on meanwhile). */
+  | { readonly phase: 'reconnecting'; readonly attempt: number }
   | { readonly phase: 'error'; readonly code: ErrorCode; readonly message: string }
   | { readonly phase: 'closed'; readonly code: number; readonly reason: string };
 
 const REPORT_INTERVAL_MS = 2_000;
 const OPEN = 1;
+/** Close code this client uses when it abandons a socket that went silent. */
+const STALE_CLOSE = 4100;
 
 /**
  * The web guest's connection: join, clock sync with the core cadence and estimator, periodic
@@ -97,6 +106,10 @@ export class SyncClient {
   readonly #tracks = new Map<string, TrackPreparation>();
   #timeline: TimelineEpoch | null = null;
   #params: DeviceParams = { gain: 1, muted: false, correctionMs: 0 };
+  #lastServerMessageMs = 0;
+  #joinedOnce = false;
+  #attempt = 0;
+  #reconnectTimer: number | null = null;
 
   constructor(deps: SyncClientDeps, join: JoinParams) {
     this.#deps = deps;
@@ -144,15 +157,56 @@ export class SyncClient {
   }
 
   start(): void {
+    this.#connect();
+  }
+
+  /** Call after a discontinuity (page shown again after suspension) to re-converge fast. */
+  resync(): void {
+    if (this.#status.phase === 'reconnecting') {
+      this.reconnectNow();
+      return;
+    }
+    this.#scheduler.burst(this.#deps.now());
+    this.#armPing();
+  }
+
+  /**
+   * The network changed or the page came back: if a retry is pending, try now; if the socket has
+   * gone quiet, drop it and reconnect.
+   */
+  reconnectNow(): void {
+    if (this.#stopped) return;
+    if (this.#status.phase === 'reconnecting') {
+      if (this.#reconnectTimer !== null) this.#deps.clearTimer(this.#reconnectTimer);
+      this.#reconnectTimer = null;
+      this.#connect();
+    } else if (this.#status.phase === 'joined' && this.#isStale()) {
+      this.#abandonSocket();
+    }
+  }
+
+  stop(): void {
+    this.#stopped = true;
+    this.#stopTimers();
+    if (this.#reconnectTimer !== null) this.#deps.clearTimer(this.#reconnectTimer);
+    this.#reconnectTimer = null;
+    this.#socket?.close(1000, 'left');
+  }
+
+  #connect(): void {
     const socket = this.#deps.createSocket(this.#deps.url);
     this.#socket = socket;
     socket.onopen = () => {
+      if (socket !== this.#socket) return;
+      this.#lastServerMessageMs = this.#deps.now();
       this.#send(this.#joinMessage());
       this.#scheduler.start(this.#deps.now());
       this.#armPing();
     };
     socket.onmessage = (event) => {
+      if (socket !== this.#socket) return;
       const t4 = this.#deps.now();
+      this.#lastServerMessageMs = t4;
       if (typeof event.data !== 'string') return;
       const parsed = parseServerMessage(event.data);
       if (!parsed.ok) {
@@ -162,23 +216,41 @@ export class SyncClient {
       this.#onMessage(parsed.message, t4);
     };
     socket.onclose = (event) => {
-      this.#stopTimers();
-      if (this.#status.phase !== 'error') {
-        this.#setStatus({ phase: 'closed', code: event.code, reason: event.reason });
-      }
+      if (socket !== this.#socket) return;
+      this.#onSocketClosed(event.code, event.reason);
     };
   }
 
-  /** Call after a discontinuity (page shown again after suspension) to re-converge fast. */
-  resync(): void {
-    this.#scheduler.burst(this.#deps.now());
-    this.#armPing();
+  #onSocketClosed(code: number, reason: string): void {
+    this.#stopTimers();
+    if (this.#stopped || this.#status.phase === 'error') return;
+    if (!this.#joinedOnce || isTerminalClose(code)) {
+      this.#setStatus({ phase: 'closed', code, reason });
+      return;
+    }
+    const delay = reconnectDelayMs(this.#attempt, (this.#deps.random ?? Math.random)());
+    this.#setStatus({ phase: 'reconnecting', attempt: this.#attempt + 1 });
+    this.#attempt += 1;
+    this.#reconnectTimer = this.#deps.setTimer(() => {
+      this.#reconnectTimer = null;
+      if (!this.#stopped) this.#connect();
+    }, delay);
   }
 
-  stop(): void {
-    this.#stopped = true;
-    this.#stopTimers();
-    this.#socket?.close(1000, 'left');
+  #isStale(): boolean {
+    return this.#deps.now() - this.#lastServerMessageMs > STALE_CONNECTION_MS;
+  }
+
+  /** The socket went silent: stop listening to it and treat it as dropped. */
+  #abandonSocket(): void {
+    const socket = this.#socket;
+    if (socket === null) return;
+    this.#socket = null;
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onclose = null;
+    socket.close(STALE_CLOSE, 'no messages from the server');
+    this.#onSocketClosed(1006, 'no messages from the server');
   }
 
   #joinMessage(): ClientMessage {
@@ -217,6 +289,8 @@ export class SyncClient {
         );
         this.#room = message.room;
         if (message.timeline !== null) this.#timeline = message.timeline;
+        this.#joinedOnce = true;
+        this.#attempt = 0;
         this.#setStatus({ phase: 'joined', welcome: message });
         this.#armReport();
         return;
@@ -302,6 +376,10 @@ export class SyncClient {
       () => {
         this.#pingTimer = null;
         const now = this.#deps.now();
+        if (this.#socket?.readyState === OPEN && this.#isStale()) {
+          this.#abandonSocket();
+          return;
+        }
         if (this.#scheduler.isDue(now) && this.#socket?.readyState === OPEN) {
           const seq = this.#scheduler.onSent(now);
           this.#send({ v: PROTOCOL_VERSION, type: 'ping', seq, t1PerfMs: this.#deps.now() });

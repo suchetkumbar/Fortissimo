@@ -128,11 +128,16 @@ private fun Checks.room(r: RoomSnapshot) {
     r.devices.forEachIndexed { i, d ->
         id(d.deviceId, "room.devices.$i.deviceId")
         displayName(d.name, "room.devices.$i.name")
-        sha256(d.readyTrackId, "room.devices.$i.readyTrackId")
+        check(d.readyTrackIds.size <= 200, "room.devices.$i.readyTrackIds", "at most 200")
+        d.readyTrackIds.forEachIndexed { k, t -> sha256(t, "room.devices.$i.readyTrackIds.$k") }
         d.health?.let { h ->
             nonNegative(h.offsetUncertaintyMs, "room.devices.$i.health.offsetUncertaintyMs")
             nonNegative(h.rttMs, "room.devices.$i.health.rttMs")
             nonNegative(h.lastReportAgeMs, "room.devices.$i.health.lastReportAgeMs")
+        }
+        d.params?.let { p ->
+            range(p.gain, 0.0, 2.0, "room.devices.$i.params.gain")
+            range(p.correctionMs, -2_000.0, 2_000.0, "room.devices.$i.params.correctionMs")
         }
     }
     check(r.queue.size <= 200, "room.queue", "at most 200")

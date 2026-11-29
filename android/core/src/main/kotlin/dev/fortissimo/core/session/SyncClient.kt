@@ -4,6 +4,9 @@ import dev.fortissimo.core.clock.ClockEstimate
 import dev.fortissimo.core.clock.ClockSyncEstimator
 import dev.fortissimo.core.clock.PingScheduler
 import dev.fortissimo.core.clock.ntpSample
+import dev.fortissimo.core.net.STALE_CONNECTION_MS
+import dev.fortissimo.core.net.isTerminalClose
+import dev.fortissimo.core.net.reconnectDelayMs
 import dev.fortissimo.core.protocol.AudioState
 import dev.fortissimo.core.protocol.Capabilities
 import dev.fortissimo.core.protocol.ClientMessage
@@ -17,6 +20,7 @@ import dev.fortissimo.core.protocol.TimelineEpoch
 import dev.fortissimo.core.protocol.encode
 import dev.fortissimo.core.protocol.parseServerMessage
 import kotlin.math.max
+import kotlin.random.Random
 
 /*
  * Port of packages/web/src/net/sync-client.ts for the Android app. Single-threaded: the caller runs
@@ -84,6 +88,8 @@ class SyncClientDeps(
     val prepare: ((ServerMessage.Prepare, (PreparedTrack) -> Unit) -> Unit)? = null,
     /** What the player reports about itself (ARCHITECTURE §4.3, §4.6); null before playback exists. */
     val playbackReport: (() -> PlaybackReport)? = null,
+    /** Uniform [0, 1) for reconnect jitter. */
+    val random: () -> Double = { Random.nextDouble() },
 )
 
 data class PlaybackReport(
@@ -118,6 +124,11 @@ sealed interface SyncStatus {
         val welcome: ServerMessage.Welcome,
     ) : SyncStatus
 
+    /** The connection dropped after joining; retrying with backoff (playback carries on meanwhile). */
+    data class Reconnecting(
+        val attempt: Int,
+    ) : SyncStatus
+
     data class Error(
         val code: ErrorCode,
         val message: String,
@@ -144,6 +155,11 @@ class SyncClient(
     private var pingTimer: Cancellable? = null
     private var reportTimer: Cancellable? = null
     private var stopped = false
+    private var lastServerMessageMs = 0.0
+    private var joinedOnce = false
+    private var attempt = 0
+    private var reconnectTimer: Cancellable? = null
+    private var connection = 0
     private val trackMap = LinkedHashMap<String, TrackPreparation>()
 
     /** The shared timeline's current epoch (from the welcome, then each timeline message). */
@@ -168,19 +184,75 @@ class SyncClient(
 
     fun estimate(): ClockEstimate? = estimator.estimate(deps.clock())
 
-    fun start() {
+    fun start() = connect()
+
+    /** After a discontinuity (screen back on, app resumed): converge again fast. */
+    fun resync() {
+        if (status is SyncStatus.Reconnecting) {
+            reconnectNow()
+            return
+        }
+        scheduler.burst(deps.clock())
+        armPing()
+    }
+
+    /**
+     * The network changed or the app came back: if a retry is pending, try now; if the socket has
+     * gone quiet, drop it and reconnect.
+     */
+    fun reconnectNow() {
+        if (stopped) return
+        when (status) {
+            is SyncStatus.Reconnecting -> {
+                reconnectTimer?.cancel()
+                reconnectTimer = null
+                connect()
+            }
+
+            is SyncStatus.Joined -> {
+                if (isStale()) abandonSocket()
+            }
+
+            else -> {}
+        }
+    }
+
+    /** The network the socket was on went away: its TCP connection is gone even if no error came yet. */
+    fun networkLost() {
+        if (!stopped && status is SyncStatus.Joined) abandonSocket()
+    }
+
+    fun send(message: ClientMessage) = sendNow(message)
+
+    fun stop() {
+        stopped = true
+        stopTimers()
+        reconnectTimer?.cancel()
+        reconnectTimer = null
+        socket?.close(1000, "left")
+        open = false
+    }
+
+    private fun connect() {
+        val generation = ++connection
+        // events from a socket this client has replaced or abandoned are ignored
+        val current = { generation == connection }
         socket =
             deps.connect(
                 object : SocketListener {
                     override fun onOpen() {
+                        if (!current()) return
                         open = true
+                        lastServerMessageMs = deps.clock()
                         sendNow(joinMessage())
                         scheduler.start(deps.clock())
                         armPing()
                     }
 
                     override fun onMessage(text: String) {
+                        if (!current()) return
                         val t4 = deps.clock()
+                        lastServerMessageMs = t4
                         when (val parsed = parseServerMessage(text)) {
                             is ParseResult.Ok -> onServerMessage(parsed.message, t4)
                             is ParseResult.Err -> invalidFrames++
@@ -191,33 +263,47 @@ class SyncClient(
                         code: Int,
                         reason: String,
                     ) {
-                        open = false
-                        stopTimers()
-                        if (status !is SyncStatus.Error) setStatus(SyncStatus.Closed(code, reason))
+                        if (current()) onSocketGone(code, reason, failure = null)
                     }
 
                     override fun onFailure(message: String) {
-                        open = false
-                        stopTimers()
-                        if (status !is SyncStatus.Error) setStatus(SyncStatus.Failed(message))
+                        if (current()) onSocketGone(ABNORMAL_CLOSE, "", failure = message)
                     }
                 },
             )
     }
 
-    /** After a discontinuity (screen back on, app resumed): converge again fast. */
-    fun resync() {
-        scheduler.burst(deps.clock())
-        armPing()
+    private fun onSocketGone(
+        code: Int,
+        reason: String,
+        failure: String?,
+    ) {
+        open = false
+        stopTimers()
+        if (stopped || status is SyncStatus.Error) return
+        if (!joinedOnce || isTerminalClose(code)) {
+            setStatus(if (failure != null) SyncStatus.Failed(failure) else SyncStatus.Closed(code, reason))
+            return
+        }
+        val delay = reconnectDelayMs(attempt, deps.random())
+        attempt += 1
+        setStatus(SyncStatus.Reconnecting(attempt))
+        reconnectTimer =
+            deps.timers.schedule(delay) {
+                reconnectTimer = null
+                if (!stopped) connect()
+            }
     }
 
-    fun send(message: ClientMessage) = sendNow(message)
+    private fun isStale() = deps.clock() - lastServerMessageMs > STALE_CONNECTION_MS
 
-    fun stop() {
-        stopped = true
-        stopTimers()
-        socket?.close(1000, "left")
-        open = false
+    /** The socket went silent: stop listening to it and treat it as dropped. */
+    private fun abandonSocket() {
+        val dead = socket ?: return
+        socket = null
+        connection++
+        dead.close(STALE_CLOSE, "no messages from the server")
+        onSocketGone(ABNORMAL_CLOSE, "no messages from the server", failure = null)
     }
 
     private fun joinMessage() =
@@ -246,6 +332,8 @@ class SyncClient(
                 deps.resumeStore.save(join.roomToken, Resume(message.deviceId, message.resumeSecret))
                 room = message.room
                 message.timeline?.let { timeline = it }
+                joinedOnce = true
+                attempt = 0
                 setStatus(SyncStatus.Joined(message))
                 armReport()
             }
@@ -325,6 +413,10 @@ class SyncClient(
             deps.timers.schedule(max(0.0, due - deps.clock())) {
                 pingTimer = null
                 val now = deps.clock()
+                if (open && isStale()) {
+                    abandonSocket()
+                    return@schedule
+                }
                 if (scheduler.isDue(now) && open) {
                     val seq = scheduler.onSent(now)
                     sendNow(ClientMessage.Ping(seq = seq, t1PerfMs = deps.clock()))
@@ -378,5 +470,11 @@ class SyncClient(
 
     private companion object {
         const val REPORT_INTERVAL_MS = 2_000.0
+
+        /** What a dropped connection without a close frame counts as. */
+        const val ABNORMAL_CLOSE = 1006
+
+        /** Close code this client uses when it abandons a socket that went silent. */
+        const val STALE_CLOSE = 4100
     }
 }

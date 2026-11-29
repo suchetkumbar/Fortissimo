@@ -1,4 +1,7 @@
 import {
+  isTerminalClose,
+  reconnectDelayMs,
+  STALE_CONNECTION_MS,
   advanceAtTrackEnd,
   audioSecForServerMs,
   heardAtServerMs,
@@ -605,6 +608,24 @@ function scheduleVectors(rng: Rng) {
   return { cases };
 }
 
+/** Reconnect policy: terminal close codes and backoff delays. */
+function reconnectVectors(rng: Rng) {
+  const codes = [
+    1000, 1001, 1005, 1006, 1011, 1012, 4000, 4001, 4100, 4403, 4404, 4409, 4429, 4500,
+  ];
+  const delays = [
+    ...Array.from({ length: 40 }, (_, attempt) => ({ attempt, jitter01: rng.uniform(0, 1) })),
+    { attempt: -2, jitter01: 0.3 },
+    { attempt: 3, jitter01: -1 },
+    { attempt: 3, jitter01: 2 },
+  ].map((c) => ({ ...c, delayMs: reconnectDelayMs(c.attempt, c.jitter01) }));
+  return {
+    staleConnectionMs: STALE_CONNECTION_MS,
+    closes: codes.map((code) => ({ code, terminal: isTerminalClose(code) })),
+    delays,
+  };
+}
+
 export function generateVectors(): VectorFiles {
   return {
     'protocol.json': protocolVectors(),
@@ -619,5 +640,6 @@ export function generateVectors(): VectorFiles {
     'correction.json': correctionVectors(createRng(107)),
     'presentation.json': presentationVectors(createRng(108)),
     'schedule.json': scheduleVectors(createRng(109)),
+    'reconnect.json': reconnectVectors(createRng(110)),
   };
 }

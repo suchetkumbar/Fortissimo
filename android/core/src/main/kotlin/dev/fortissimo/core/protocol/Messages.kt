@@ -259,14 +259,24 @@ data class DeviceHealth(
     val lastReportAgeMs: Double,
 )
 
+/** What the host set for a device; in the host's room view. */
+@Serializable
+data class DeviceParams(
+    val gain: Double,
+    val muted: Boolean,
+    val correctionMs: Double,
+)
+
 @Serializable
 data class RoomDevice(
     val deviceId: String,
     val name: String,
     val role: Role,
     val connected: Boolean,
-    val readyTrackId: String?,
+    /** Tracks this device has prepared and can play. */
+    val readyTrackIds: List<String>,
     val health: DeviceHealth?,
+    val params: DeviceParams?,
 )
 
 @Serializable

@@ -58,7 +58,9 @@ test.describe('track delivery and decode alignment (web fallback)', () => {
         timeout: 20_000,
       });
       const state = await host.waitFor('roomState', (m) =>
-        m.room.devices.some((d) => d.name === 'E2E guest' && d.readyTrackId === track.trackId),
+        m.room.devices.some(
+          (d) => d.name === 'E2E guest' && d.readyTrackIds.includes(track.trackId),
+        ),
       );
       expect(state.room.queue.map((q) => q.title)).toEqual(['E2E Noise']);
       expect(host.invalidFrames).toEqual([]);

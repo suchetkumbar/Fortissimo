@@ -179,7 +179,9 @@
       "name": "Host laptop",
       "role": "host",
       "connected": true,
-      "readyTrackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "readyTrackIds": [
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
       "health": {
        "offsetUncertaintyMs": 0.1,
        "rttMs": 4.8,
@@ -188,6 +190,11 @@
        "audioState": "running",
        "visible": true,
        "lastReportAgeMs": 900
+      },
+      "params": {
+       "gain": 0.8,
+       "muted": false,
+       "correctionMs": -12.5
       }
      }
     ],
@@ -222,7 +229,9 @@
       "name": "Host laptop",
       "role": "host",
       "connected": true,
-      "readyTrackId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "readyTrackIds": [
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
       "health": {
        "offsetUncertaintyMs": 0.1,
        "rttMs": 4.8,
@@ -231,6 +240,11 @@
        "audioState": "running",
        "visible": true,
        "lastReportAgeMs": 900
+      },
+      "params": {
+       "gain": 0.8,
+       "muted": false,
+       "correctionMs": -12.5
       }
      }
     ],
@@ -363,12 +377,12 @@
   },
   {
    "label": "bad device id",
-   "raw": "{\"v\":1,\"type\":\"welcome\",\"deviceId\":\"x\",\"resumeSecret\":\"rs_0123456789abcdefghijk\",\"role\":\"guest\",\"room\":{\"code\":\"K7QX\",\"hostDeviceId\":\"dev_abcdefgh\",\"devices\":[{\"deviceId\":\"dev_abcdefgh\",\"name\":\"Host laptop\",\"role\":\"host\",\"connected\":true,\"readyTrackId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"health\":{\"offsetUncertaintyMs\":0.1,\"rttMs\":4.8,\"driftPpm\":12,\"positionErrorMs\":null,\"audioState\":\"running\",\"visible\":true,\"lastReportAgeMs\":900}}],\"queue\":[{\"trackId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"title\":\"Test clicks\",\"durationSec\":10}]},\"timeline\":null,\"serverNowMs\":1800000000000}",
+   "raw": "{\"v\":1,\"type\":\"welcome\",\"deviceId\":\"x\",\"resumeSecret\":\"rs_0123456789abcdefghijk\",\"role\":\"guest\",\"room\":{\"code\":\"K7QX\",\"hostDeviceId\":\"dev_abcdefgh\",\"devices\":[{\"deviceId\":\"dev_abcdefgh\",\"name\":\"Host laptop\",\"role\":\"host\",\"connected\":true,\"readyTrackIds\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"health\":{\"offsetUncertaintyMs\":0.1,\"rttMs\":4.8,\"driftPpm\":12,\"positionErrorMs\":null,\"audioState\":\"running\",\"visible\":true,\"lastReportAgeMs\":900},\"params\":{\"gain\":0.8,\"muted\":false,\"correctionMs\":-12.5}}],\"queue\":[{\"trackId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"title\":\"Test clicks\",\"durationSec\":10}]},\"timeline\":null,\"serverNowMs\":1800000000000}",
    "code": "invalid_message"
   },
   {
    "label": "lowercase room code",
-   "raw": "{\"v\":1,\"type\":\"roomState\",\"room\":{\"code\":\"k7qx\",\"hostDeviceId\":\"dev_abcdefgh\",\"devices\":[{\"deviceId\":\"dev_abcdefgh\",\"name\":\"Host laptop\",\"role\":\"host\",\"connected\":true,\"readyTrackId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"health\":{\"offsetUncertaintyMs\":0.1,\"rttMs\":4.8,\"driftPpm\":12,\"positionErrorMs\":null,\"audioState\":\"running\",\"visible\":true,\"lastReportAgeMs\":900}}],\"queue\":[{\"trackId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"title\":\"Test clicks\",\"durationSec\":10}]}}",
+   "raw": "{\"v\":1,\"type\":\"roomState\",\"room\":{\"code\":\"k7qx\",\"hostDeviceId\":\"dev_abcdefgh\",\"devices\":[{\"deviceId\":\"dev_abcdefgh\",\"name\":\"Host laptop\",\"role\":\"host\",\"connected\":true,\"readyTrackIds\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"health\":{\"offsetUncertaintyMs\":0.1,\"rttMs\":4.8,\"driftPpm\":12,\"positionErrorMs\":null,\"audioState\":\"running\",\"visible\":true,\"lastReportAgeMs\":900},\"params\":{\"gain\":0.8,\"muted\":false,\"correctionMs\":-12.5}}],\"queue\":[{\"trackId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"title\":\"Test clicks\",\"durationSec\":10}]}}",
    "code": "invalid_message"
   },
   {

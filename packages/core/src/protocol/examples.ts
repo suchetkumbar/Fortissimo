@@ -94,7 +94,7 @@ export const ROOM_EXAMPLE = {
       name: 'Host laptop',
       role: 'host' as const,
       connected: true,
-      readyTrackId: TRACK,
+      readyTrackIds: [TRACK],
       health: {
         offsetUncertaintyMs: 0.1,
         rttMs: 4.8,
@@ -104,6 +104,7 @@ export const ROOM_EXAMPLE = {
         visible: true,
         lastReportAgeMs: 900,
       },
+      params: { gain: 0.8, muted: false, correctionMs: -12.5 },
     },
   ],
   queue: [{ trackId: TRACK, title: 'Test clicks', durationSec: 10 }],

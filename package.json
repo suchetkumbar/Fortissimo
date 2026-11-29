@@ -26,7 +26,8 @@
     "android:check": "node scripts/gradle.js check",
     "android:test": "node scripts/gradle.js test",
     "android:build": "node scripts/gradle.js assembleDebug",
-    "vectors": "pnpm --filter @fortissimo/sim vectors"
+    "vectors": "pnpm --filter @fortissimo/sim vectors",
+    "analyze:clicks": "node packages/sim/src/analyze/clicks-main.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

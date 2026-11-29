@@ -6,7 +6,7 @@ import fastify, { type FastifyInstance } from 'fastify';
 import { existsSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
-import { extname } from 'node:path';
+import { extname, join } from 'node:path';
 import { serverNowMs } from './clock.ts';
 import type { LogLevel } from './config.ts';
 import { registerSecurityHeaders } from './http/headers.ts';
@@ -17,6 +17,7 @@ import {
 } from './http/rooms-routes.ts';
 import { registerTrackRoutes } from './http/tracks-routes.ts';
 import type { ToolPaths } from './ingest/ingest.ts';
+import { TrackIngester } from './ingest/track-ingester.ts';
 import { TrackStore } from './ingest/track-store.ts';
 import { RoomRegistry } from './rooms/registry.ts';
 import { attachGateway, type GatewayOptions } from './ws/gateway.ts';
@@ -72,9 +73,26 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   const registry = options.registry ?? new RoomRegistry({ now });
   registerRoomRoutes(app, { registry, rateLimits: options.rateLimits ?? DEFAULT_ROOM_RATE_LIMITS });
-  const gateway = attachGateway(app, { registry, now, gateway: options.gateway });
+  let ingester: TrackIngester | null = null;
+  const gateway = attachGateway(app, {
+    registry,
+    now,
+    gateway: options.gateway,
+    syncTest: (room) => {
+      if (ingester === null) return Promise.resolve(null);
+      return ingester.ingestSyncTest(room);
+    },
+  });
   if (options.tracks !== undefined) {
     const store = new TrackStore(options.tracks.dataDir);
+    ingester = new TrackIngester({
+      store,
+      tools: options.tracks.tools,
+      cacheDir: join(options.tracks.dataDir, 'cache'),
+      announce: (room, track) => {
+        gateway.announceTrack(room, track);
+      },
+    });
     registry.onClose((room) => {
       store.removeRoom(room.token);
     });
@@ -86,11 +104,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     registerTrackRoutes(app, {
       registry,
       store,
-      tools: options.tracks.tools,
+      ingester,
       maxUploadBytes: options.tracks.maxUploadBytes,
-      announce: (room, track) => {
-        gateway.announceTrack(room, track);
-      },
     });
   }
   const sweeper = setInterval(() => registry.sweep(), options.sweepIntervalMs ?? 60_000);

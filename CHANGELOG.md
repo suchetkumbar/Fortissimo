@@ -68,3 +68,13 @@ All notable changes to this project are documented here. The format follows
   crossfaded re-seek. The next track starts gaplessly. Android plays through a native player on Oboe (memory-mapped
   PCM, sample-exact scheduling); browsers through Web Audio.
 - Simulator: `playback-drift` scenario (10-minute track, ±80 ppm audio clocks) in `sim:ci`.
+- Host controls in the app: a position bar to seek, per-device volume and mute, and device health with each device's
+  position error, audio state and screen state.
+- Resilience: both clients reconnect by themselves after a dropped connection (backoff, same device, music keeps
+  playing meanwhile) and drop a connection that has gone silent. Android reconnects at once when Wi-Fi changes, and
+  goes quiet (but stays in step) during calls or when another app plays sound, with "Play here" to take the sound
+  back. Browsers keep the screen on, and restart cleanly after the browser paused audio ("Resume audio").
+- Sync-test mode: the host's "Sync test" button makes every device play a 10-minute click track.
+- `pnpm analyze:clicks <recording>`: measures how far apart two phones' clicks are in a recording of the sync test
+  (any audio format via ffmpeg) and says pass or fail against the 5 ms limit.
+- Protocol: the host sees each device's volume and mute; readiness is tracked per track.

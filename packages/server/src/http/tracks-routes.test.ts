@@ -90,7 +90,7 @@ describe.skipIf(!available)('track upload and delivery (needs ffmpeg)', () => {
         ...multipart(filename, content),
         headers: { ...multipart(filename, content).headers, authorization: `Bearer ${hostToken}` },
       });
-    const connect = async () => {
+    const connect = async (asHost = false) => {
       const client = new RawClient(`ws://127.0.0.1:${String(address.port)}/ws`);
       clients.push(client);
       await client.opened();
@@ -98,8 +98,9 @@ describe.skipIf(!available)('track upload and delivery (needs ffmpeg)', () => {
         v: 1,
         type: 'join',
         roomToken: room.roomToken,
-        deviceName: 'Phone',
+        deviceName: asHost ? 'Host' : 'Phone',
         capabilities: caps,
+        ...(asHost ? { hostToken: room.hostToken } : {}),
       });
       await client.waitFor('welcome');
       return client;
@@ -219,4 +220,33 @@ describe.skipIf(!available)('track upload and delivery (needs ffmpeg)', () => {
     app = undefined;
     expect(existsSync(roomDir)).toBe(false);
   });
+
+  it('sync-test mode adds the 10-minute click track once and plays it from the start', async () => {
+    const { connect } = await start();
+    const host = await connect(true);
+    const guest = await connect();
+
+    host.send({ v: 1, type: 'hostAction', action: { kind: 'syncTest', on: true } });
+    const prepare = await guest.waitFor('prepare', () => true, 60_000);
+    expect(prepare.durationSec).toBeCloseTo(600, 3);
+    const playing = await guest.waitFor('timeline', (m) => m.epoch.state === 'playing', 10_000);
+    expect(playing.epoch).toMatchObject({ trackId: prepare.trackId, anchorPositionSec: 0 });
+    const state = await guest.waitFor('roomState', (m) => m.room.queue.length === 1, 5_000);
+    expect(state.room.queue[0]?.title).toBe('Sync test (clicks)');
+
+    host.send({ v: 1, type: 'hostAction', action: { kind: 'syncTest', on: false } });
+    await guest.waitFor('timeline', (m) => m.epoch.state === 'paused', 5_000);
+
+    // on again: the same track (not a second copy), from the start
+    host.send({ v: 1, type: 'hostAction', action: { kind: 'syncTest', on: true } });
+    const again = await guest.waitFor(
+      'timeline',
+      (m) => m.epoch.state === 'playing' && m.epoch.epochId > playing.epoch.epochId,
+      60_000,
+    );
+    expect(again.epoch).toMatchObject({ trackId: prepare.trackId, anchorPositionSec: 0 });
+    expect(guest.messages.filter((m) => m.type === 'prepare')).toHaveLength(1);
+    // the generated source is cached for the next room
+    expect(readdirSync(join(dataDir, 'cache'))).toEqual(['clicks-600s-48000.wav']);
+  }, 120_000);
 });

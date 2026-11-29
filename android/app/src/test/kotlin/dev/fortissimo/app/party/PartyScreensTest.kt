@@ -1,5 +1,6 @@
 package dev.fortissimo.app.party
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,6 +24,7 @@ import dev.fortissimo.core.clock.ClockEstimate
 import dev.fortissimo.core.clock.DriftSource
 import dev.fortissimo.core.protocol.AudioState
 import dev.fortissimo.core.protocol.DeviceHealth
+import dev.fortissimo.core.protocol.DeviceParams
 import dev.fortissimo.core.protocol.HostAction
 import dev.fortissimo.core.protocol.QueueEntry
 import dev.fortissimo.core.protocol.Role
@@ -81,6 +84,12 @@ class PartyScreensTest {
         }
 
         override fun rename(deviceName: String) = Unit
+
+        var reclaims = 0
+
+        override fun reclaimAudio() {
+            reclaims++
+        }
 
         val uploads = mutableListOf<String>()
         var uploadResult: (TrackUpload) -> UploadResult = { UploadResult.Added(it.name) }
@@ -184,8 +193,9 @@ class PartyScreensTest {
                 "Kitchen phone",
                 Role.Guest,
                 true,
-                null,
+                emptyList(),
                 DeviceHealth(0.05, 5.2, 1.0, null, AudioState.Suspended, true, 900.0),
+                null,
             )
         session.state.value =
             session.state.value.copy(
@@ -247,7 +257,7 @@ class PartyScreensTest {
             id: String,
             ready: String?,
             connected: Boolean = true,
-        ) = RoomDevice(id, "Phone $id", Role.Guest, connected, ready, null)
+        ) = RoomDevice(id, "Phone $id", Role.Guest, connected, listOfNotNull(ready), null, null)
         session.state.value =
             session.state.value.copy(
                 room =
@@ -338,5 +348,130 @@ class PartyScreensTest {
         compose.onNodeWithText("Pause").performScrollTo().performClick()
         compose.onNodeWithText("Skip").performScrollTo().performClick()
         assertEquals(listOf(HostAction.Pause, HostAction.Skip), session.actions.drop(2))
+    }
+
+    private fun hostScreen(session: FakeSession) =
+        compose.setContent {
+            FortissimoTheme {
+                HostScreen(
+                    session,
+                    ClockProbe(),
+                    initialServer = "",
+                    onServerChosen = {},
+                    defaultName = "Pixel 9",
+                    onBack = {},
+                )
+            }
+        }
+
+    @Test
+    fun hostSetsVolumeAndMuteForEachDeviceAndSeesItsHealth() {
+        val session = hostingSession()
+        val guest =
+            RoomDevice(
+                "dev_00000002",
+                "Kitchen phone",
+                Role.Guest,
+                true,
+                emptyList(),
+                DeviceHealth(0.05, 5.2, 1.0, 0.4, AudioState.Interrupted, false, 900.0),
+                DeviceParams(0.8, false, 0.0),
+            )
+        session.state.value =
+            session.state.value.copy(room = RoomSnapshot("K7QX2", "dev_00000001", listOf(guest), emptyList()))
+        hostScreen(session)
+        compose
+            .onNodeWithText("+0.4 ms from the timeline · audio interrupted (call or another app) · screen off")
+            .assertExists()
+        compose.onNodeWithText("Mute").performScrollTo().performClick()
+        compose
+            .onNodeWithContentDescription("Volume for Kitchen phone")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        assertEquals(
+            listOf(
+                HostAction.SetDeviceParams("dev_00000002", muted = true),
+                HostAction.SetDeviceParams("dev_00000002", gain = 0.5),
+            ),
+            session.actions,
+        )
+
+        session.state.value =
+            session.state.value.copy(
+                room =
+                    RoomSnapshot(
+                        "K7QX2",
+                        "dev_00000001",
+                        listOf(guest.copy(params = DeviceParams(0.8, true, 0.0))),
+                        emptyList(),
+                    ),
+            )
+        compose.onNodeWithText("Unmute").performScrollTo().performClick()
+        assertEquals(HostAction.SetDeviceParams("dev_00000002", muted = false), session.actions.last())
+    }
+
+    @Test
+    fun hostSeeksTheWholeRoomWithThePositionBar() {
+        val session = hostingSession()
+        val track = "a".repeat(64)
+        val nowServerMs = System.nanoTime() / 1e6 + 1.8e12
+        session.state.value =
+            session.state.value.copy(
+                room = RoomSnapshot("K7QX2", "dev_00000001", emptyList(), listOf(QueueEntry(track, "Song", 200.0))),
+                estimate = estimate,
+                timeline = TimelineEpoch.Playing(1, track, nowServerMs - 30_000, 0.0),
+            )
+        hostScreen(session)
+        compose.waitUntil { compose.onAllNodesWithText("0:30 / 3:20").fetchSemanticsNodes().isNotEmpty() }
+        compose
+            .onNodeWithContentDescription("Position in the track")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        assertEquals(listOf<HostAction>(HostAction.Seek(positionSec = 100.0)), session.actions)
+    }
+
+    @Test
+    fun tellsTheUserWhenReconnectingOrWhenAnotherAppHasTheSound() {
+        val session = FakeSession()
+        session.state.value =
+            PartyState(target = target, status = SyncStatus.Reconnecting(2), audioFocus = AudioFocus.Lost)
+        compose.setContent {
+            FortissimoTheme {
+                JoinScreen(session, ClockProbe(), initialLink = "", defaultName = "Pixel 9", onBack = {})
+            }
+        }
+        compose.onNodeWithTag("sync-status").assertTextEquals("Connection dropped · reconnecting…")
+        compose
+            .onNodeWithTag("audio-focus")
+            .assertTextEquals("Another app is playing sound. Tap Play here to rejoin the music.")
+        compose.onNodeWithText("Play here").performClick()
+        assertEquals(1, session.reclaims)
+
+        session.state.value = session.state.value.copy(audioFocus = AudioFocus.TransientLoss)
+        compose.waitUntil { compose.onAllNodesWithText("Play here").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("audio-focus").assertTextEquals("Paused for a call or alarm · back in step when it ends.")
+    }
+
+    @Test
+    fun hostStartsAndStopsTheSyncTest() {
+        val session = hostingSession()
+        hostScreen(session)
+        compose.onNodeWithText("Sync test (play clicks)").performScrollTo().performClick()
+        assertEquals(listOf<HostAction>(HostAction.SyncTest(on = true)), session.actions)
+
+        val clicks = "c".repeat(64)
+        session.state.value =
+            session.state.value.copy(
+                room =
+                    RoomSnapshot(
+                        "K7QX2",
+                        "dev_00000001",
+                        emptyList(),
+                        listOf(QueueEntry(clicks, "Sync test (clicks)", 600.0)),
+                    ),
+                timeline = TimelineEpoch.Playing(1, clicks, 1.8e12, 0.0),
+            )
+        compose.onNodeWithText("Stop the sync test").performScrollTo().performClick()
+        assertEquals(HostAction.SyncTest(on = false), session.actions.last())
     }
 }

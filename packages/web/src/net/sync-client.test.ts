@@ -397,4 +397,124 @@ describe('SyncClient', () => {
       positionErrorMs: -0.4,
     });
   });
+
+  it('reconnects with backoff after an unexpected drop, resuming the same device', () => {
+    const h = harness();
+    const client = new SyncClient(
+      { ...h.deps, random: () => 1 },
+      { roomToken: ROOM, deviceName: 'K', capabilities: caps },
+    );
+    client.start();
+    h.sockets[0]?.open();
+    h.sockets[0]?.receive(welcome());
+    h.sockets[0]?.drop(1006, '');
+    expect(client.status).toEqual({ phase: 'reconnecting', attempt: 1 });
+    h.advance(499);
+    expect(h.sockets).toHaveLength(1);
+    h.advance(1);
+    expect(h.sockets).toHaveLength(2);
+    h.sockets[1]?.drop(1006, ''); // the retry fails too: wait twice as long
+    expect(client.status).toEqual({ phase: 'reconnecting', attempt: 2 });
+    h.advance(999);
+    expect(h.sockets).toHaveLength(2);
+    h.advance(1);
+    const third = h.sockets[2];
+    third?.open();
+    expect(third?.sent[0]).toMatchObject({
+      type: 'join',
+      resume: { deviceId: 'dev_00000001', resumeSecret: 's'.repeat(22) },
+    });
+    third?.receive(welcome());
+    expect(client.status.phase).toBe('joined');
+    third?.drop(1012, 'restart'); // a successful join reset the backoff
+    h.advance(500);
+    expect(h.sockets).toHaveLength(4);
+  });
+
+  it('does not retry when retrying cannot help, or before it ever joined', () => {
+    for (const code of [1000, 4000, 4001, 4403, 4404, 4409]) {
+      const h = harness();
+      const client = new SyncClient(h.deps, {
+        roomToken: ROOM,
+        deviceName: 'K',
+        capabilities: caps,
+      });
+      client.start();
+      h.sockets[0]?.open();
+      h.sockets[0]?.receive(welcome());
+      h.sockets[0]?.drop(code, 'x');
+      expect(client.status).toEqual({ phase: 'closed', code, reason: 'x' });
+      h.advance(60_000);
+      expect(h.sockets).toHaveLength(1);
+    }
+    const h = harness();
+    const client = new SyncClient(h.deps, { roomToken: ROOM, deviceName: 'K', capabilities: caps });
+    client.start();
+    h.sockets[0]?.drop(1006, '');
+    expect(client.status.phase).toBe('closed');
+  });
+
+  it('stops retrying when the room has gone by the time it reconnects', () => {
+    const h = harness();
+    const client = new SyncClient(
+      { ...h.deps, random: () => 0 },
+      { roomToken: ROOM, deviceName: 'K', capabilities: caps },
+    );
+    client.start();
+    h.sockets[0]?.open();
+    h.sockets[0]?.receive(welcome());
+    h.sockets[0]?.drop(1006, '');
+    h.advance(250);
+    h.sockets[1]?.open();
+    h.sockets[1]?.receive({
+      v: 1,
+      type: 'error',
+      code: 'room_not_found',
+      message: 'no such room',
+      refType: 'join',
+    });
+    h.sockets[1]?.drop(4404, 'room not found');
+    expect(client.status).toMatchObject({ phase: 'error', code: 'room_not_found' });
+    h.advance(60_000);
+    expect(h.sockets).toHaveLength(2);
+  });
+
+  it('drops a socket that went silent and reconnects, ignoring the dead socket afterwards', () => {
+    const h = harness();
+    const client = new SyncClient(
+      { ...h.deps, random: () => 0 },
+      { roomToken: ROOM, deviceName: 'K', capabilities: caps },
+    );
+    client.start();
+    const first = h.sockets[0];
+    first?.open();
+    first?.receive(welcome());
+    h.advance(5_200); // pings go out, no pongs come back
+    expect(first?.closedWith?.code).toBe(4100);
+    expect(client.status).toEqual({ phase: 'reconnecting', attempt: 1 });
+    first?.receive(welcome('dev_99999999')); // late frames from the dead socket are ignored
+    first?.drop(1006, '');
+    expect(client.status).toEqual({ phase: 'reconnecting', attempt: 1 });
+    h.advance(250);
+    expect(h.sockets).toHaveLength(2);
+  });
+
+  it('tries at once when told the network or page came back', () => {
+    const h = harness();
+    const client = new SyncClient(
+      { ...h.deps, random: () => 1 },
+      { roomToken: ROOM, deviceName: 'K', capabilities: caps },
+    );
+    client.start();
+    h.sockets[0]?.open();
+    h.sockets[0]?.receive(welcome());
+    client.reconnectNow(); // healthy: nothing to do
+    expect(h.sockets).toHaveLength(1);
+    h.sockets[0]?.drop(1006, '');
+    client.resync();
+    expect(h.sockets).toHaveLength(2);
+    h.advance(10_000); // the cancelled backoff timer does not open a third
+    expect(h.sockets).toHaveLength(2);
+    client.stop();
+  });
 });

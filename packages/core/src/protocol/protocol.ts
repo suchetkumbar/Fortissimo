@@ -114,6 +114,13 @@ export const deviceHealthSchema = z.strictObject({
   lastReportAgeMs: nonNegative,
 });
 
+/** What the host set for a device (volume, mute, acoustic correction). */
+export const deviceParamsSchema = z.strictObject({
+  gain: z.number().min(0).max(2),
+  muted: z.boolean(),
+  correctionMs: z.number().min(-2_000).max(2_000),
+});
+
 export const roomSnapshotSchema = z.strictObject({
   code: z.string().regex(/^[A-Z0-9]{4,8}$/),
   hostDeviceId: id.nullable(),
@@ -124,9 +131,12 @@ export const roomSnapshotSchema = z.strictObject({
         name: displayName,
         role: roleSchema,
         connected: z.boolean(),
-        readyTrackId: trackId.nullable(),
+        /** Tracks this device has prepared and can play (decode alignment passed). */
+        readyTrackIds: z.array(trackId).max(200),
         /** Present in the host's view only. */
         health: deviceHealthSchema.nullable(),
+        /** Present in the host's view only. */
+        params: deviceParamsSchema.nullable(),
       }),
     )
     .max(64),
@@ -234,6 +244,7 @@ export type HostAction = z.infer<typeof hostActionSchema>;
 export type Capabilities = z.infer<typeof capabilitiesSchema>;
 export type RoomSnapshot = z.infer<typeof roomSnapshotSchema>;
 export type DeviceHealth = z.infer<typeof deviceHealthSchema>;
+export type DeviceParamsView = z.infer<typeof deviceParamsSchema>;
 export type TimelineEpoch = z.infer<typeof timelineEpochSchema>;
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

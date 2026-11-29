@@ -32,20 +32,21 @@ pnpm dev           # HTTPS server + web app on the LAN
 
 ## Commands
 
-| Command              | What it does                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm lint`          | ESLint (type-aware, package boundaries enforced), zero warnings                            |
-| `pnpm format`        | Prettier write (`pnpm format:check` to verify only)                                        |
-| `pnpm typecheck`     | `tsc` for the root configs and every package                                               |
-| `pnpm test`          | Vitest across all packages (`test:watch`, `test:coverage`)                                 |
-| `pnpm dev`           | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload                 |
-| `pnpm cert`          | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                                 |
-| `pnpm e2e`           | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once)            |
-| `pnpm sim list`      | List simulator scenarios                                                                   |
-| `pnpm sim <name>`    | Run a scenario (`--seeds N`, `--seed S`): prints a table, writes `sim-reports/<name>.json` |
-| `pnpm sim:ci`        | Run all simulator threshold checks used in CI                                              |
-| `pnpm fixtures`      | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
-| `pnpm android:check` | Android: ktlint, Android Lint and unit tests (`android:test`, `android:build` for the APK) |
+| Command                      | What it does                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm lint`                  | ESLint (type-aware, package boundaries enforced), zero warnings                            |
+| `pnpm format`                | Prettier write (`pnpm format:check` to verify only)                                        |
+| `pnpm typecheck`             | `tsc` for the root configs and every package                                               |
+| `pnpm test`                  | Vitest across all packages (`test:watch`, `test:coverage`)                                 |
+| `pnpm dev`                   | Server (:8443) and web app (:5173) over HTTPS on the LAN, with live reload                 |
+| `pnpm cert`                  | Issue the dev TLS certificate (`--if-missing`, `--new-ca`)                                 |
+| `pnpm e2e`                   | Playwright on Chromium and WebKit; starts both servers (needs `pnpm cert` once)            |
+| `pnpm sim list`              | List simulator scenarios                                                                   |
+| `pnpm sim <name>`            | Run a scenario (`--seeds N`, `--seed S`): prints a table, writes `sim-reports/<name>.json` |
+| `pnpm sim:ci`                | Run all simulator threshold checks used in CI                                              |
+| `pnpm fixtures`              | Generate test audio into `fixtures/generated/` (see `fixtures/README.md`)                  |
+| `pnpm analyze:clicks <file>` | Measure the gap between two phones in a recording of the sync test (pass ≤ 5 ms)           |
+| `pnpm android:check`         | Android: ktlint, Android Lint and unit tests (`android:test`, `android:build` for the APK) |
 
 Instrumented Android tests (the platform FLAC decoder, the native player) need a running emulator or a connected
 phone: `cd android && ./gradlew :app:connectedDebugAndroidTest`.

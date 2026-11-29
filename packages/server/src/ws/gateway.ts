@@ -11,6 +11,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import type { RoomRegistry } from '../rooms/registry.ts';
+import type { IngestOutcome } from '../ingest/track-ingester.ts';
 import { prepareMessage } from '../rooms/prepare.ts';
 import type { Room, RoomTrack } from '../rooms/room.ts';
 
@@ -25,6 +26,9 @@ export interface GatewayOptions {
   /** Largest frame in bytes; bigger frames close the socket (1009). */
   readonly maxFrameBytes: number;
 }
+
+/** Adds the click track to a room; resolves null when this server has no ingest (no ffmpeg/data dir). */
+export type SyncTestSource = (room: Room) => Promise<IngestOutcome | null>;
 
 export const DEFAULT_GATEWAY_OPTIONS: GatewayOptions = {
   heartbeatIntervalMs: 15_000,
@@ -87,13 +91,16 @@ export class Gateway {
   /** Every open socket, joined or not, for heartbeats. */
   readonly #connections = new Map<WebSocket, Connection>();
   readonly #heartbeat: NodeJS.Timeout;
+  readonly #syncTest: SyncTestSource | null;
 
   constructor(options: {
     registry: RoomRegistry;
     now: () => number;
     log: FastifyBaseLogger;
     options: GatewayOptions;
+    syncTest?: SyncTestSource | undefined;
   }) {
+    this.#syncTest = options.syncTest ?? null;
     this.#registry = options.registry;
     this.#now = options.now;
     this.#log = options.log;
@@ -290,11 +297,11 @@ export class Gateway {
         this.#scheduleRoomState(room, true);
         return;
       case 'ready':
-        room.setReady(deviceId, message.trackId);
+        room.setReady(deviceId, message.trackId, true);
         this.#scheduleRoomState(room, true);
         return;
       case 'prepareFailed':
-        room.setReady(deviceId, null);
+        room.setReady(deviceId, message.trackId, false);
         this.#log.warn({ room: room.code, deviceId, reason: message.reason }, 'prepare failed');
         this.#scheduleRoomState(room, false);
         return;
@@ -349,10 +356,12 @@ export class Gateway {
         this.#broadcastTimeline(room);
         return;
       }
+      case 'syncTest':
+        this.#onSyncTest(connection, room, action.on);
+        return;
       case 'queueAdd':
       case 'queueRemove':
       case 'queueMove':
-      case 'syncTest':
         this.#sendError(
           connection,
           'unsupported',
@@ -361,6 +370,43 @@ export class Gateway {
         );
         return;
     }
+  }
+
+  /** On: add the click track (once) and play it from the start. Off: pause. */
+  #onSyncTest(connection: Connection, room: Room, on: boolean): void {
+    if (!on) {
+      if (room.timeline?.state === 'playing' && room.transport({ kind: 'pause' }).ok) {
+        this.#broadcastTimeline(room);
+      }
+      return;
+    }
+    const source = this.#syncTest;
+    if (source === null) {
+      this.#sendError(connection, 'unsupported', 'this server cannot add tracks', 'hostAction');
+      return;
+    }
+    source(room)
+      .then((outcome) => {
+        if (room.closed) return;
+        if (outcome === null) {
+          this.#sendError(connection, 'unsupported', 'this server cannot add tracks', 'hostAction');
+          return;
+        }
+        if (outcome.kind === 'added' || outcome.kind === 'exists') {
+          const played = room.transport({
+            kind: 'play',
+            trackId: outcome.track.trackId,
+            positionSec: 0,
+          });
+          if (played.ok) this.#broadcastTimeline(room);
+        } else if (outcome.kind === 'queue_full') {
+          this.#sendError(connection, 'invalid_message', 'the queue is full', 'hostAction');
+        }
+      })
+      .catch((error: unknown) => {
+        this.#log.error({ err: error, room: room.code }, 'sync test failed');
+        this.#sendError(connection, 'internal', 'could not start the sync test', 'hostAction');
+      });
   }
 
   #sendParams(connection: Connection, room: Room, deviceId: string): void {
@@ -538,11 +584,13 @@ export function attachGateway(
     registry: RoomRegistry;
     now: () => number;
     gateway?: Partial<GatewayOptions> | undefined;
+    syncTest?: SyncTestSource | undefined;
   },
 ): Gateway {
   const gateway = new Gateway({
     registry: options.registry,
     now: options.now,
+    syncTest: options.syncTest,
     log: app.log,
     options: { ...DEFAULT_GATEWAY_OPTIONS, ...options.gateway },
   });

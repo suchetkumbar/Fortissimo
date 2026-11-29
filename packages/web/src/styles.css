@@ -258,3 +258,8 @@ summary {
   overflow-wrap: anywhere;
   text-align: right;
 }
+
+.status--warn {
+  max-width: 32rem;
+  color: var(--warn);
+}

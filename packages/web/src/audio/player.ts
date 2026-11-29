@@ -84,6 +84,8 @@ interface Voice {
   readonly epoch: TimelineEpoch;
   readonly segments: Segment[];
   stopAtSec: number | null;
+  /** Volume the voice is at (or ramping to). */
+  level: number;
 }
 
 function equalPower(rising: boolean, points = 16): Float32Array {
@@ -154,6 +156,7 @@ export class WebPlayer {
       this.#apply();
       return;
     }
+    this.#followGain(voice);
     const maps = this.#maps();
     const epoch = this.#epoch;
     if (maps === null || epoch.state !== 'playing') return;
@@ -167,6 +170,24 @@ export class WebPlayer {
     if (out.decision.kind === 'reseek') this.#reseek(out.decision.byPositionSec, out.decision.rate);
     else if (out.decision.rate !== (voice.segments[voice.segments.length - 1]?.rate ?? 1))
       this.#setRate(out.decision.rate);
+  }
+
+  /**
+   * After the context was suspended (screen lock, backgrounding: pitfall 3) its clock stood still
+   * while real time went on, so every mapping is stale: drop the voices and the presentation map
+   * and start again from the current epoch on the next ticks.
+   */
+  restart(): void {
+    for (const v of [...this.#fading, ...(this.#voice === null ? [] : [this.#voice])]) {
+      v.source.stop(0);
+      v.source.disconnect();
+      v.gain.disconnect();
+    }
+    this.#fading = [];
+    this.#voice = null;
+    this.#lastErrorSec = null;
+    this.#presentation = new PresentationMapEstimator({ mode: 'timestamps' });
+    this.#presentSource = 'none';
   }
 
   stop(): void {
@@ -261,7 +282,25 @@ export class WebPlayer {
     }
     source.playbackRate.setValueAtTime(rate, atAudioSec);
     source.start(atAudioSec, Math.max(0, positionSec + track.decodeOffsetSec));
-    return { source, gain, epoch, segments: [{ atAudioSec, positionSec, rate }], stopAtSec: null };
+    return {
+      source,
+      gain,
+      epoch,
+      segments: [{ atAudioSec, positionSec, rate }],
+      stopAtSec: null,
+      level,
+    };
+  }
+
+  /** Host volume/mute changes: a short ramp, so there is no click. */
+  #followGain(voice: Voice): void {
+    const level = this.#deps.gain();
+    if (level === voice.level) return;
+    const at = this.#context.currentTime + RATE_LEAD_SEC;
+    const from = voice.level;
+    const ramp = Float32Array.from({ length: 16 }, (_, i) => from + ((level - from) * i) / 15);
+    voice.gain.gain.setValueCurveAtTime(ramp, at, CROSSFADE_SEC);
+    voice.level = level;
   }
 
   #setRate(rate: number): void {
@@ -288,7 +327,7 @@ export class WebPlayer {
   }
 
   #fadeOut(voice: Voice, atAudioSec: number, fadeSec = STOP_FADE_SEC): void {
-    const level = this.#deps.gain();
+    const level = voice.level;
     voice.gain.gain.setValueCurveAtTime(
       equalPower(false).map((v) => v * level),
       atAudioSec,

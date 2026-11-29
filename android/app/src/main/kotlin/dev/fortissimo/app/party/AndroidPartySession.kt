@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.net.ConnectivityManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -92,6 +93,22 @@ class AndroidPartySession private constructor(
     private var player: PlaybackController? = null
     private var playerTick: ScheduledFuture<*>? = null
 
+    /** Who has the audio output; only touched on [executor]. */
+    private var focus = AudioFocus.Full
+    private val focusKeeper =
+        AudioFocusKeeper(context.getSystemService(AudioManager::class.java)) { change ->
+            executor.execute {
+                focus = change
+                publish()
+            }
+        }
+    private val network =
+        NetworkWatcher(
+            context.getSystemService(ConnectivityManager::class.java),
+            onLost = { executor.execute { client?.networkLost() } },
+            onAvailable = { executor.execute { client?.reconnectNow() } },
+        )
+
     @Volatile var visible: Boolean = true
 
     override val state: StateFlow<PartyState> = mutable.asStateFlow()
@@ -126,6 +143,7 @@ class AndroidPartySession private constructor(
             stopPlayback()
             client = SyncClient(deps(target), params).also { it.start() }
             startPlayback()
+            network.start()
             publish()
         }
         ContextCompat.startForegroundService(context, Intent(context, SyncService::class.java))
@@ -133,6 +151,7 @@ class AndroidPartySession private constructor(
 
     override fun leave() {
         executor.execute {
+            network.stop()
             stopPlayback()
             client?.stop()
             client = null
@@ -144,6 +163,8 @@ class AndroidPartySession private constructor(
     }
 
     override fun resync() = executor.execute { client?.resync() }
+
+    override fun reclaimAudio() = executor.execute { if (player != null) focusKeeper.request() }
 
     override fun hostAction(action: HostAction) =
         executor.execute {
@@ -210,6 +231,7 @@ class AndroidPartySession private constructor(
     private fun startPlayback() {
         val engine = AudioEngine()
         audioRunning = engine.start()
+        focusKeeper.request()
         val adapter = OboePlaybackEngine(engine)
         audio = engine
         output = adapter
@@ -241,7 +263,8 @@ class AndroidPartySession private constructor(
         val c = client ?: return
         val p = player ?: return
         val params = c.params
-        audio?.setPlayerGain(if (params?.muted == true) 0f else (params?.gain ?: 1.0).toFloat())
+        val hostGain = if (params?.muted == true) 0f else (params?.gain ?: 1.0).toFloat()
+        audio?.setPlayerGain(hostGain * focusGain(focus))
         c.timeline?.let(p::setEpoch)
         p.tick()
         publish()
@@ -251,6 +274,8 @@ class AndroidPartySession private constructor(
     private fun stopPlayback() {
         playerTick?.cancel(false)
         playerTick = null
+        if (player != null) focusKeeper.abandon()
+        focus = AudioFocus.Full
         player?.stop()
         player = null
         val engine = audio ?: return
@@ -279,6 +304,7 @@ class AndroidPartySession private constructor(
                 timeline = c.timeline,
                 playing = player?.playing == true,
                 positionErrorMs = player?.positionErrorMs,
+                audioFocus = focus,
             )
     }
 
@@ -314,7 +340,13 @@ class AndroidPartySession private constructor(
                         }
                     }
                 },
-            audioState = { if (audioRunning) AudioState.Running else AudioState.Suspended },
+            audioState = {
+                when {
+                    !audioRunning -> AudioState.Suspended
+                    focus == AudioFocus.TransientLoss || focus == AudioFocus.Lost -> AudioState.Interrupted
+                    else -> AudioState.Running
+                }
+            },
             visible = { visible },
             onChange = ::publish,
             playbackReport = {

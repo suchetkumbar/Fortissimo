@@ -4,6 +4,8 @@
     <!-- Measuring other phones (Listen-to-sync). Audio is analysed on the phone only, never stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Reconnecting at once when Wi-Fi changes. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Staying in sync with the screen off (SyncService). -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

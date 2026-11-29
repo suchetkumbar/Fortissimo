@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { androidAppIntentUrl, isAndroid } from '../app/app-link.ts';
 import { defaultDeviceName } from '../app/device-name.ts';
-import { unlockAudio } from '../audio/context.ts';
+import { audioState, currentAudioContext, unlockAudio } from '../audio/context.ts';
 import { DebugOverlay } from '../debug/DebugOverlay.tsx';
 import { readFeatureEnv } from '../features/probes.ts';
 import type { JoinParams, SyncClient } from '../net/sync-client.ts';
@@ -20,6 +20,14 @@ export function tracksText(client: SyncClient | null): string | null {
   return parts.join(' · ');
 }
 
+/** "Playing · Song" / "Paused · Song" (same wording as the Android app); null before anything played. */
+export function nowPlayingText(client: SyncClient | null): string | null {
+  const epoch = client?.timeline ?? null;
+  if (epoch === null) return null;
+  const title = client?.room?.queue.find((q) => q.trackId === epoch.trackId)?.title ?? 'a track';
+  return `${epoch.state === 'playing' ? 'Playing' : 'Paused'} · ${title}`;
+}
+
 /** Plain status text (BRIEF §6), e.g. "In sync · ±0.2 ms". */
 export function statusText(client: SyncClient | null): string {
   if (client === null) return '';
@@ -34,7 +42,11 @@ export function statusText(client: SyncClient | null): string {
     case 'closed':
       return status.code === 4001
         ? 'The host ended the party.'
-        : 'Connection lost. Reload to rejoin.';
+        : status.code === 4000
+          ? 'This device joined again in another tab.'
+          : 'Connection lost. Reload to rejoin.';
+    case 'reconnecting':
+      return 'Connection dropped · reconnecting…';
     case 'joined': {
       const estimate = client.estimate;
       if (estimate === null) return 'Joined · syncing clock…';
@@ -45,11 +57,31 @@ export function statusText(client: SyncClient | null): string {
   }
 }
 
+/**
+ * What to tell the user when the browser has stopped audio (screen lock, backgrounding, a call:
+ * pitfall 3); null while audio runs.
+ */
+export function audioNotice(
+  state: ReturnType<typeof audioState> | null,
+  wakeLock: 'unsupported' | 'held' | 'released' | 'denied' | null,
+): string | null {
+  if (state === 'suspended' || state === 'interrupted') {
+    return 'The browser paused audio on this device. Tap Resume audio to play along again.';
+  }
+  if (state === null) return 'This browser can’t play audio, so this device won’t play music.';
+  if (state === 'closed') return 'Audio stopped on this device. Reload to rejoin.';
+  if (wakeLock === 'unsupported' || wakeLock === 'denied') {
+    return 'Keep this screen on: if it locks, the browser may pause the music.';
+  }
+  return null;
+}
+
 export function GuestJoinScreen(props: { roomToken: string }) {
   const [name, setName] = useState(() => defaultDeviceName(navigator.userAgent));
   const [join, setJoin] = useState<JoinParams | null>(null);
   const [showDebug, setShowDebug] = useState(false);
-  const client = useSyncClient(join);
+  const { client, wakeLock } = useSyncClient(join);
+  const liveAudioState = currentAudioContext() === null ? null : audioState();
 
   const onJoin = (event: { preventDefault(): void }) => {
     event.preventDefault();
@@ -114,6 +146,31 @@ export function GuestJoinScreen(props: { roomToken: string }) {
       <p className="status" role="status" data-testid="sync-status">
         {statusText(client)}
       </p>
+      {nowPlayingText(client) !== null && (
+        <p
+          className="status"
+          data-testid="now-playing"
+          data-epoch={JSON.stringify(client?.timeline ?? null)}
+        >
+          {nowPlayingText(client)}
+        </p>
+      )}
+      {audioNotice(liveAudioState, wakeLock?.state ?? null) !== null && (
+        <p className="status status--warn" role="alert" data-testid="audio-notice">
+          {audioNotice(liveAudioState, wakeLock?.state ?? null)}
+        </p>
+      )}
+      {(liveAudioState === 'suspended' || liveAudioState === 'interrupted') && (
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => {
+            void currentAudioContext()?.resume();
+          }}
+        >
+          Resume audio
+        </button>
+      )}
       {tracksText(client) !== null && (
         <p className="status" data-testid="tracks-status">
           {tracksText(client)}

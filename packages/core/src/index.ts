@@ -67,6 +67,7 @@ export {
   capabilitiesSchema,
   clientMessageSchema,
   deviceHealthSchema,
+  deviceParamsSchema,
   errorCodeSchema,
   parseClientMessage,
   parseServerMessage,
@@ -78,6 +79,7 @@ export {
   type Capabilities,
   type ClientMessage,
   type DeviceHealth,
+  type DeviceParamsView,
   type ErrorCode,
   type HostAction,
   type ParseResult,
@@ -149,3 +151,17 @@ export {
   type PlaybackMaps,
   type StartPlan,
 } from './playback/schedule.ts';
+export {
+  DEFAULT_RECONNECT,
+  isTerminalClose,
+  reconnectDelayMs,
+  STALE_CONNECTION_MS,
+  type ReconnectConfig,
+} from './net/reconnect.ts';
+export {
+  analyzeClickRecording,
+  type ClickAnalysis,
+  type ClickAnalysisOptions,
+  type ClickBeat,
+  type ClickMinute,
+} from './dsp/click-analysis.ts';

@@ -21,7 +21,7 @@ sealed interface ProbeState<out T> {
     ) : ProbeState<Nothing>
 }
 
-/** The JSON people copy or share from the device check (docs/testing/phase-0-android.md). */
+/** The JSON people copy or share from the device check (the Phase 0 manual test asks for it). */
 fun deviceCheckReportJson(
     generatedAt: String,
     appVersion: String,

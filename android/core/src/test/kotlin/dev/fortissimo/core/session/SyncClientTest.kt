@@ -44,6 +44,7 @@ class SyncClientTest {
         val sockets = mutableListOf<Pair<FakeSocket, SocketListener>>()
         val resumes = mutableMapOf<String, Resume>()
         var changes = 0
+        var jitter = 1.0
 
         val deps =
             SyncClientDeps(
@@ -76,6 +77,7 @@ class SyncClientTest {
                 audioState = { AudioState.Suspended },
                 visible = { true },
                 onChange = { changes++ },
+                random = { jitter },
             )
 
         fun advance(ms: Double) {
@@ -250,5 +252,89 @@ class SyncClientTest {
         assertEquals("ZZZZZ", client.room?.code)
         client.send(ClientMessage.UpdateDevice(deviceName = "Lounge"))
         assertIs<ClientMessage.UpdateDevice>(h.socket().sent.last())
+    }
+
+    @Test
+    fun `reconnects with backoff after an unexpected drop, resuming the same device`() {
+        val h = Harness()
+        val client = SyncClient(h.deps, join)
+        client.start()
+        h.listener().onOpen()
+        h.receive(welcome())
+        h.listener().onFailure("software caused connection abort")
+        assertEquals(SyncStatus.Reconnecting(1), client.status)
+        h.advance(499.0)
+        assertEquals(1, h.sockets.size)
+        h.advance(1.0)
+        assertEquals(2, h.sockets.size)
+        h.listener(1).onFailure("network unreachable")
+        assertEquals(SyncStatus.Reconnecting(2), client.status)
+        h.advance(999.0)
+        assertEquals(2, h.sockets.size)
+        h.advance(1.0)
+        h.listener(2).onOpen()
+        val rejoin = assertIs<ClientMessage.Join>(h.socket(2).sent.first())
+        assertEquals(Resume("dev_00000001", "s".repeat(22)), rejoin.resume)
+        h.receive(welcome(), 2)
+        assertIs<SyncStatus.Joined>(client.status)
+        h.listener(2).onClosed(1012, "restart") // a successful join reset the backoff
+        h.advance(500.0)
+        assertEquals(4, h.sockets.size)
+    }
+
+    @Test
+    fun `does not retry when retrying cannot help, or before it ever joined`() {
+        for (code in listOf(1000, 4000, 4001, 4403, 4404, 4409)) {
+            val h = Harness()
+            val client = SyncClient(h.deps, join)
+            client.start()
+            h.listener().onOpen()
+            h.receive(welcome())
+            h.listener().onClosed(code, "x")
+            assertEquals(SyncStatus.Closed(code, "x"), client.status)
+            h.advance(60_000.0)
+            assertEquals(1, h.sockets.size, "code $code")
+        }
+        val h = Harness()
+        val client = SyncClient(h.deps, join)
+        client.start()
+        h.listener().onFailure("refused")
+        assertEquals(SyncStatus.Failed("refused"), client.status)
+    }
+
+    @Test
+    fun `drops a socket that went silent and ignores it afterwards`() {
+        val h = Harness()
+        h.jitter = 0.0
+        val client = SyncClient(h.deps, join)
+        client.start()
+        h.listener().onOpen()
+        h.receive(welcome())
+        h.advance(5_200.0) // pings go out, no pongs come back
+        assertEquals(4100, h.socket().closed?.first)
+        assertEquals(SyncStatus.Reconnecting(1), client.status)
+        h.receive(welcome("dev_99999999")) // late frames from the dead socket
+        h.listener().onClosed(1006, "")
+        assertEquals(SyncStatus.Reconnecting(1), client.status)
+        h.advance(250.0)
+        assertEquals(2, h.sockets.size)
+    }
+
+    @Test
+    fun `reconnects at once when the network comes back or goes away`() {
+        val h = Harness()
+        val client = SyncClient(h.deps, join)
+        client.start()
+        h.listener().onOpen()
+        h.receive(welcome())
+        client.reconnectNow() // healthy: nothing to do
+        assertEquals(1, h.sockets.size)
+        client.networkLost()
+        assertEquals(SyncStatus.Reconnecting(1), client.status)
+        client.reconnectNow()
+        assertEquals(2, h.sockets.size)
+        h.advance(10_000.0) // the cancelled backoff timer does not open a third
+        assertEquals(2, h.sockets.size)
+        client.stop()
     }
 }

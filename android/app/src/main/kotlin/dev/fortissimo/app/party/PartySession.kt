@@ -21,6 +21,39 @@ data class CreatedRoom(
     val hostToken: String,
 )
 
+/** Who has the phone's audio output (Android audio focus). */
+enum class AudioFocus {
+    /** Ours: playing at the host-set volume. */
+    Full,
+
+    /** Another app needs to be heard briefly (navigation prompt): play quieter. */
+    Ducked,
+
+    /** A call or alarm took it for a while: silent, back by itself afterwards. */
+    TransientLoss,
+
+    /** Another app started playing: silent until the user takes it back. */
+    Lost,
+}
+
+/** Multiplier on the host-set volume for the current audio focus. */
+fun focusGain(focus: AudioFocus): Float =
+    when (focus) {
+        AudioFocus.Full -> 1f
+        AudioFocus.Ducked -> DUCKED_GAIN
+        AudioFocus.TransientLoss, AudioFocus.Lost -> 0f
+    }
+
+private const val DUCKED_GAIN = 0.3f
+
+/** What to tell the user about audio focus; null while this phone plays normally. */
+fun audioFocusText(state: PartyState): String? =
+    when (state.audioFocus) {
+        AudioFocus.Full, AudioFocus.Ducked -> null
+        AudioFocus.TransientLoss -> "Paused for a call or alarm · back in step when it ends."
+        AudioFocus.Lost -> "Another app is playing sound. Tap Play here to rejoin the music."
+    }
+
 /** Everything the screens show about the current party; an immutable snapshot. */
 data class PartyState(
     val target: JoinTarget? = null,
@@ -40,6 +73,7 @@ data class PartyState(
     val playing: Boolean = false,
     /** Latest measured position error (> 0: ahead), ms. */
     val positionErrorMs: Double? = null,
+    val audioFocus: AudioFocus = AudioFocus.Full,
 ) {
     val welcome: ServerMessage.Welcome? get() = (status as? SyncStatus.Joined)?.welcome
 }
@@ -82,6 +116,9 @@ interface PartySession {
     fun hostAction(action: HostAction)
 
     fun rename(deviceName: String)
+
+    /** After another app took the audio output for good: ask for it back (a user tap). */
+    fun reclaimAudio() {}
 
     /** Host only: uploads a file to the current room. Blocking network call: run it off the main thread. */
     fun uploadTrack(upload: TrackUpload): UploadResult
@@ -138,7 +175,15 @@ fun statusText(state: PartyState): String =
         }
 
         is SyncStatus.Closed -> {
-            if (status.code == 4001) "The host ended the party." else "Connection lost. Join again to continue."
+            when (status.code) {
+                4001 -> "The host ended the party."
+                4000 -> "This phone joined again on another screen."
+                else -> "Connection lost. Join again to continue."
+            }
+        }
+
+        is SyncStatus.Reconnecting -> {
+            "Connection dropped · reconnecting…"
         }
 
         is SyncStatus.Joined -> {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer } from 'react';
+import { browserWakeLockEnv, ScreenWakeLock } from '../app/wake-lock.ts';
 import { audioState, currentAudioContext } from '../audio/context.ts';
 import { WebPlayer } from '../audio/player.ts';
 import { browserPrepareDeps, prepareTrack } from '../audio/prepare.ts';
@@ -95,25 +96,49 @@ export function wsUrl(location: Location): string {
   return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
 }
 
+export interface SyncSession {
+  readonly client: SyncClient | null;
+  readonly wakeLock: ScreenWakeLock | null;
+}
+
 /**
- * Runs a SyncClient while `join` is set; re-renders on every change. Bursts clock sync again when
- * the page becomes visible after being hidden (it may have been suspended, pitfall 3).
+ * Runs a SyncClient while `join` is set; re-renders on every change. Keeps the screen on, and
+ * recovers from suspension (pitfall 3): when the page is shown again it re-syncs the clock (or
+ * reconnects), and when the AudioContext runs again after being stopped the player starts over.
  */
-export function useSyncClient(join: JoinParams | null): SyncClient | null {
+export function useSyncClient(join: JoinParams | null): SyncSession {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
 
-  // Constructing a client has no side effects; the effect below starts and stops it.
+  // Constructing these has no side effects; the effect below starts and stops them.
   const player = useMemo(() => ({ current: null as WebPlayer | null }), []);
   const client = useMemo(
     () => (join === null ? null : new SyncClient(browserDeps(rerender, player), join)),
     [join, player],
   );
+  const wakeLock = useMemo(
+    () => (join === null ? null : new ScreenWakeLock(browserWakeLockEnv(), rerender)),
+    [join],
+  );
 
   useEffect(() => {
     if (client === null) return undefined;
     client.start();
+    wakeLock?.start();
+    const context = currentAudioContext();
+    let wasRunning = context?.state === 'running';
+    const onAudioState = () => {
+      const running = context?.state === 'running';
+      if (running && !wasRunning) player.current?.restart();
+      wasRunning = running;
+      rerender();
+    };
+    context?.addEventListener('statechange', onAudioState);
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') client.resync();
+      if (document.visibilityState !== 'visible') return;
+      client.resync();
+      // allowed without a gesture on most browsers once the page has had one
+      if (context !== null && context.state !== 'running')
+        void context.resume().catch(() => undefined);
     };
     document.addEventListener('visibilitychange', onVisibility);
     const ticker = window.setInterval(() => {
@@ -123,10 +148,12 @@ export function useSyncClient(join: JoinParams | null): SyncClient | null {
       window.clearInterval(ticker);
       player.current?.stop();
       player.current = null;
+      context?.removeEventListener('statechange', onAudioState);
       document.removeEventListener('visibilitychange', onVisibility);
+      wakeLock?.stop();
       client.stop();
     };
-  }, [client, player]);
+  }, [client, player, wakeLock]);
 
-  return client;
+  return { client, wakeLock };
 }

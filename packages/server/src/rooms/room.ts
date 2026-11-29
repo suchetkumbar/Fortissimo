@@ -50,7 +50,8 @@ export interface DeviceSession {
   role: Role;
   capabilities: Capabilities;
   connected: boolean;
-  readyTrackId: string | null;
+  /** Tracks the device reported ready, in the order it reported them. */
+  readonly readyTrackIds: Set<string>;
   readonly params: DeviceParams;
   lastReport: { readonly report: DeviceReport; readonly receivedAtMs: number } | null;
 }
@@ -159,7 +160,7 @@ export class Room {
         role: 'guest',
         capabilities: request.capabilities,
         connected: true,
-        readyTrackId: null,
+        readyTrackIds: new Set(),
         params: { gain: 1, muted: false, correctionMs: 0 },
         lastReport: null,
       };
@@ -253,9 +254,12 @@ export class Room {
     return next;
   }
 
-  setReady(deviceId: string, trackId: string | null): void {
+  /** Records whether a device can play a track (ready, or prepareFailed); only tracks in the queue. */
+  setReady(deviceId: string, trackId: string, ready: boolean): void {
     const device = this.#devices.get(deviceId);
-    if (device !== undefined) device.readyTrackId = trackId;
+    if (device === undefined || !this.#tracks.has(trackId)) return;
+    if (ready) device.readyTrackIds.add(trackId);
+    else device.readyTrackIds.delete(trackId);
   }
 
   /** The room as one viewer may see it: device health is for the host only. */
@@ -269,8 +273,9 @@ export class Room {
         name: d.name,
         role: d.role,
         connected: d.connected,
-        readyTrackId: d.readyTrackId,
+        readyTrackIds: [...d.readyTrackIds],
         health: view === 'host' ? healthOf(d, now) : null,
+        params: view === 'host' ? { ...d.params } : null,
       })),
       queue: [...this.#tracks.values()].map((t) => ({
         trackId: t.trackId,

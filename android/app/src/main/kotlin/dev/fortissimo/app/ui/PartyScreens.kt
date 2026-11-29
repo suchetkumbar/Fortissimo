@@ -14,30 +14,40 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.fortissimo.app.devicecheck.ClockProbe
+import dev.fortissimo.app.party.AudioFocus
 import dev.fortissimo.app.party.PartySession
 import dev.fortissimo.app.party.PartyState
 import dev.fortissimo.app.party.TrackUpload
 import dev.fortissimo.app.party.UploadResult
+import dev.fortissimo.app.party.audioFocusText
 import dev.fortissimo.app.party.nowPlayingText
 import dev.fortissimo.app.party.statusText
 import dev.fortissimo.app.party.tracksText
+import dev.fortissimo.core.playback.positionAt
+import dev.fortissimo.core.protocol.AudioState
 import dev.fortissimo.core.protocol.HostAction
 import dev.fortissimo.core.protocol.QueueEntry
 import dev.fortissimo.core.protocol.Role
@@ -47,6 +57,7 @@ import dev.fortissimo.core.session.normalizeServerAddress
 import dev.fortissimo.core.session.parseJoinLink
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -76,9 +87,18 @@ private fun InParty(
     clockProbe: ClockProbe,
     leaveLabel: String,
     onLeave: () -> Unit,
+    onReclaimAudio: () -> Unit,
 ) {
     var details by rememberSaveable { mutableStateOf(false) }
     Text(statusText(state), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("sync-status"))
+    audioFocusText(state)?.let {
+        Text(it, color = FortissimoColors.warn, modifier = Modifier.testTag("audio-focus"))
+        if (state.audioFocus == AudioFocus.Lost) {
+            Button(onClick = onReclaimAudio, modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget)) {
+                Text("Play here")
+            }
+        }
+    }
     nowPlayingText(state)?.let {
         Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("now-playing"))
     }
@@ -149,7 +169,7 @@ fun JoinScreen(
                 state.room?.code?.let { "Party $it" } ?: "Joining…",
                 style = MaterialTheme.typography.headlineMedium,
             )
-            InParty(state, clockProbe, "Leave the party", session::leave)
+            InParty(state, clockProbe, "Leave the party", session::leave, session::reclaimAudio)
         }
     }
 }
@@ -261,14 +281,15 @@ fun HostScreen(
             ) { Text(if (uploading) "Adding tracks…" else "Add tracks") }
             uploadStatus?.let { Text(it, modifier = Modifier.testTag("upload-status")) }
             Transport(state, session::hostAction)
+            SyncTestButton(state, session::hostAction)
             TrackQueue(state.room?.queue.orEmpty(), state.room?.devices.orEmpty(), onPlay = {
                 session.hostAction(HostAction.Play(trackId = it))
             })
-            DeviceList(state.room?.devices.orEmpty())
-            InParty(state, clockProbe, "End the party") {
+            DeviceList(state.room?.devices.orEmpty(), session::hostAction)
+            InParty(state, clockProbe, "End the party", {
                 session.hostAction(HostAction.CloseRoom)
                 session.leave()
-            }
+            }, session::reclaimAudio)
         }
     }
 }
@@ -281,6 +302,7 @@ private fun Transport(
 ) {
     if (state.room?.queue.isNullOrEmpty()) return
     val playing = state.timeline is TimelineEpoch.Playing
+    SeekBar(state, onAction)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         Button(
             onClick = { onAction(if (playing) HostAction.Pause else HostAction.Play()) },
@@ -294,6 +316,87 @@ private fun Transport(
     }
 }
 
+/** The server's name for the click track it plays in sync-test mode. */
+internal const val SYNC_TEST_TITLE = "Sync test (clicks)"
+
+/** Sync-test mode (BRIEF Phase 1): every device plays the click track; in step, it sounds like one click. */
+@Composable
+private fun SyncTestButton(
+    state: PartyState,
+    onAction: (HostAction) -> Unit,
+) {
+    val epoch = state.timeline
+    val current = state.room?.queue?.firstOrNull { it.trackId == epoch?.trackId }
+    val running = epoch is TimelineEpoch.Playing && current?.title == SYNC_TEST_TITLE
+    OutlinedButton(
+        onClick = { onAction(HostAction.SyncTest(on = !running)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = FortissimoSizes.touchTarget),
+    ) { Text(if (running) "Stop the sync test" else "Sync test (play clicks)") }
+}
+
+/** Position in the current track on the shared timeline; dragging seeks the whole room. */
+@Composable
+private fun SeekBar(
+    state: PartyState,
+    onAction: (HostAction) -> Unit,
+) {
+    val epoch = state.timeline ?: return
+    val durationSec =
+        state.room
+            ?.queue
+            ?.firstOrNull { it.trackId == epoch.trackId }
+            ?.durationSec ?: return
+    if (durationSec <= 0) return
+    val slider = remember(epoch) { SliderState(fractionAt(epoch, state, durationSec)) }
+    var dragging by remember(epoch) { mutableStateOf(false) }
+    val latest by rememberUpdatedState(state)
+    LaunchedEffect(epoch) {
+        while (true) {
+            if (!dragging) slider.value = fractionAt(epoch, latest, durationSec)
+            delay(SEEK_BAR_REFRESH_MS)
+        }
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Slider(
+            state = slider,
+            onValueChange = {
+                dragging = true
+                slider.value = it
+            },
+            onValueChangeFinished = {
+                onAction(HostAction.Seek(positionSec = slider.value * durationSec))
+                dragging = false
+            },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Position in the track" },
+        )
+        Text(
+            "${clock(slider.value * durationSec)} / ${clock(durationSec)}",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            modifier = Modifier.testTag("position"),
+        )
+    }
+}
+
+private const val SEEK_BAR_REFRESH_MS = 500L
+
+/** Where the shared timeline is now, as a fraction of the track (0 before the clock is synced). */
+private fun fractionAt(
+    epoch: TimelineEpoch,
+    state: PartyState,
+    durationSec: Double,
+): Float {
+    val nowServerMs = state.estimate?.map?.apply(System.nanoTime() / 1e6)
+    val position = if (nowServerMs == null) 0.0 else positionAt(epoch, nowServerMs)
+    return (position / durationSec).coerceIn(0.0, 1.0).toFloat()
+}
+
+/** e.g. "3:07". */
+internal fun clock(seconds: Double): String {
+    val s = seconds.toInt().coerceAtLeast(0)
+    return String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
+}
+
 @Composable
 private fun TrackQueue(
     queue: List<QueueEntry>,
@@ -304,7 +407,7 @@ private fun TrackQueue(
     Text("Music (${queue.size})", style = MaterialTheme.typography.titleMedium)
     val connected = devices.filter { it.connected }
     for (entry in queue) {
-        val ready = connected.count { it.readyTrackId == entry.trackId }
+        val ready = connected.count { entry.trackId in it.readyTrackIds }
         val seconds = entry.durationSec.toInt()
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
@@ -332,32 +435,78 @@ private fun TrackQueue(
     }
 }
 
+/** Each device with live health, and its volume and mute (BRIEF Phase 1 host controls). */
 @Composable
-private fun DeviceList(devices: List<RoomDevice>) {
+private fun DeviceList(
+    devices: List<RoomDevice>,
+    onAction: (HostAction) -> Unit,
+) {
     Text("Devices (${devices.size})", style = MaterialTheme.typography.titleMedium)
     for (d in devices) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(d.name + if (d.role == Role.Host) " (host)" else "")
-                val health =
-                    d.health?.let {
-                        String.format(
-                            Locale.ROOT,
-                            "±%.2f ms · RTT %.1f ms · %.0f s ago",
-                            2 * it.offsetUncertaintyMs,
-                            it.rttMs,
-                            it.lastReportAgeMs / 1000,
-                        )
-                    } ?: "waiting for first report"
-                Text(health, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("device-${d.deviceId}")) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(d.name + if (d.role == Role.Host) " (host)" else "")
+                    Text(healthText(d), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    playbackHealthText(d)?.let {
+                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    }
+                }
+                Text(
+                    if (d.connected) "connected" else "away",
+                    color = if (d.connected) FortissimoColors.ok else FortissimoColors.warn,
+                )
             }
-            Text(
-                if (d.connected) "connected" else "away",
-                color = if (d.connected) FortissimoColors.ok else FortissimoColors.warn,
-            )
+            val params = d.params ?: return@Column
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                // follows the server's value; a drag shows locally until the host lets go
+                val slider = remember(d.deviceId, params.gain) { SliderState(params.gain.toFloat().coerceIn(0f, 1f)) }
+                Slider(
+                    state = slider,
+                    onValueChange = { slider.value = it },
+                    onValueChangeFinished = {
+                        onAction(HostAction.SetDeviceParams(d.deviceId, gain = slider.value.toDouble()))
+                    },
+                    enabled = !params.muted,
+                    modifier =
+                        Modifier.weight(1f).semantics {
+                            contentDescription = "Volume for ${d.name}"
+                        },
+                )
+                TextButton(
+                    onClick = { onAction(HostAction.SetDeviceParams(d.deviceId, muted = !params.muted)) },
+                    modifier = Modifier.heightIn(min = FortissimoSizes.touchTarget),
+                ) { Text(if (params.muted) "Unmute" else "Mute") }
+            }
         }
     }
+}
+
+/** e.g. "±0.10 ms · RTT 5.2 ms · 1 s ago". */
+internal fun healthText(d: RoomDevice): String =
+    d.health?.let {
+        String.format(
+            Locale.ROOT,
+            "±%.2f ms · RTT %.1f ms · %.0f s ago",
+            2 * it.offsetUncertaintyMs,
+            it.rttMs,
+            it.lastReportAgeMs / 1000,
+        )
+    } ?: "waiting for first report"
+
+/** What the host needs to know about a device's audio, or null when there is nothing to say. */
+internal fun playbackHealthText(d: RoomDevice): String? {
+    val h = d.health ?: return null
+    val audio =
+        when (h.audioState) {
+            AudioState.Running -> null
+            AudioState.Interrupted -> "audio interrupted (call or another app)"
+            AudioState.Suspended -> "audio paused on the device"
+            AudioState.Closed -> "audio stopped"
+        }
+    val parts = mutableListOf<String>()
+    h.positionErrorMs?.let { parts += String.format(Locale.ROOT, "%+.1f ms from the timeline", it) }
+    audio?.let { parts += it }
+    if (!h.visible) parts += "screen off"
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

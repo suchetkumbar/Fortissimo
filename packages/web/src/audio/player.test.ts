@@ -49,16 +49,23 @@ class FakeContext implements ContextLike {
   readonly sampleRate = 48_000;
   readonly destination = { connect: () => undefined, disconnect: () => undefined };
   readonly sources: FakeSource[] = [];
+  readonly gains: { gain: FakeParam; connect: () => undefined; disconnect: () => undefined }[] = [];
   readonly driftPpm: number;
+  /** True time the audio clock stood still while suspended. */
+  suspendedMs = 0;
   constructor(driftPpm: number, withTimestamps = true) {
     this.driftPpm = driftPpm;
     if (!withTimestamps) this.getOutputTimestamp = undefined;
   }
   get currentTime() {
-    return (this.trueMs / 1000) * (1 + this.driftPpm * 1e-6);
+    return ((this.trueMs - this.suspendedMs) / 1000) * (1 + this.driftPpm * 1e-6);
   }
   perfAtAudio(audioSec: number) {
-    return (audioSec / (1 + this.driftPpm * 1e-6)) * 1000;
+    return (audioSec / (1 + this.driftPpm * 1e-6)) * 1000 + this.suspendedMs;
+  }
+  suspendFor(ms: number) {
+    this.trueMs += ms;
+    this.suspendedMs += ms;
   }
   createBufferSource() {
     const s = new FakeSource();
@@ -66,7 +73,9 @@ class FakeContext implements ContextLike {
     return s;
   }
   createGain(): GainLike {
-    return { gain: new FakeParam(), connect: () => undefined, disconnect: () => undefined };
+    const g = { gain: new FakeParam(), connect: () => undefined, disconnect: () => undefined };
+    this.gains.push(g);
+    return g;
   }
   getOutputTimestamp: (() => { contextTime: number; performanceTime: number }) | undefined = () => {
     const contextTime = Math.max(0, this.currentTime - 0.02);
@@ -77,12 +86,13 @@ class FakeContext implements ContextLike {
 function setup(driftPpm = 0, withTimestamps = true, trackReady = true) {
   const ctx = new FakeContext(driftPpm, withTimestamps);
   let ready = trackReady;
+  let level = 1;
   const player = new WebPlayer(ctx, {
     perfNow: () => ctx.trueMs,
     // the device's clock sync is perfect here: S = 1.8e12 + P
     syncMap: () => linearMap(0 as PerfMs, SERVER_BASE as ServerMs, 1),
     correctionMs: () => 0,
-    gain: () => 1,
+    gain: () => level,
     track: () => (ready ? { buffer: 'buffer', decodeOffsetSec: 0.025, durationSec: 600 } : null),
   });
   const run = (untilMs: number) => {
@@ -91,7 +101,13 @@ function setup(driftPpm = 0, withTimestamps = true, trackReady = true) {
       player.tick();
     }
   };
-  return { ctx, player, run, makeReady: () => (ready = true) };
+  return {
+    ctx,
+    player,
+    run,
+    makeReady: () => (ready = true),
+    setLevel: (v: number) => (level = v),
+  };
 }
 
 const playing = (anchorServerMs: number, anchorPositionSec = 0, epochId = 1): TimelineEpoch => ({
@@ -189,5 +205,35 @@ describe('WebPlayer', () => {
     player.setEpoch(playing(SERVER_BASE + 6_000, 0, 5));
     player.setEpoch(playing(SERVER_BASE + 6_000, 50, 4));
     expect(ctx.sources).toHaveLength(1);
+  });
+
+  it('follows host volume and mute with a short ramp on the playing voice', () => {
+    const { ctx, player, run, setLevel } = setup();
+    run(5_000);
+    player.setEpoch(playing(SERVER_BASE + 6_000));
+    run(7_000);
+    setLevel(0);
+    run(7_250);
+    expect(ctx.gains.at(-1)?.gain.events.at(-1)?.value).toBe(0);
+    setLevel(0.5);
+    run(7_500);
+    expect(ctx.gains.at(-1)?.gain.events.at(-1)?.value).toBe(0.5);
+    const count = ctx.gains.at(-1)?.gain.events.length;
+    run(8_000);
+    expect(ctx.gains.at(-1)?.gain.events.length).toBe(count); // unchanged: no new ramps
+  });
+
+  it('starts over in step after the context was suspended and resumed', () => {
+    const { ctx, player, run } = setup(50);
+    run(5_000);
+    player.setEpoch(playing(SERVER_BASE + 6_000));
+    run(20_000);
+    // suspended for 30 s: real time moves on, the audio clock does not
+    ctx.suspendFor(30_000);
+    player.restart();
+    expect(ctx.sources[0]?.stoppedAt).toBe(0);
+    run(ctx.trueMs + 3_000);
+    expect(ctx.sources.length).toBe(2);
+    expect(Math.abs(player.positionErrorMs ?? NaN)).toBeLessThan(0.5);
   });
 });
