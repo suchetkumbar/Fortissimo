@@ -110,7 +110,7 @@ private fun HomeScreen(onNavigate: (Screen) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(Screen.Home.title, style = MaterialTheme.typography.displaySmall)
+        Wordmark()
         Text(
             "Every device in the room, one sound system.",
             style = MaterialTheme.typography.bodyLarge,

@@ -292,7 +292,7 @@ class PartyScreensTest {
                 ).fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        compose.onNodeWithText("Music (1)").assertExists()
+        compose.onNodeWithText("QUEUE (1)").assertExists()
     }
 
     @Test
@@ -350,15 +350,15 @@ class PartyScreensTest {
                 )
             }
         }
-        compose.onAllNodesWithText("Play")[0].performScrollTo().performClick() // the transport button
+        compose.onNodeWithContentDescription("Play").performScrollTo().performClick() // the transport button
         compose.onNodeWithText("Skip").assertIsNotEnabled()
-        compose.onAllNodesWithText("Play")[2].performScrollTo().performClick() // "Other"'s own Play
+        compose.onNodeWithContentDescription("Play Other").performScrollTo().performClick()
         assertEquals(listOf(HostAction.Play(), HostAction.Play(trackId = "b".repeat(64))), session.actions)
 
         session.state.value =
             session.state.value.copy(timeline = TimelineEpoch.Playing(1, track, 1.8e12, 0.0))
         compose.waitUntil { compose.onAllNodesWithText("Playing · Song").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Pause").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Pause").performScrollTo().performClick()
         compose.onNodeWithText("Skip").performScrollTo().performClick()
         assertEquals(listOf(HostAction.Pause, HostAction.Skip), session.actions.drop(2))
     }

@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Android app redesign ("hi-fi studio"): brushed-metal panels, amber controls, a round play button, LED status
+  lights and segmented sync meters for the clock and for each device's playback.
 - Project README, MIT license and changelog.
 - pnpm workspace with `core`, `server`, `web` and `sim` packages; strict TypeScript 6 configs; `core` type-checks
   without DOM or Node types.
